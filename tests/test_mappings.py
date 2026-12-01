@@ -181,8 +181,8 @@ ADDED_SINCE_SEED = {
     "us-co:statutes/39/39-22-104/3/p/7#ongoing_single_return_deduction_threshold",
     "us-co:statutes/39/39-22-104/3/p/7#ongoing_joint_return_deduction_threshold",
 }
-# Prefixes the map gained after seeding: US tariff and customs outputs, which PolicyEngine-US does not
-# model (the same rows as axiom-oracles' bridges/mappings/us.yaml on branch claude/tariff-not-comparable).
+# Prefixes the map gained after seeding: US tariff, customs and banking outputs, which PolicyEngine-US
+# does not model (the same rows as axiom-oracles' bridges/mappings/us.yaml on branch claude/tariff-not-comparable).
 PREFIXES_ADDED_SINCE_SEED = {
     "us:policies/cbp/us-tariff-schedule/",
     "us:policies/cbp/us-tariff-duty/",
@@ -191,6 +191,23 @@ PREFIXES_ADDED_SINCE_SEED = {
     "us:programs/us-tariff-schedule/",
     "us:programs/us-tariff-duty/",
     "us:statutes/19/1321#",
+    "us:statutes/12/1463#",
+    "us:statutes/12/1467a#",
+    "us:statutes/12/1467b#",
+    "us:statutes/12/1712a#",
+    "us:statutes/12/1761b#",
+    "us:statutes/12/1820#",
+    "us:statutes/12/1823#",
+    "us:statutes/12/1831f#",
+    "us:statutes/12/1842#",
+    "us:statutes/12/1852#",
+    "us:statutes/12/2903#",
+    "us:statutes/12/3338#",
+    "us:statutes/12/3342#",
+    "us:statutes/12/3350#",
+    "us:statutes/12/375b#",
+    "us:regulations/12-cfr/1005/",
+    "us:regulations/12-cfr/1006/",
 }
 
 
