@@ -2249,168 +2249,291 @@ prefixes:
     and Federal/State administrative liability rules. PolicyEngine-US models household SNAP eligibility
     and benefits, not FNS and State agency administrative reporting or liability determinations; comparable
     exact mappings should be added only if PolicyEngine later exposes matching targets.
-- axiom_prefix: 'us-al:'
+- axiom_prefix: us-al:regulations/alabama-administrative-code/660/
   type: not_comparable
   candidate_priority: P4
   rationale: PolicyEngine-US does not model AL agency policy manuals or state regulations at output granularity;
     comparable state outputs carry exact mappings which take precedence over this prefix.
-  comment: 'State agency policy manuals and regulations are not modeled by
-
-    PolicyEngine-US except where an exact mapping above says otherwise;
-
-    exact entries take precedence over these jurisdiction-wide prefixes.
-
-    Added for the country-monorepo consolidation (rulespec-us#395).'
-- axiom_prefix: 'us-ar:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model AR agency policy manuals or state regulations at output granularity;
-    comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-az:'
+  comment: State outputs without an exact mapping. Until 2026-12 a prefix per jurisdiction ("us-xx:") classified
+    every such output not comparable, including outputs of programs PolicyEngine-US models for that state. Those
+    outputs are now unmapped (pending classification in rulespec-us). These rows keep only directories whose program
+    the path does not settle, and the Colorado title 39 articles outside the income tax; "us-ms:" covers no output
+    and is kept whole.
+- axiom_prefix: us-az:regulations/aac/title-6/
   type: not_comparable
   candidate_priority: P4
   rationale: PolicyEngine-US does not model AZ agency policy manuals or state regulations at output granularity;
     comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-ca:'
+- axiom_prefix: us-ca:regulations/cdss/eas/
   type: not_comparable
   candidate_priority: P4
   rationale: PolicyEngine-US does not model CA agency policy manuals or state regulations at output granularity;
     comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-co:'
+- axiom_prefix: us-co:regulations/9-ccr-2503-5/
   type: not_comparable
   candidate_priority: P4
   rationale: PolicyEngine-US does not model CO agency policy manuals or state regulations at output granularity;
     comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-ct:'
+- axiom_prefix: us-co:statutes/39/39-1-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-10-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-11-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-12-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-13-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-14-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-2-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-20-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-21-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-24-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-26-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-27-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-28-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-29-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-3-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-30-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-31-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-32-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-36-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-37-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-4-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-5-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-6-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-7-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-8-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-co:statutes/39/39-9-
+  type: not_comparable
+  candidate_priority: P4
+  rationale: Colorado title 39 outputs outside article 22 (property, sales and use, severance, specific ownership,
+    enterprise-zone and other business taxes, credits and administration). PolicyEngine-US models Colorado individual
+    income tax (article 22) and payroll only; its Colorado tax variables are under gov/states/co/tax/income and
+    gov/states/co/tax/payroll (policyengine-us 2.156.9), so it has no variable or parameter for these outputs.
+- axiom_prefix: us-ct:policies/dss/program-standards/
   type: not_comparable
   candidate_priority: P4
   rationale: PolicyEngine-US does not model CT agency policy manuals or state regulations at output granularity;
     comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-dc:'
+- axiom_prefix: us-ct:policies/dss/upm/
   type: not_comparable
   candidate_priority: P4
-  rationale: PolicyEngine-US does not model every District statute, agency manual, regulation, or source-level
-    output one to one; independently reviewed comparable outputs carry exact mappings which take precedence
-    over this jurisdiction-wide fallback.
-- axiom_prefix: 'us-de:'
+  rationale: PolicyEngine-US does not model CT agency policy manuals or state regulations at output granularity;
+    comparable state outputs carry exact mappings which take precedence over this prefix.
+- axiom_prefix: us-ct:statutes/17b-104#
+  type: not_comparable
+  candidate_priority: P4
+  rationale: PolicyEngine-US does not model CT agency policy manuals or state regulations at output granularity;
+    comparable state outputs carry exact mappings which take precedence over this prefix.
+- axiom_prefix: us-de:regulations/title-16/4000-financial-responsibility/
   type: not_comparable
   candidate_priority: P4
   rationale: PolicyEngine-US does not model DE agency policy manuals or state regulations at output granularity;
     comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-fl:'
+- axiom_prefix: us-fl:policies/dcf/ess-program-policy-manual/1400-technical-requirements-cic-rap/
   type: not_comparable
   candidate_priority: P4
   rationale: PolicyEngine-US does not model FL agency policy manuals or state regulations at output granularity;
     comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-ga:'
+- axiom_prefix: us-fl:policies/dcf/ess-program-policy-manual/1600-assets-cic-rap/
   type: not_comparable
   candidate_priority: P4
-  rationale: PolicyEngine-US does not model GA agency policy manuals or state regulations at output granularity;
+  rationale: PolicyEngine-US does not model FL agency policy manuals or state regulations at output granularity;
     comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-id:'
+- axiom_prefix: us-fl:policies/dcf/ess-program-policy-manual/200-general-program-information/
   type: not_comparable
   candidate_priority: P4
-  rationale: PolicyEngine-US does not model ID agency policy manuals or state regulations at output granularity;
+  rationale: PolicyEngine-US does not model FL agency policy manuals or state regulations at output granularity;
     comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-il:'
+- axiom_prefix: us-fl:policies/dcf/ess-program-policy-manual/2400-budgeting-income/
   type: not_comparable
   candidate_priority: P4
-  rationale: PolicyEngine-US does not model IL statutes, agency policy manuals, or state regulations at
-    output granularity; comparable state outputs carry exact mappings which take precedence over this
-    prefix.
-- axiom_prefix: 'us-in:'
+  rationale: PolicyEngine-US does not model FL agency policy manuals or state regulations at output granularity;
+    comparable state outputs carry exact mappings which take precedence over this prefix.
+- axiom_prefix: us-fl:policies/dcf/ess-program-policy-manual/2600-calculation-of-benefits/
+  type: not_comparable
+  candidate_priority: P4
+  rationale: PolicyEngine-US does not model FL agency policy manuals or state regulations at output granularity;
+    comparable state outputs carry exact mappings which take precedence over this prefix.
+- axiom_prefix: us-fl:policies/dcf/ess-program-policy-manual/appendix-a-12-state-funded-programs-eligibility-standards/
+  type: not_comparable
+  candidate_priority: P4
+  rationale: PolicyEngine-US does not model FL agency policy manuals or state regulations at output granularity;
+    comparable state outputs carry exact mappings which take precedence over this prefix.
+- axiom_prefix: us-il:policies/dhs/csmm/
+  type: not_comparable
+  candidate_priority: P4
+  rationale: PolicyEngine-US does not model IL statutes, agency policy manuals, or state regulations at output granularity;
+    comparable state outputs carry exact mappings which take precedence over this prefix.
+- axiom_prefix: us-in:statutes/12-15-32-6#
   type: not_comparable
   candidate_priority: P4
   rationale: PolicyEngine-US does not model IN agency policy manuals or state regulations at output granularity;
     comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-ks:'
+- axiom_prefix: us-in:statutes/12-15-32-6/
   type: not_comparable
   candidate_priority: P4
-  rationale: PolicyEngine-US does not model every Kansas statute, agency manual, regulation, or source-level
-    output one to one; independently reviewed comparable outputs carry exact mappings which take precedence
-    over this jurisdiction-wide fallback.
-- axiom_prefix: 'us-ma:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model MA agency policy manuals or state regulations at output granularity;
+  rationale: PolicyEngine-US does not model IN agency policy manuals or state regulations at output granularity;
     comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-md:'
+- axiom_prefix: us-nh:regulations/he-w-700/742/
   type: not_comparable
   candidate_priority: P4
-  rationale: PolicyEngine-US does not model MD agency policy manuals or state regulations at output granularity;
+  rationale: PolicyEngine-US does not model NH agency policy manuals or state regulations at output granularity;
     comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-mn:'
+- axiom_prefix: us-tn:regulations/1240-01/04/
   type: not_comparable
   candidate_priority: P4
-  rationale: PolicyEngine-US does not model every Minnesota statute, agency policy manual, or state regulation
-    at output granularity; independently reviewed comparable outputs carry exact mappings which take precedence
-    over this jurisdiction-wide fallback.
+  rationale: PolicyEngine-US does not model TN agency policy manuals or state regulations at output granularity;
+    comparable state outputs carry exact mappings which take precedence over this prefix.
 - axiom_prefix: 'us-ms:'
   type: not_comparable
   candidate_priority: P4
   rationale: PolicyEngine-US does not model every MS statute, agency policy manual, or state regulation
     at output granularity; comparable state outputs carry exact mappings which take precedence over this
     prefix.
-- axiom_prefix: 'us-mt:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model every Montana statute, agency policy manual, or state regulation
-    at output granularity; independently reviewed comparable outputs carry exact mappings which take precedence
-    over this jurisdiction-wide fallback.
-- axiom_prefix: 'us-ut:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model every Utah statute, agency policy manual, or state regulation
-    at output granularity; comparable state outputs carry exact mappings which take precedence over this
-    prefix.
-- axiom_prefix: 'us-nc:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model NC agency policy manuals or state regulations at output granularity;
-    comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-nh:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model NH agency policy manuals or state regulations at output granularity;
-    comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-nj:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model NJ agency policy manuals or state regulations at output granularity;
-    comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-ny:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model NY agency policy manuals or state regulations at output granularity;
-    comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-oh:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model every Ohio statute, agency policy manual, or state regulation
-    at output granularity; comparable state outputs carry exact mappings which take precedence over this
-    prefix.
-- axiom_prefix: 'us-ok:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model OK agency policy manuals or state regulations at output granularity;
-    comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-pa:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model PA agency policy manuals or state regulations at output granularity;
-    comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-sc:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model SC agency policy manuals or state regulations at output granularity;
-    comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-tn:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model TN agency policy manuals or state regulations at output granularity;
-    comparable state outputs carry exact mappings which take precedence over this prefix.
-- axiom_prefix: 'us-tx:'
-  type: not_comparable
-  candidate_priority: P4
-  rationale: PolicyEngine-US does not model TX agency policy manuals or state regulations at output granularity;
-    comparable state outputs carry exact mappings which take precedence over this prefix.

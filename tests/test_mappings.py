@@ -182,6 +182,88 @@ ADDED_SINCE_SEED = {
     "us-co:statutes/39/39-22-104/3/p/7#ongoing_joint_return_deduction_threshold",
 }
 
+# Whole-state prefixes split by program after seeding (axiom-oracles branch
+# claude/split-state-blanket-prefixes): the "us-xx:" rows removed, and the narrower rows that keep
+# directories whose program the path does not settle.
+PREFIXES_REMOVED_SINCE_SEED = {
+    "us-al:",
+    "us-ar:",
+    "us-az:",
+    "us-ca:",
+    "us-co:",
+    "us-ct:",
+    "us-dc:",
+    "us-de:",
+    "us-fl:",
+    "us-ga:",
+    "us-id:",
+    "us-il:",
+    "us-in:",
+    "us-ks:",
+    "us-ma:",
+    "us-md:",
+    "us-mn:",
+    "us-mt:",
+    "us-ut:",
+    "us-nc:",
+    "us-nh:",
+    "us-nj:",
+    "us-ny:",
+    "us-oh:",
+    "us-ok:",
+    "us-pa:",
+    "us-sc:",
+    "us-tn:",
+    "us-tx:",
+}
+PREFIXES_ADDED_SINCE_SEED = {
+    "us-al:regulations/alabama-administrative-code/660/",
+    "us-az:regulations/aac/title-6/",
+    "us-ca:regulations/cdss/eas/",
+    "us-co:regulations/9-ccr-2503-5/",
+    "us-co:statutes/39/39-1-",
+    "us-co:statutes/39/39-10-",
+    "us-co:statutes/39/39-11-",
+    "us-co:statutes/39/39-12-",
+    "us-co:statutes/39/39-13-",
+    "us-co:statutes/39/39-14-",
+    "us-co:statutes/39/39-2-",
+    "us-co:statutes/39/39-20-",
+    "us-co:statutes/39/39-21-",
+    "us-co:statutes/39/39-24-",
+    "us-co:statutes/39/39-26-",
+    "us-co:statutes/39/39-27-",
+    "us-co:statutes/39/39-28-",
+    "us-co:statutes/39/39-29-",
+    "us-co:statutes/39/39-3-",
+    "us-co:statutes/39/39-30-",
+    "us-co:statutes/39/39-31-",
+    "us-co:statutes/39/39-32-",
+    "us-co:statutes/39/39-36-",
+    "us-co:statutes/39/39-37-",
+    "us-co:statutes/39/39-4-",
+    "us-co:statutes/39/39-5-",
+    "us-co:statutes/39/39-6-",
+    "us-co:statutes/39/39-7-",
+    "us-co:statutes/39/39-8-",
+    "us-co:statutes/39/39-9-",
+    "us-ct:policies/dss/program-standards/",
+    "us-ct:policies/dss/upm/",
+    "us-ct:statutes/17b-104#",
+    "us-de:regulations/title-16/4000-financial-responsibility/",
+    "us-fl:policies/dcf/ess-program-policy-manual/1400-technical-requirements-cic-rap/",
+    "us-fl:policies/dcf/ess-program-policy-manual/1600-assets-cic-rap/",
+    "us-fl:policies/dcf/ess-program-policy-manual/200-general-program-information/",
+    "us-fl:policies/dcf/ess-program-policy-manual/2400-budgeting-income/",
+    "us-fl:policies/dcf/ess-program-policy-manual/2600-calculation-of-benefits/",
+    "us-fl:policies/dcf/ess-program-policy-manual/appendix-a-12-state-funded-programs-eligibility-standards/",
+    "us-il:policies/dhs/csmm/",
+    "us-in:statutes/12-15-32-6#",
+    "us-in:statutes/12-15-32-6/",
+    "us-nh:regulations/he-w-700/742/",
+    "us-tn:regulations/1240-01/04/",
+}
+
 
 @pytest.mark.skipif(not (ORACLES / ".git").exists(), reason="needs a local axiom-oracles clone")
 def test_export_reproduces_the_oracles_registry_it_was_seeded_from(m):
@@ -209,4 +291,9 @@ def test_export_reproduces_the_oracles_registry_it_was_seeded_from(m):
     assert all(e["mapping_type"] == "parameter_value" for e in added if key(e) in RECLASSIFIED_SINCE_SEED)
     seeded = [e for e in original["mappings"] if key(e) not in RECLASSIFIED_SINCE_SEED]
     assert norm([e for e in exported["mappings"] if key(e) not in ADDED_SINCE_SEED]) == norm(seeded)
-    assert norm(exported["prefixes"]) == norm(original["prefixes"])
+    added_prefixes = [e for e in exported["prefixes"] if key(e) in PREFIXES_ADDED_SINCE_SEED]
+    assert len(added_prefixes) == len(PREFIXES_ADDED_SINCE_SEED)
+    assert all(e["mapping_type"] == "not_comparable" for e in added_prefixes)
+    assert not {key(e) for e in exported["prefixes"]} & PREFIXES_REMOVED_SINCE_SEED
+    seeded_prefixes = [e for e in original["prefixes"] if key(e) not in PREFIXES_REMOVED_SINCE_SEED]
+    assert norm([e for e in exported["prefixes"] if key(e) not in PREFIXES_ADDED_SINCE_SEED]) == norm(seeded_prefixes)
