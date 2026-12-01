@@ -887,6 +887,14 @@ unresolved:
   table: prefixes
   status: missing-module
   candidates: []
+- axiom: us:programs/us-tariff-duty/
+  table: prefixes
+  status: missing-prefix
+  candidates: []
+- axiom: us:programs/us-tariff-schedule/
+  table: prefixes
+  status: missing-prefix
+  candidates: []
 - axiom: us:regulations/42-cfr/435/603#
   table: prefixes
   status: missing-module

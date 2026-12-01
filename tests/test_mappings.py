@@ -181,6 +181,17 @@ ADDED_SINCE_SEED = {
     "us-co:statutes/39/39-22-104/3/p/7#ongoing_single_return_deduction_threshold",
     "us-co:statutes/39/39-22-104/3/p/7#ongoing_joint_return_deduction_threshold",
 }
+# Prefixes the map gained after seeding: US tariff and customs outputs, which PolicyEngine-US does not
+# model (the same rows as axiom-oracles' bridges/mappings/us.yaml on branch claude/tariff-not-comparable).
+PREFIXES_ADDED_SINCE_SEED = {
+    "us:policies/cbp/us-tariff-schedule/",
+    "us:policies/cbp/us-tariff-duty/",
+    "us:policies/usitc/us-tariff-duty/",
+    "us:policies/usitc/us-tariff-incidence/",
+    "us:programs/us-tariff-schedule/",
+    "us:programs/us-tariff-duty/",
+    "us:statutes/19/1321#",
+}
 
 
 @pytest.mark.skipif(not (ORACLES / ".git").exists(), reason="needs a local axiom-oracles clone")
@@ -209,4 +220,7 @@ def test_export_reproduces_the_oracles_registry_it_was_seeded_from(m):
     assert all(e["mapping_type"] == "parameter_value" for e in added if key(e) in RECLASSIFIED_SINCE_SEED)
     seeded = [e for e in original["mappings"] if key(e) not in RECLASSIFIED_SINCE_SEED]
     assert norm([e for e in exported["mappings"] if key(e) not in ADDED_SINCE_SEED]) == norm(seeded)
-    assert norm(exported["prefixes"]) == norm(original["prefixes"])
+    added_prefixes = [e for e in exported["prefixes"] if key(e) in PREFIXES_ADDED_SINCE_SEED]
+    assert len(added_prefixes) == len(PREFIXES_ADDED_SINCE_SEED)
+    assert all(e["mapping_type"] == "not_comparable" for e in added_prefixes)
+    assert norm([e for e in exported["prefixes"] if key(e) not in PREFIXES_ADDED_SINCE_SEED]) == norm(original["prefixes"])
