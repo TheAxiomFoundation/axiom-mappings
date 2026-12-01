@@ -180,6 +180,10 @@ ADDED_SINCE_SEED = {
     "us-co:statutes/39/39-22-104/1.7/b#individual_estate_trust_income_tax_rate_before_2022",
     "us-co:statutes/39/39-22-104/3/p/7#ongoing_single_return_deduction_threshold",
     "us-co:statutes/39/39-22-104/3/p/7#ongoing_joint_return_deduction_threshold",
+    # Arizona SNAP program outputs, the same rows as axiom-oracles branch
+    # claude/az-snap-program-outputs-comparable (they fell under the "us-az:" prefix before).
+    "us-az:programs/snap/fy-2026#snap_benefit",
+    "us-az:programs/snap/fy-2026#snap_eligible",
 }
 
 

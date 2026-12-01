@@ -48,6 +48,15 @@ unresolved:
   table: outputs
   status: missing-rule
   candidates: []
+- axiom: us-az:programs/snap/fy-2026#snap_benefit
+  table: outputs
+  status: missing-module
+  candidates: []
+- axiom: us-az:programs/snap/fy-2026#snap_eligible
+  table: outputs
+  status: missing-module
+  candidates:
+  - us-az:policies/des/faa5/na-eligibility-and-benefit-determination/fy-2026-benefit-calculation#snap_eligible
 - axiom: us-az:programs/tanf/fy-2026#az_tanf
   table: outputs
   status: missing-module
