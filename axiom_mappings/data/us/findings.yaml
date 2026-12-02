@@ -2396,3 +2396,152 @@ findings:
       disagree: 1
     axiom_ids:
     - us:statutes/26/199A#qbi_phasein_range_joint
+# Differences found by the parameter-counterpart check and the 7 CFR 273.10 household cases
+# (policyengine-us 2.162.1, rulespec-us 1aaae575b, 2026-12-02). Each stays unclassified until investigated.
+- program: snap
+  variable: gov.usda.snap.income.deductions.excess_medical_expense.standard[GA]
+  counterpart: policyengine
+  cause: unclassified
+  kind: parameter
+  note: 'disagree from 2023-10-01: Axiom 161.0 (since 2023-10-01, us-ga:policies/dfcs/snap/3614#standard_medical_deduction_net_amount),
+    PolicyEngine 136.0 (since 2023-10-01).'
+  evidence:
+    report: verify parameters at 1aaae575b as of 2026-12-02
+    verdicts:
+      disagree: 1
+    axiom_ids:
+    - us-ga:policies/dfcs/snap/3614#standard_medical_deduction_net_amount
+- program: snap
+  variable: gov.usda.snap.income.deductions.excess_medical_expense.standard[SC]
+  counterpart: policyengine
+  cause: unclassified
+  kind: parameter
+  note: 'stale-axiom from 2021-10-01: Axiom 175.0 (since 2015-11-01, us-sc:policies/dss/snap-policy-manual/page-169#standard_medical_deduction_amount),
+    PolicyEngine 170.0 (since 2021-10-01).'
+  evidence:
+    report: verify parameters at 1aaae575b as of 2026-12-02
+    verdicts:
+      stale-pe: 1
+      stale-axiom: 1
+      match: 1
+    axiom_ids:
+    - us-sc:policies/dss/snap-policy-manual/page-169#standard_medical_deduction_amount
+- program: snap
+  variable: gov.usda.snap.income.deductions.excess_shelter_expense.cap.CONTIGUOUS_US
+  counterpart: policyengine
+  cause: unclassified
+  kind: parameter
+  note: 'stale-axiom from 1996-08-22: Axiom 459.0 (since 0001-01-01, us-sc:policies/dss/snap-policy-manual/page-377#maximum_excess_shelter_deduction),
+    PolicyEngine 247.0 (since 1996-08-22).'
+  evidence:
+    report: verify parameters at 1aaae575b as of 2026-12-02
+    verdicts:
+      stale-axiom: 17
+    axiom_ids:
+    - us-sc:policies/dss/snap-policy-manual/page-377#maximum_excess_shelter_deduction
+- program: snap
+  variable: gov.usda.snap.income.deductions.utility.single.phone[MD]
+  counterpart: policyengine
+  cause: unclassified
+  kind: parameter
+  note: 'stale-axiom from 2026-01-01: Axiom 40.0 (since 2025-10-01, us-md:policies/dhs/fia/snap/standard-utility-allowances#md_telephone_allowance_amount),
+    PolicyEngine 41.0 (since 2026-01-01).'
+  evidence:
+    report: verify parameters at 1aaae575b as of 2026-12-02
+    verdicts:
+      match: 1
+      stale-axiom: 2
+    axiom_ids:
+    - us-md:policies/dhs/fia/snap/standard-utility-allowances#md_telephone_allowance_amount
+- program: snap
+  variable: gov.usda.snap.income.deductions.utility.standard.main[MD]
+  counterpart: policyengine
+  cause: unclassified
+  kind: parameter
+  note: 'stale-pe from 2025-10-01: Axiom 572.0 (since 2025-10-01, us-md:policies/dhs/fia/snap/standard-utility-allowances#md_standard_utility_allowance_amount),
+    PolicyEngine 557.0 (since 2025-01-01).'
+  evidence:
+    report: verify parameters at 1aaae575b as of 2026-12-02
+    verdicts:
+      stale-pe: 1
+      match: 1
+    axiom_ids:
+    - us-md:policies/dhs/fia/snap/standard-utility-allowances#md_standard_utility_allowance_amount
+- program: snap
+  variable: gov.usda.snap.income.deductions.excess_medical_expense.standard[AL]
+  counterpart: policyengine
+  cause: unclassified
+  kind: parameter
+  note: 'Not mapped (no companion test). Axiom 185 with no effective date (AL DHR POE 903 C: "entitled to a standard
+    medical deduction of $185"); PolicyEngine 175 since 2021-10-01.'
+  evidence:
+    report: offline parameter comparison at rulespec-us 1aaae575b, policyengine-us 2.162.1 parameter YAML, 2026-12-02
+    axiom_ids:
+    - us-al:policies/dhr/poe/chapter-09-income-and-deductions/903#standard_medical_deduction
+- program: snap
+  variable: gov.usda.snap.income.deductions.utility.single.phone[PA]
+  counterpart: policyengine
+  cause: unclassified
+  kind: parameter
+  note: 'Not mapped (no companion test). Axiom 33 from 2026-08-01 (PA SNAP Handbook 560.8: "each household gets
+    the $33 telephone allowance."); PolicyEngine 107 since 2025-10-01 (34 before).'
+  evidence:
+    report: offline parameter comparison at rulespec-us 1aaae575b, policyengine-us 2.162.1 parameter YAML, 2026-12-02
+    axiom_ids:
+    - us-pa:policies/dhs/snap/560-income-deductions-560-8-shelter-utility-deduction/block-10#telephone_allowance_standard
+- program: snap
+  variable: snap_normal_allotment
+  counterpart: policyengine
+  cause: unclassified
+  kind: variable
+  note: 'Companion case net_income_and_allotment_with_capped_shelter_deduction (1 person, $1,000 earned, $500 shelter,
+    January 2026): Axiom excess shelter 205, net income 386, allotment 182; PolicyEngine 204.5, 387, 181. The two
+    sides round at different steps (Axiom rounds the shelter deduction; PolicyEngine rounds net income up). Which
+    step the rule rounds at is not yet read from 7 CFR 273.10(e).'
+  evidence:
+    report: household run, rulespec-us 1aaae575b, policyengine-us 2.162.1 parameter YAML, 2026-12-02
+    axiom_ids:
+    - us:regulations/7-cfr/273/10#snap_monthly_allotment
+    - us:regulations/7-cfr/273/10#snap_net_monthly_income
+    - us:regulations/7-cfr/273/10#snap_excess_shelter_deduction_for_net_income
+- program: snap
+  variable: snap_excess_shelter_expense_deduction
+  counterpart: policyengine
+  cause: unclassified
+  kind: variable
+  note: 'Companion case homeless_shelter_deduction_replaces_shelter_cost_computation ($500 unearned, $900 shelter,
+    homeless deduction claimed): Axiom applies the claimed homeless deduction (199, net income 92, allotment 270);
+    PolicyEngine gives the larger capped shelter deduction (744, net income 0, allotment 298) because it picks the
+    larger of the two. The Axiom input "claimed homeless shelter deduction" has no PolicyEngine counterpart, so
+    the inputs may not be equivalent.'
+  evidence:
+    report: household run, rulespec-us 1aaae575b, policyengine-us 2.162.1 parameter YAML, 2026-12-02
+    axiom_ids:
+    - us:regulations/7-cfr/273/10#snap_homeless_shelter_deduction_for_net_income
+    - us:regulations/7-cfr/273/10#snap_monthly_allotment
+- program: snap
+  variable: snap_min_allotment
+  counterpart: policyengine
+  cause: unclassified
+  kind: variable
+  note: 'Companion case initial_month_high_income_zero_allotment ($1,200 unearned, initial month): Axiom allotment
+    0 (initial month, no minimum benefit); PolicyEngine 24 (minimum benefit). PolicyEngine has no initial-month
+    input.'
+  evidence:
+    report: household run, rulespec-us 1aaae575b, policyengine-us 2.162.1 parameter YAML, 2026-12-02
+    axiom_ids:
+    - us:regulations/7-cfr/273/10#snap_monthly_allotment
+- program: snap
+  variable: gov.usda.snap.income.deductions.utility.limited.main[MD]
+  counterpart: policyengine
+  cause: unclassified
+  kind: parameter
+  note: 'stale-pe from 2025-10-01: Axiom 350.0 (since 2025-10-01, us-md:policies/dhs/fia/snap/standard-utility-allowances#md_limited_utility_allowance_amount),
+    PolicyEngine 341.0 (since 2025-01-01).'
+  evidence:
+    report: verify parameters at 36f72ea42 as of 2026-09-30
+    verdicts:
+      stale-pe: 1
+      match: 1
+    axiom_ids:
+    - us-md:policies/dhs/fia/snap/standard-utility-allowances#md_limited_utility_allowance_amount
