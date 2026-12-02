@@ -18,7 +18,10 @@ functions are compared over every interval either side changes:
 
 An interval whose value on either side took effect after ``--as-of`` (default: ``verify_as_of`` in
 pins.yaml, so a run is reproducible; bump it deliberately) is ``projected``: PolicyEngine
-uprates its parameters decades ahead, and a projection is not law yet. Nothing is matched or
+uprates its parameters decades ahead, and a projection is not law yet. PolicyEngine's side comes from the installed runtime, or, with ``--policyengine-parameters DIR``,
+from its YAML files at a pinned commit (``verify.offline``; no install). Offline, a cell PolicyEngine
+uprates at run time is known only to its last explicit value; later intervals are projections too.
+Nothing is matched or
 classified by value: a difference is reported, and investigated under D48 (``findings.yaml``).
 What cannot be checked without running a program is listed with the reason, never guessed: derived
 Axiom rules, formulas that are not arithmetic on literals, and cells chosen by a run-time input.
@@ -156,15 +159,57 @@ def _cells(row: dict[str, Any], rule: dict[str, Any]) -> list[tuple[tuple, Any]]
 
 
 def _node(system, path: str):
-    from policyengine_core.parameters import get_parameter
+    """The PolicyEngine node at ``path``: from the installed runtime (``system.parameters``), or from a source
+    with its own ``get_parameter`` (``verify.offline.OfflineParameters``, the YAML files at a pinned commit)."""
+    getter = getattr(system, "get_parameter", None)
+    if getter is None:
+        from policyengine_core.parameters import get_parameter
+
+        def getter(p):
+            return get_parameter(system.parameters, p)
 
     try:
-        return get_parameter(system.parameters, path), None
+        return getter(path), None
     except Exception:
         head, _, column = path.rpartition(".")
         if column in SCALE_COLUMNS:  # <scale>.rates|thresholds|amounts, then a bracket index
-            return get_parameter(system.parameters, head), column
+            return getter(head), column
         raise
+
+
+def _leaves(system, path: str, selector: tuple) -> list:
+    """The PolicyEngine leaf parameters one cell reads (a scale calc reads every bracket's)."""
+    node, column = _node(system, path)
+    if selector and selector[0] == "calc":
+        return [c for b in node.brackets for c in b.children.values() if type(c).__name__ == "Parameter"]
+    rest = list(selector)
+    while rest and type(node).__name__ != "Parameter":
+        part = rest.pop(0)
+        kind = type(node).__name__
+        if kind == "ParameterScale":
+            if part in SCALE_COLUMNS:
+                column = part
+                continue
+            if part == "brackets":
+                continue
+            node = node.brackets[part]
+            if column is not None:
+                rest.insert(0, SCALE_COLUMNS[column])
+            continue
+        node = node.children[str(part)]
+    return [node] if type(node).__name__ == "Parameter" else []
+
+
+def _explicit_until(system, path: str, selector: tuple) -> str | None:
+    """With a source that reads only explicit values (offline), the last explicit instant of a cell that
+    PolicyEngine uprates at run time; later PolicyEngine values are projections the source cannot see."""
+    known = getattr(system, "explicit_until", None)
+    if known is None:
+        return None
+    try:
+        return known(_leaves(system, path, selector))
+    except (KeyError, IndexError, AttributeError, TypeError, ValueError):
+        return None  # a cell the source cannot walk is reported by _pe_series, not here
 
 
 def _pe_series(system, path: str, selector: tuple) -> list[tuple[str, float | None]] | str:
@@ -290,7 +335,10 @@ def _hint(a: float | None, p: float | None, money: bool) -> str | None:
     return None
 
 
-def compare(target: Target, pe_series: list[tuple[str, float | None]], as_of: str) -> dict[str, Any]:
+def compare(target: Target, pe_series: list[tuple[str, float | None]], as_of: str,
+            pe_explicit_until: str | None = None) -> dict[str, Any]:
+    """``pe_explicit_until``: PolicyEngine values dated after it are run-time uprating that the source did
+    not read (offline); an interval starting after it is a projection, like one after ``as_of``."""
     axiom = _runs(_axiom_timeline(target.versions))
     pe = _runs([(d, v, "") for d, v in pe_series])
     money = target.comparison == "money"
@@ -315,7 +363,8 @@ def compare(target: Target, pe_series: list[tuple[str, float | None]], as_of: st
             verdict = "stale-pe"
         else:
             verdict = "disagree"
-        projected = date > as_of or max(s for s in (a_since, p_since) if s) > as_of
+        projected = date > as_of or max(s for s in (a_since, p_since) if s) > as_of or (
+            pe_explicit_until is not None and date > pe_explicit_until)
         seg = {"from": date, "to": points[i + 1] if i + 1 < len(points) else None, "verdict": verdict,
                "axiom": a, "axiom_since": a_since, "axiom_id": source or None, "pe": p, "pe_since": p_since,
                "projected": projected}
@@ -409,10 +458,15 @@ def verify(m: Mappings, corpus_root, system, *, as_of: str | None = None, progra
                 unchecked.append({"axiom": axiom_id, "policyengine_parameter": t.name, "reason": series,
                                   "cause_candidate": "mapping-wrong"})
             continue
-        results.append(compare(t, series, as_of))
+        until = _explicit_until(system, t.path, t.selector)
+        result = compare(t, series, as_of, until)
+        result["pe_explicit_until"] = until
+        results.append(result)
     results.sort(key=lambda r: (SEVERITY.index(r["verdict"]), r["target"]))
     return {
         "ref": corpus.commit, "as_of": as_of, "map_release": m.release, "program": program,
+        "policyengine_source": "offline" if hasattr(system, "get_parameter") else "runtime",
+        "policyengine_version": getattr(system, "version", None),
         "rows": len(rows), "targets": len(results),
         "verdicts": dict(Counter(r["verdict"] for r in results)),
         "unchecked": unchecked, "unchecked_reasons": dict(Counter(u["reason"].split(":")[0] for u in unchecked)),
