@@ -6,6 +6,7 @@
     python -m axiom_mappings cycle  --corpus <rulespec-us> [--ref SHA] [--pr]   one pass: detect, propose, report
     python -m axiom_mappings agreement ...   do the two harnesses tell the same story about a binding
     python -m axiom_mappings verify parameters --corpus <rulespec-us> [--program P] [--as-of D] [--json] [--out F]
+                                               [--policyengine-parameters DIR]   PolicyEngine's YAML, no install
     python -m axiom_mappings readiness  ...   may a program serve Axiom's answer (D48)
     python -m axiom_mappings profiles   ...   slots the cut and facts profiles bind differently
     python -m axiom_mappings export policyengine-axiom|axiom-api --out DIR
@@ -40,11 +41,21 @@ def verify_parameters(argv: list[str]) -> int:
     ap.add_argument("--as-of", help="values taking effect after this date are projections (default: today)")
     ap.add_argument("--json", action="store_true", help="print the whole report")
     ap.add_argument("--out", type=Path, help="write the whole report here")
+    ap.add_argument("--policyengine-parameters", type=Path, metavar="DIR",
+                    help="read PolicyEngine's parameter YAML under DIR (policyengine_us/parameters at a pinned "
+                         "commit) instead of the installed runtime; uprated values are then projections")
+    ap.add_argument("--policyengine-version", help="the policyengine-us version DIR is from (reported only)")
     ap.add_argument("--file-findings", action="store_true",
                     help="append every unfiled current difference to findings.yaml as unclassified (D48)")
     args = ap.parse_args(argv)
     m = load(args.country)
-    report = verify(m, args.corpus, policyengine_system(), as_of=args.as_of, program=args.program, ref=args.ref)
+    if args.policyengine_parameters:
+        from .verify.offline import OfflineParameters
+
+        system = OfflineParameters(args.policyengine_parameters, version=args.policyengine_version)
+    else:
+        system = policyengine_system()
+    report = verify(m, args.corpus, system, as_of=args.as_of, program=args.program, ref=args.ref)
     report["proposed_findings"] = proposed_findings(report)
     if args.file_findings:
         added = file_findings(m, report)

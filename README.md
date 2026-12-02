@@ -72,7 +72,11 @@ axiom_mappings/           loader (load, rules_for_slot, policyengine_variable, .
   PE's `values_list` interval by interval: `match`, `disagree`, `stale-axiom` / `stale-pe` (one side's
   value is newer: the other has not encoded a change), `uncovered-axiom` / `uncovered-pe` (a gap after a
   side began: incomplete, never "disagrees"). History before a side began is not a gap, and intervals
-  after `verify_as_of` (pins.yaml) are PE's projections, reported apart. Hints flag patterns worth
+  after `verify_as_of` (pins.yaml) are PE's projections, reported apart. With `--policyengine-parameters
+  DIR` PE's side is read from its YAML files at a pinned commit (`verify/offline.py`) instead of the
+  installed runtime; values PE uprates at run time are then not seen, so an interval after an uprated
+  cell's last explicit value is a projection too. `tests/test_verify_offline.py` checks, when
+  policyengine-us is installed, that both sources give the same explicit values for every mapped cell. Hints flag patterns worth
   checking (a ratio of 12 or 100, sub-cent or rounded rates). Derived rules, non-literal formulas and
   cells chosen at run time are listed as not checkable, with the reason. Every current difference is
   filed in findings.yaml (`kind: parameter`, unclassified until investigated, D48); the validator fails
@@ -163,6 +167,8 @@ uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -e '.[po
 .venv/bin/python -m axiom_mappings.validate --country us --policyengine --corpus ~/rulespec-us --artifact compiled.json
 .venv/bin/python -m axiom_mappings.identity --corpus ~/rulespec-us --ref origin/main   # drift since the pin
 .venv/bin/python -m axiom_mappings verify parameters --corpus ~/rulespec-us [--program snap] [--file-findings]
+.venv/bin/python -m axiom_mappings verify parameters --corpus ~/rulespec-us \
+    --policyengine-parameters <policyengine-us checkout>/policyengine_us/parameters   # no PolicyEngine install
 .venv/bin/python -m axiom_mappings export coverage [--ledger F] [--as-of D]   # where every PE variable stands, per door:
                                                             # Door 1 `on` needs the ledger's certification inside the window
 .venv/bin/python -m axiom_mappings agreement               # do both harnesses agree about each binding
