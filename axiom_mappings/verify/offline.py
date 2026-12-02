@@ -35,7 +35,6 @@ import yaml
 
 INSTANT = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COMMON_KEYS = {"description", "metadata", "documentation"}
-LEGACY_KEYS = {"reference", "unit"}
 NOT_PROPAGATED = {"breakdown", "label", "name", "description"}
 SCALE_VALUE_KEYS = ("amount", "rate", "average_rate", "base")
 
@@ -66,9 +65,6 @@ class Parameter:
         self.metadata: dict[str, Any] = {}
         if "values" in data:
             self.metadata.update(data.get("metadata") or {})
-            for key in LEGACY_KEYS:
-                if key in data and key not in self.metadata:
-                    self.metadata[key] = data[key]
             values = data["values"] or {}
         else:
             values = data
@@ -180,8 +176,8 @@ class _ScaleAtInstant:
                     out = float(r["amount"])
             return out
         if self.mode == "marginal_amount":
-            return float(sum(float(r["amount"]) for r in self.rows
-                             if r.get("amount") is not None and x >= float(r["threshold"])))
+            return float(sum(float(r["amount"]) for r in self.rows  # core: a bracket counts above it
+                             if r.get("amount") is not None and x > float(r["threshold"])))
         if self.mode == "marginal_rate":
             total = 0.0
             for i, r in enumerate(self.rows):
