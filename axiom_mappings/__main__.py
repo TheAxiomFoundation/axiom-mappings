@@ -94,7 +94,8 @@ def propose(argv: list[str]) -> int:
     ap.add_argument("--limit", type=int, default=3, help="candidates per proposal")
     ap.add_argument("--name", help="proposal file name (default: from the module prefix or program)")
     if kind in ("parameters", "outputs"):
-        ap.add_argument("--corpus", required=True, help="rulespec-us git checkout (read at the pin)")
+        ap.add_argument("--corpus", required=True, help="rulespec-us git checkout (read at the pin by default)")
+        ap.add_argument("--rulespec-ref", help="full RuleSpec PR commit SHA for draft-only proposals")
         ap.add_argument("--module", help="only Axiom modules whose id starts with this, e.g. us:statutes/26/24")
         if kind == "outputs":
             ap.add_argument("--include-prefixed", action="store_true",
@@ -109,6 +110,14 @@ def propose(argv: list[str]) -> int:
         print("propose parameters | outputs | slots", file=sys.stderr)
         return 2
     args = ap.parse_args(rest)
+    rulespec_ref = getattr(args, "rulespec_ref", None)
+    if rulespec_ref is not None:
+        import re
+
+        if re.fullmatch(r"[0-9a-f]{40}", rulespec_ref) is None:
+            ap.error("--rulespec-ref must be a full lowercase commit SHA")
+        if args.evaluate:
+            ap.error("--rulespec-ref is for new proposals; evaluation uses the reviewed pin")
     m, system = load(args.country), policyengine_system()
     if kind == "parameters":
         from .propose import parameters as mod
@@ -127,7 +136,15 @@ def propose(argv: list[str]) -> int:
         name = args.name or f"{args.program.replace('/', '__')}.{args.profile}"
     else:
         extra_args = {"include_prefixed": args.include_prefixed} if kind == "outputs" else {}
-        report = mod.propose(m, args.corpus, system, modules=args.module, limit=args.limit, **extra_args)
+        report = mod.propose(m, args.corpus, system, modules=args.module, limit=args.limit,
+                             rulespec_ref=rulespec_ref, **extra_args)
+        if rulespec_ref is not None:
+            from importlib.metadata import version
+
+            report["draft_only"] = True
+            report["policyengine_runtime"] = {
+                name: version(name) for name in ("policyengine-us", "policyengine-core")
+            }
         name = args.name or (args.module or "all").replace(":", "__").replace("/", "__")
     proposals = report.pop("proposals")
     path = write(kind, name, report, proposals)

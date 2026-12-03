@@ -71,9 +71,13 @@ class Dumper(yaml.SafeDumper):
 def write(kind: str, name: str, meta: dict[str, Any], proposals: list[dict[str, Any]], root: Path | None = None) -> Path:
     path = (root or PROPOSALS) / kind / f"{name}.yaml"
     path.parent.mkdir(parents=True, exist_ok=True)
-    header = (f"# {kind} proposals: candidates for review, not part of the map. To accept one, set `accept:` to the\n"
-              "# candidate's index (and fix `program` / `rationale` if needed), then run\n"
-              f"# python -m axiom_mappings accept {path.relative_to(path.parents[2]) if len(path.parents) > 2 else path}\n")
+    if meta.get("draft_only"):
+        header = (f"# {kind} proposals for a RuleSpec PR. Review and test these bindings on the candidate.\n"
+                  "# Regenerate against the reviewed RuleSpec pin before accepting.\n")
+    else:
+        header = (f"# {kind} proposals: candidates for review, not part of the map. To accept one, set `accept:` to the\n"
+                  "# candidate's index (and fix `program` / `rationale` if needed), then run\n"
+                  f"# python -m axiom_mappings accept {path.relative_to(path.parents[2]) if len(path.parents) > 2 else path}\n")
     doc = {**meta, "generated": datetime.date.today().isoformat(), "proposals": proposals}
     path.write_text(header + yaml.dump(doc, Dumper=Dumper, sort_keys=False, allow_unicode=True, width=110))
     return path

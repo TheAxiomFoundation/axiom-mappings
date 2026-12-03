@@ -224,9 +224,9 @@ def _as_breakdown_cell(index: PEIndex, candidate: dict[str, Any]) -> dict[str, A
 
 
 def propose(m: Mappings, corpus_root, system, *, modules: str | None = None, as_of: str | None = None,
-            limit: int = 3, index: PEIndex | None = None) -> dict[str, Any]:
+            limit: int = 3, index: PEIndex | None = None, rulespec_ref: str | None = None) -> dict[str, Any]:
     as_of = as_of or m.pins.get("verify_as_of")
-    corpus = Corpus(corpus_root, m.pins.get("rulespec_us"))
+    corpus = Corpus(corpus_root, rulespec_ref or m.pins.get("rulespec_us"))
     index = index or PEIndex.build(system)
     # reviewed already: mapped as a parameter, or classified in outputs.yaml (not comparable included)
     mapped = {r["axiom"] for r in m.parameters + m.outputs if r.get("axiom")}
