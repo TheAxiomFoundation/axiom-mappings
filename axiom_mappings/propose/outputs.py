@@ -104,10 +104,11 @@ def _row(module: str, name: str, rule: dict[str, Any], c: dict[str, Any]) -> dic
 
 
 def propose(m: Mappings, corpus_root, system, *, modules: str | None = None, limit: int = 3,
-            pe: PEVariables | None = None, include_prefixed: bool = False) -> dict[str, Any]:
+            pe: PEVariables | None = None, include_prefixed: bool = False,
+            rulespec_ref: str | None = None) -> dict[str, Any]:
     """``include_prefixed`` also proposes for rules a prefix row classifies in bulk (prefix rows are
     "not comparable unless an exact mapping overrides"); only citation or equal-name identities then."""
-    corpus = Corpus(corpus_root, m.pins.get("rulespec_us"))
+    corpus = Corpus(corpus_root, rulespec_ref or m.pins.get("rulespec_us"))
     pe = pe or PEVariables(system)
     reviewed, prefixes = _reviewed(m)
     bindings = bound(m, corpus)

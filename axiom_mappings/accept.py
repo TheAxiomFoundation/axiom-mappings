@@ -93,6 +93,8 @@ def accept(path: Path, *, country: str = "us", root: Path | None = None) -> list
     chosen = [(p, p["candidates"][p["accept"]]) for p in doc["proposals"] if p.get("accept") is not None]
     if not chosen:
         return []
+    if doc.get("draft_only"):
+        raise ValueError("PR-head proposals are draft-only. Regenerate against the reviewed RuleSpec pin before accepting.")
     written = []
     if kind in ("parameters", "outputs"):
         rows = []

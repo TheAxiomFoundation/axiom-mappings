@@ -201,6 +201,34 @@ def test_accept_refuses_unreviewed_details(tmp_path):
         accept(path, root=root)
 
 
+def test_accept_leaves_pr_head_proposals_out_of_the_map(tmp_path):
+    root = copy_root(tmp_path / "map")
+    data = root / "data" / "us" / "outputs.yaml"
+    before = data.read_bytes()
+    path = proposals_file(
+        tmp_path,
+        "axiom_mappings.propose.outputs",
+        [{"axiom": "us-vt:policies/example#applies", "program": "snap",
+          "candidates": [{"row": {"type": "direct_variable", "policyengine_variable": "example"}}],
+          "accept": 0, "rationale": "Review against the candidate only."}],
+        rulespec_us="a" * 40,
+        draft_only=True,
+    )
+    with pytest.raises(ValueError, match="draft-only"):
+        accept(path, root=root)
+    assert data.read_bytes() == before
+    assert "Regenerate against the reviewed RuleSpec pin" in path.read_text()
+
+
+def test_pr_proposer_requires_full_commit(tmp_path, capsys):
+    from axiom_mappings.__main__ import propose
+
+    with pytest.raises(SystemExit) as exc:
+        propose(["outputs", "--corpus", str(tmp_path), "--rulespec-ref", "origin/main"])
+    assert exc.value.code == 2
+    assert "--rulespec-ref must be a full lowercase commit SHA" in capsys.readouterr().err
+
+
 def test_accepting_slots_builds_a_binding_set_the_validator_checks(tmp_path):
     from axiom_mappings.bindings import findings
 
