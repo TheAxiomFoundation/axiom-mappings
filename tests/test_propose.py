@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -199,6 +200,76 @@ def test_accept_refuses_unreviewed_details(tmp_path):
                           [{"axiom": "a:b#c", "program": None, "candidates": [{"row": {}}], "accept": 0, "rationale": "r"}])
     with pytest.raises(ValueError, match="program"):
         accept(path, root=root)
+
+
+def test_accept_leaves_pr_head_proposals_out_of_the_map(tmp_path):
+    root = copy_root(tmp_path / "map")
+    data = root / "data" / "us" / "outputs.yaml"
+    before = data.read_bytes()
+    path = proposals_file(
+        tmp_path,
+        "axiom_mappings.propose.outputs",
+        [{"axiom": "us-vt:policies/example#applies", "program": "snap",
+          "candidates": [{"row": {"type": "direct_variable", "policyengine_variable": "example"}}],
+          "accept": 0, "rationale": "Review against the candidate only."}],
+        rulespec_us="a" * 40,
+        draft_only=True,
+    )
+    with pytest.raises(ValueError, match="draft-only"):
+        accept(path, root=root)
+    assert data.read_bytes() == before
+    assert "Regenerate against the reviewed RuleSpec pin" in path.read_text()
+
+
+def test_pr_proposer_requires_full_commit(tmp_path, capsys):
+    from axiom_mappings.__main__ import propose
+
+    with pytest.raises(SystemExit) as exc:
+        propose(["outputs", "--corpus", str(tmp_path), "--rulespec-ref", "origin/main"])
+    assert exc.value.code == 2
+    assert "--rulespec-ref must be a full lowercase commit SHA" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("kind", ["outputs", "parameters"])
+def test_pr_proposer_records_exact_commit_and_warns_on_pin_drift(kind, tmp_path, monkeypatch, capsys):
+    import importlib.metadata
+
+    import axiom_mappings
+    from axiom_mappings.__main__ import propose
+    from axiom_mappings import validate
+    from axiom_mappings import propose as proposal_files
+
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-C", str(tmp_path), *args], text=True,
+        ).strip()
+
+    git("init", "-q")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.com")
+    git("commit", "--allow-empty", "-qm", "reviewed pin")
+    pin = git("rev-parse", "HEAD")
+    git("commit", "--allow-empty", "-qm", "PR candidate")
+    head = git("rev-parse", "HEAD")
+
+    mappings = load("us")
+    mappings.pins["rulespec_us"] = pin
+    monkeypatch.setattr(axiom_mappings, "load", lambda _country: mappings)
+    monkeypatch.setattr(validate, "policyengine_system", lambda: SimpleNamespace(
+        variables={}, parameters=SimpleNamespace(get_descendants=lambda: []),
+    ))
+    current = {"policyengine-us": "0.0.0", "policyengine-core": mappings.pins["policyengine_core"]}
+    monkeypatch.setattr(importlib.metadata, "version", current.__getitem__)
+    monkeypatch.setattr(proposal_files, "PROPOSALS", tmp_path / "proposals")
+
+    assert propose([kind, "--corpus", str(tmp_path), "--rulespec-ref", head, "--name", "test"]) == 0
+    report = yaml.safe_load((tmp_path / "proposals" / kind / "test.yaml").read_text())
+    warning = f"installed policyengine-us 0.0.0, pinned {mappings.pins['policyengine_us']}"
+    assert report["rulespec_us"] == head
+    assert report["draft_only"] is True
+    assert report["policyengine_runtime"] == current
+    assert report["policyengine_runtime_warnings"] == [warning]
+    assert warning in capsys.readouterr().err
 
 
 def test_accepting_slots_builds_a_binding_set_the_validator_checks(tmp_path):
