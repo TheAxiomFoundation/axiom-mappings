@@ -160,7 +160,7 @@ axiom_mappings/           loader (load, rules_for_slot, policyengine_variable, .
 
 ### Review mappings on a RuleSpec PR
 
-The repo-local `oracle_mapper` agent can review an exact candidate commit,
+Run the repo-local `oracle_mapper` agent locally to review an exact candidate commit,
 including changes that reach existing outputs through new input slots.
 Pass the branch's RuleSpec commit and the oracle runtime to the agent.
 To generate candidates for a changed module directly, run:
@@ -172,10 +172,15 @@ python -m axiom_mappings propose parameters --corpus "$RULESPEC_US" \
   --rulespec-ref "$RULESPEC_PR_SHA" --module "$RULESPEC_MODULE"
 ```
 
-The proposal carries the RuleSpec commit, map release, and installed
-PolicyEngine versions. Review it alongside the input binding and a live
-comparison on cases that exercise the proposed mapping. PR-head proposals
-are draft-only. Use the regular proposer at the reviewed pin for acceptance.
+The proposal records the RuleSpec commit, map release, and installed
+PolicyEngine versions. If the runtime differs from `pins.yaml`, the CLI
+warns and records the mismatch in the draft.
+
+Before treating an agent proposal as evidence, run `identity --ref` at the
+candidate SHA and the relevant verification checks, such as `verify parameters`
+for a parameter binding. Verify input and output bindings by running both
+engines on cases that exercise the mapping. PR-head proposals are draft-only.
+Regenerate the proposal against the reviewed pin before acceptance.
 
 ```sh
 uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -e '.[policyengine,test]'

@@ -85,7 +85,7 @@ def bindings_set_status(argv: list[str]) -> int:
 def propose(argv: list[str]) -> int:
     from . import load
     from .propose import write
-    from .validate import policyengine_system
+    from .validate import PINNED_DISTRIBUTIONS, _version_findings, policyengine_system
 
     kind, rest = (argv[0], argv[1:]) if argv else ("", [])
     ap = argparse.ArgumentParser(prog=f"axiom_mappings propose {kind}")
@@ -143,8 +143,13 @@ def propose(argv: list[str]) -> int:
 
             report["draft_only"] = True
             report["policyengine_runtime"] = {
-                name: version(name) for name in ("policyengine-us", "policyengine-core")
+                name: version(name) for name, _ in PINNED_DISTRIBUTIONS
             }
+            warnings = [finding.message for finding in _version_findings(m)]
+            if warnings:
+                report["policyengine_runtime_warnings"] = warnings
+                for warning in warnings:
+                    print(f"Warning: {warning}", file=sys.stderr)
         name = args.name or (args.module or "all").replace(":", "__").replace("/", "__")
     proposals = report.pop("proposals")
     path = write(kind, name, report, proposals)
