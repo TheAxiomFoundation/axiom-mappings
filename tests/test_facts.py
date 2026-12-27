@@ -51,7 +51,8 @@ def test_conformance_covers_the_known_gotchas():
     names = {c["name"] for c in conformance_cases()}
     assert {"monthly-passes-the-annual-value-through", "map-and-map-default", "filing-status-joint-by-marital-unit",
             "person-only-fields-are-not-unit-facts", "count-of-no-people-is-one", "first-sent-intermediate-wins-at-zero",
-            "first-null-intermediate-falls-through", "sum-over-spm-unit-members-only"} <= names
+            "first-null-intermediate-falls-through", "sum-over-spm-unit-members-only",
+            "any-an-amount-counts-against-a-no", "any-nothing-sent", "any-of-a-person-yes"} <= names
     # the monthly gotcha as a unit test: period monthly does not divide
     household = {"spm_units": {"s": {"x": {"2026": 1200}}}}
     assert derive_unit_input(household, {"from": "x", "period": "monthly"}, "2026") == 1200
@@ -79,6 +80,13 @@ def test_grammar():
     assert grammar_errors({"from": {"first": ["a", {"count": "people"}]}}, "x")
     assert grammar_errors({"from": {"first": ["a", {"sum": ["b"], "scope": "planet"}]}}, "x")
     assert fields({"from": first}) == ["housing_cost", "rent", "mortgage_payments"]
+    either = {"any": ["has_phone_expense", "phone_expense"], "scope": "spm_unit"}
+    assert grammar_errors({"from": either}, "x") == []
+    assert grammar_errors({"from": {"any": ["is_disabled", "ssi"]}}, "x") == []  # each person's own fields
+    assert grammar_errors({"from": {"any": []}}, "x")
+    assert grammar_errors({"from": {"any": ["a"], "scope": "planet"}}, "x")
+    assert grammar_errors({"from": {"first": ["a", {"any": ["b"]}]}}, "x")
+    assert fields({"from": either}) == ["has_phone_expense", "phone_expense"]
 
 
 def test_snap_reads_housing_cost_or_its_components(m):

@@ -10,6 +10,9 @@ period-keyed values), never a simulation. Each input slot names where its value 
     from: {first: [field | sum, ...]}    the first alternative the household sends a value for the year
                                          for (sent as null, or only for another year, does not count);
                                          when it sends none, the last alternative
+    from: {any: [fields], scope: S}      whether one of the fields says yes: true, or an amount above 0. False
+                                         where one is answered for the year and none says yes; without an
+                                         answer the input is not set. Of each person for a person's input
     from: {count: people | spm_unit.members | tax_unit.members}
     from: {builtin: pe_filing_status | aged_or_blind_count}
     period: annual | monthly-from-annual | monthly     round: cents     map: {value: code}, map_default
@@ -47,6 +50,10 @@ def _is_sum(src: Any) -> bool:
     return isinstance(src, dict) and set(src) <= {"sum", "scope"} and isinstance(src.get("sum"), list) and bool(src["sum"])
 
 
+def _is_any(src: Any) -> bool:
+    return isinstance(src, dict) and set(src) <= {"any", "scope"} and isinstance(src.get("any"), list) and bool(src["any"])
+
+
 def grammar_errors(spec: Any, where: str) -> list[str]:
     if not isinstance(spec, dict) or "from" not in spec:
         return [f"{where}: a facts input is an object with `from`"]
@@ -60,6 +67,9 @@ def grammar_errors(spec: Any, where: str) -> list[str]:
     elif _is_sum(src):
         if src.get("scope", "people") not in SCOPES:
             out.append(f"{where}: sum scope must be one of {SCOPES}")
+    elif _is_any(src):
+        if src.get("scope", "people") not in SCOPES:
+            out.append(f"{where}: any scope must be one of {SCOPES}")
     elif isinstance(src, dict) and set(src) == {"first"}:
         alternatives = src["first"]
         if not isinstance(alternatives, list) or len(alternatives) < 2:
@@ -79,7 +89,7 @@ def grammar_errors(spec: Any, where: str) -> list[str]:
         if src["builtin"] not in BUILTINS:
             out.append(f"{where}: builtin must be one of {BUILTINS}")
     else:
-        out.append(f"{where}: `from` is a field, {{sum, scope}}, {{first}}, {{count}} or {{builtin}}, got {src!r}")
+        out.append(f"{where}: `from` is a field, {{sum, scope}}, {{any, scope}}, {{first}}, {{count}} or {{builtin}}, got {src!r}")
     if spec.get("period") is not None and spec["period"] not in PERIODS:
         out.append(f"{where}: period must be one of {PERIODS}")
     if spec.get("round") is not None and spec["round"] not in ROUNDS:
@@ -97,6 +107,8 @@ def field_scopes(src: Any) -> list[tuple[str, str | None]]:
         return []
     if "sum" in src:
         return [(name, src.get("scope", "people")) for name in src["sum"]]
+    if "any" in src:
+        return [(name, src.get("scope", "people")) for name in src["any"]]
     if "first" in src:
         return [pair for alternative in src["first"] for pair in field_scopes(alternative)]
     return []
@@ -132,6 +144,41 @@ def annual_value(periods: Any, year: str) -> float:
     if len(monthly) == 1:
         return monthly[0] * 12
     return sum(monthly)
+
+
+BOOLEAN_WORDS = {"true": True, "yes": True, "false": False, "no": False}
+
+
+def _yes_or_amount(value: Any) -> bool | None:
+    """An amount says yes above 0, also as a text; anything else says what it plainly says (yesOrAmount)."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        text = value.strip().lower()
+        if text in BOOLEAN_WORDS:
+            return BOOLEAN_WORDS[text]
+        try:
+            value = float(text)
+        except ValueError:
+            return None
+    number = _number(value)
+    return None if number is None else number > 0
+
+
+def _says_yes(periods: Any, year: str) -> bool | None:
+    """What a field says for the year: its own value, else yes where one of its months does (saysYes)."""
+    if not isinstance(periods, dict):
+        return None
+    own = _yes_or_amount(periods.get(year))
+    if own is not None:
+        return own
+    months = [yes for k, v in periods.items() if k.startswith(f"{year}-") and (yes := _yes_or_amount(v)) is not None]
+    return any(months) if months else None
+
+
+def _any_yes(records: list[dict | None], source: dict[str, Any], year: str) -> bool | None:
+    answers = [yes for record in records for name in source["any"] if (yes := _says_yes((record or {}).get(name), year)) is not None]
+    return any(answers) if answers else None
 
 
 def point_value(periods: Any, year: str) -> Any:
@@ -293,6 +340,8 @@ def derive_unit_input(household: dict, spec: dict[str, Any], year: str) -> Any:
         if spec.get("period") is None and _number(point_value(periods, year)) is None:
             return point_value(periods, year)
         return apply_period(annual_value(periods, year), spec)
+    if "any" in source:
+        return _any_yes(_sum_records(household, source), source, year)
     if "builtin" in source:
         value = builtin_value(household, source["builtin"], year)
         return map_value(value, spec) if "map" in spec else value
@@ -312,6 +361,8 @@ def derive_unit_input(household: dict, spec: dict[str, Any], year: str) -> Any:
 
 def derive_person_input(person: dict, spec: dict[str, Any], year: str) -> Any:
     source = spec["from"]
+    if isinstance(source, dict) and "any" in source:
+        return _any_yes([person], source, year)
     if not isinstance(source, str):
         return None
     periods = person.get(source)
