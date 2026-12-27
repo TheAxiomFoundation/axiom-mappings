@@ -9,4 +9,5 @@ Refresh both when policyengine-axiom's manifests or corpus change.
 - `oracles/populace_input_mapping.yaml`: axiom-oracles' Microcosm input table at 94769e176, which
   inputs.yaml was seeded from (comments included). The oracles-microcosm export must reproduce its
   entries and keep every comment.
-- `serving-map/`: axiom-api's serving maps at c8e2d42; the axiom-api export must reproduce them byte for byte.
+- `serving-map/`: axiom-api's serving maps at c8e2d42, with shorter notes and case names; the axiom-api export must
+  reproduce them byte for byte.

@@ -130,11 +130,9 @@
     }
   },
   "evidence": {
-    "golden_cases": [
-      "client-dq9pluou"
-    ],
+    "golden_cases": [],
     "notes": [
-      "client-dq9pluou requests state_code_str and age as outputs; PE returns CA and 40.",
+      "A stored case requests state_code_str and age as outputs; PE returns CA and 40.",
       "Eleven boolean inputs echoed since 2026-11-09 (axiom-api#324, echo-mapping): none has a formula in policyengine-us 2.94.7, so PE returns the sent value, or false when the value is null. The PE responses in axiom-api's goldens (69b262b) agree on all 269 values: 255 sent, 14 null. Not echoed: utilities_included_in_rent (2.94.7 derives it from tenant_pays_utilities), weekly_hours_worked, is_veteran and state_name (formulas)."
     ]
   }
