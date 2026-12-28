@@ -450,27 +450,29 @@ unclear:
   unless_stated: [childcare_expenses]
   reason: >-
     SNAP counts the childcare that the household pays itself, not the bill before subsidies (7 CFR
-    273.9(d)(4)). State `childcare_expenses` on the SPM unit with what is left to pay
+    273.9(d)(4)). State `childcare_expenses` for each child, or on the SPM unit alone, with what is left
+    to pay, 0 too
 - any: [fsla_overtime_premium]
   scope: spm_unit+members
   inside: [employment_income, employment_income_before_lsr]
   unless_sent: [snap_earned_income]
   reason: >-
     the extra pay for overtime is in the wages already (7 CFR 273.9(b)(1)(i)). State `employment_income`
-    for that person as well
+    for that person as well, with this amount in it
 - any: [disability_benefits_before_minimum_retirement_age]
   scope: spm_unit+members
   inside: [disability_benefits, taxable_disability_benefits]
   unless_sent: [snap_unearned_income]
   reason: >-
     it is in the disability benefits already (7 CFR 273.9(b)(2)(ii)). State `disability_benefits` for that
-    person as well
+    person as well, with this amount in it
 - any: [us_govt_interest_person]
   scope: spm_unit+members
   inside: [interest_income, taxable_interest_income]
   unless_sent: [snap_unearned_income]
   reason: >-
-    it is in the interest already (7 CFR 273.9(b)(2)(v)). State `interest_income` for that person as well
+    it is in the interest already (7 CFR 273.9(b)(2)(v)). State `interest_income` for that person as well,
+    with this amount in it
 - any: [passive_partnership_s_corp_income]
   scope: spm_unit+members
   inside: [partnership_s_corp_income]
@@ -511,14 +513,14 @@ unclear:
   unless_sent: [snap_unearned_income]
   reason: >-
     it is in the unemployment compensation already (7 CFR 273.9(b)(2)(ii)). State
-    `unemployment_compensation` for that person as well
+    `unemployment_compensation` for that person as well, with this amount in it
 - any: [investment_income_elected_form_4952]
   scope: spm_unit+members
   inside: [dividend_income, ordinary_dividend_income, qualified_dividend_income]
   unless_sent: [snap_unearned_income]
   reason: >-
     it is a tax choice for gains and dividends that have their own fields (7 CFR 273.9(b)(2)(v)). State
-    `dividend_income` for that person as well
+    `dividend_income` for that person as well, with this amount in it
 - any: [ssi_earned_income, co_tanf_countable_gross_earned_income, nc_tanf_countable_earned_income,
     il_tanf_countable_gross_earned_income, ma_tcap_gross_earned_income]
   scope: spm_unit+members
@@ -540,8 +542,9 @@ unclear:
   unless_income: [snap_gross_monthly_income, monthly_unearned_income]
   unless_sent: [snap_earned_income, snap_unearned_income]
   reason: >-
-    another program's own count of income isn't what SNAP counts from, which is the income itself (7 CFR
-    273.9(b)). State the income itself, such as `employment_income`, for that person
+    another program's own count of income isn't what SNAP counts from (7 CFR 273.9(b)). Send
+    `snap_earned_income` and `snap_unearned_income` on the SPM unit with the unit's whole countable
+    totals, 0 where there is none
 - any: [hourly_wage]
   scope: spm_unit+members
   unless_stated: [employment_income, employment_income_before_lsr]

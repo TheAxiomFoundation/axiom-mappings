@@ -515,6 +515,9 @@ class Record(NamedTuple):
 Plain = dict[str, dict[str, Record]]
 
 
+FLAG = re.compile(r"^(is|has|receives|meets|in|household_has)_|_student$|_lives_in_|_eligible(_|$)")  # a field that takes yes or no (isFlag)
+
+
 def _is_near(one: float, other: float, times: int = 1) -> bool:
     """Whether two amounts by the year are one: two texts that were rounded to a cent a month differ by less than half a
     cent, so by less than 6 cents a year (isNear)."""
@@ -541,10 +544,11 @@ def _is_blank(value: Any) -> bool:
     return not value.strip(BLANKS) if isinstance(value, str) else isinstance(value, list | dict) and not value
 
 
-def _say(periods: Any, asked: Asked, money: bool = False) -> Said | None:
+def _say(periods: Any, asked: Asked, money: bool = False, flag: bool = False) -> Said | None:
     """What a field says for the asked month. None says nothing, and neither does a blank, which forms send for a field
-    that nobody has filled in. ``money``: the field takes an amount alone, so a no says nothing either. An empty list is
-    a field without periods, as ``{}`` is (say)."""
+    that nobody has filled in. ``money``: the field takes an amount alone, so a no says nothing either. ``flag``: it takes
+    yes or no, so the month's own holds in every form, 1 and 0 too. An empty list is a field without periods, as ``{}``
+    is (say)."""
     record = periods if isinstance(periods, dict) else {}
 
     def is_stated(value: Any) -> bool:
@@ -557,7 +561,7 @@ def _say(periods: Any, asked: Asked, money: bool = False) -> Said | None:
     own = None if asked.yearly else stated.get(asked.month)
     sent = year if own is None else own
     others = [*months, *without] if sent is None else []
-    mine, of_year, whole = _cents(own, 1200, money), _cents(year, 100, money), _amount(year)
+    mine, of_year, whole = _cents(own, 1200, money), None if flag and own is not None else _cents(year, 100, money), _amount(year)
     numbers = [number for number in map(_amount, months) if number is not None]
     if mine is None:
         amount = of_year if of_year is not None else "elsewhere" if any((money or _amount(one) is not None) and _amount(one) != 0 for one in others) else None
@@ -636,7 +640,7 @@ def at_door(household: dict, doc: dict[str, Any], asked: Asked) -> Plain:
                 # A field that nobody has looked at stands here too. One that changes nothing doesn't.
                 if name == "members" or (doc.get("reviewed") and name not in named and (name in checked or group not in ("people", "spm_units"))):
                     continue
-                if (said := _say(periods, asked, name in money)) is not None:
+                if (said := _say(periods, asked, name in money, FLAG.search(name) is not None)) is not None:
                     says[name] = said
             plain[group][i] = Record(members, says)
     if asked.yearly:
@@ -1007,21 +1011,67 @@ def _is_stated_at(places: dict[str, Place], name: str) -> bool:
     return name in places and any(_is_said(_at(one, name)) for one in places[name].records)
 
 
+def _are_told(kinds: list[list[float | None]]) -> bool:
+    """Whether the caller's own totals say what a question on incomes is about. One amount above 0 says what counts, and
+    so does a 0 of each kind (areTold)."""
+    numbers = [[value for value in values if value is not None] for values in kinds]
+    return bool(numbers) and (any(value > 0 for values in numbers for value in values) or all(numbers))
+
+
+def _is_told_by_totals(household: Plain, doc: dict[str, Any], fact: dict[str, Any]) -> bool:
+    return _sends_all(household, fact.get("unless_sent")) or \
+        _are_told([[_total_of(household, total)[0] for total in doc["inputs"][name].get("unless_sent", [])] for name in fact.get("unless_income", [])])
+
+
+def _is_covered(household: Plain, doc: dict[str, Any], field: str) -> bool:
+    """Whether the unit's own total, or an amount that goes before it, takes the place of a field for everything that
+    reads it. Then it doesn't matter where the field stands (isCovered)."""
+    members = _spm_unit_members(household)
+
+    def is_the_units(name: str) -> bool:
+        # What a unit of one person states is that person's.
+        return any(_is_said(_at(one, name)) for one in [_first(household.get("spm_units")), *(members if len(members) == 1 else [])])
+
+    def goes_before(spec: dict[str, Any]) -> bool:
+        # Of several sources the first that is stated counts, and in one a field can only stand in for another.
+        sources = spec["from"].get("first", []) if isinstance(spec["from"], dict) else []
+        return bool(sources) and all(
+            field not in _read_by({"from": one}) or any(_monthly_amount(household, earlier)[0] is not None for earlier in sources[:i])
+            or isinstance(one, dict) and field not in one["sum"] and any(other == field and is_the_units(name) for name, other in one.get("or", {}).items())
+            for i, one in enumerate(sources))
+
+    readers = [spec for spec in (doc.get("inputs") or {}).values() if field in _read_by(spec)]
+    facts = [fact for fact in doc.get("unclear") or [] if field in fact["any"]]
+    return field not in (doc.get("overrides") or {}) and bool(readers or facts) \
+        and all(_sends_all(household, spec.get("unless_sent")) or goes_before(spec) for spec in readers) \
+        and all(_is_told_by_totals(household, doc, fact) or any(map(is_the_units, fact.get("unless_stated", []))) for fact in facts)
+
+
+def _worth(record: Record | None, name: str) -> float:
+    """What a record says that somebody owns, in whole cents (worthOf)."""
+    return max(0, _js_round(((_amount(said.sent) if (said := _at(record, name)) else None) or 0) * 100))
+
+
 def _misplaced(household: Plain, doc: dict[str, Any], places: dict[str, Place]) -> list[dict[str, Any]]:
     """The amounts and the yeses that stand where nothing reads them, and nowhere else (misplaced)."""
     if not doc.get("reviewed"):
         return []
-    # A status is no amount, and what the household owns matters above a limit.
+    # A status is no amount, and what the household owns matters above a limit: a balance, so one for the year is the
+    # month's, and what several people have is added up.
     other = {name for fact in doc.get("unclear") or [] if fact.get("when", True) is not True or "above" in fact for name in fact["any"]}
     found, unit = [], _first(household.get("spm_units"))
     groups = [one for group, records in household.items() if group not in ("people", "spm_units") for one in records.values()]
-    for record in [unit, *_spm_unit_members(household), *groups]:
+    records = [unit, *_spm_unit_members(household), *groups]
+    for record in records:
         for name, said in (record.says if record else {}).items():
             place = places.get(name)
-            if place is None or name in other or any(record is one for one in place.records) or _is_stated_at(places, name):
+            if place is None or name in other or any(record is one for one in place.records) or _is_stated_at(places, name) or _is_covered(household, doc, name):
                 continue
-            limit = next((fact["above"] for fact in doc.get("unclear") or [] if "above" in fact and name in fact.get("unless_stated", [])), 0)
-            if abs(said.amount) <= limit * 1200 if isinstance(said.amount, (int, float)) else said.amount is None and _answer_of(said) not in (True, "elsewhere"):
+            limit = next((fact["above"] for fact in doc.get("unclear") or [] if "above" in fact and name in fact.get("unless_stated", [])), None)
+            if limit is not None and _amount(said.sent) is not None:
+                if sum(_worth(one, name) for one in records) <= limit * 100:
+                    continue
+            elif said.amount == 0 or said.amount is None and _answer_of(said) not in (True, "elsewhere"):
                 continue
             kinds = place.kinds
             found.append(_open(name, "place: " + (("either" if "person" in kinds else "unit") if "unit" in kinds else "person" if "person" in kinds else "home" if "home" in kinds else "tax unit")))
@@ -1031,13 +1081,7 @@ def _misplaced(household: Plain, doc: dict[str, Any], places: dict[str, Place]) 
 def _unclear_fields(household: Plain, doc: dict[str, Any], fact: dict[str, Any], places: dict[str, Place]) -> list[dict[str, Any]]:
     """What the request states and nothing can be calculated with (unclearFields)."""
     incomes = [doc["inputs"][name] for name in fact.get("unless_income", [])]
-
-    def are_told(kinds: list[list[float | None]]) -> bool:
-        # One amount above 0 says what counts, and so does a 0 of each kind.
-        numbers = [[value for value in values if value is not None] for values in kinds]
-        return bool(numbers) and (any(value > 0 for values in numbers for value in values) or all(numbers))
-
-    if _sends_all(household, fact.get("unless_sent")) or are_told([[_total_of(household, name)[0] for name in spec.get("unless_sent", [])] for spec in incomes]):
+    if _is_told_by_totals(household, doc, fact):
         return []
     when, lowest, below = fact.get("when", True), fact.get("from", 0), fact.get("under", math.inf)
 
@@ -1068,7 +1112,7 @@ def _unclear_fields(household: Plain, doc: dict[str, Any], fact: dict[str, Any],
             and (whole.amount > part.amount or _is_near(whole.amount, part.amount))
 
     def has_income(one: Record | None) -> bool:
-        return are_told([[_amount_of(one, name, spec["from"].get("parts"))[0] for name in spec["from"]["sum"]] for spec in incomes])
+        return _are_told([[_amount_of(one, name, spec["from"].get("parts"))[0] for name in spec["from"]["sum"]] for spec in incomes])
 
     def counts(one: Record | None, name: str) -> bool:
         return one is not None and (name not in places or any(one is other for other in places[name].records))
@@ -1081,17 +1125,21 @@ def _unclear_fields(household: Plain, doc: dict[str, Any], fact: dict[str, Any],
     settled = fact.get("unless_stated", [])
     if "together" in fact:
         # What stands on the unit is all of it, or its members' together is.
-        def worth(one: Record | None, name: str) -> float:
-            return max(0, (_amount(said.sent) if (said := _at(one, name)) else None) or 0)
-
-        most = max(sum(worth(one, name) for one in records for name in fact["any"]) for records in ([unit], members))
-        return [] if any(_is_stated_at(places, name) for name in settled) or most <= fact["above"] else \
-            [_open(name, fact["reason"]) for name in fact["any"] if any(worth(one, name) > 0 for one in (unit, *members))]
+        most = max(sum(_worth(one, name) for one in records for name in fact["any"]) for records in ([unit], members))
+        return [] if any(_is_stated_at(places, name) for name in settled) or most <= fact["above"] * 100 else \
+            [_open(name, fact["reason"]) for name in fact["any"] if any(_worth(one, name) > 0 for one in (unit, *members))]
     for record in list((household.get("tax_units") or {}).values()) if fact.get("scope") == "tax_unit" else _sum_records(household, fact):
         # What stands on the unit can be any member's, and a member's amount can stand on the unit.
         own = any(record is person for person in members)
         near = [record, unit] if own else [record, unit, *members]
-        if any(_total_of(household, name)[0] is not None if name in places and places[name].total else any(counts(one, name) and _is_said(_at(one, name)) for one in near) for name in settled):
+
+        def settles(some: list[Record | None]) -> bool:
+            return any(_total_of(household, name)[0] is not None if name in places and places[name].total else any(counts(one, name) and _is_said(_at(one, name)) for one in some) for name in settled)
+
+        # What the unit alone states (subsidies) beside what each member has (a bill): the unit's own answer settles it,
+        # and a member's does so for that member.
+        each_own = not own and "beside" in fact and fact.get("scope") == "spm_unit" and not settles([record, unit])
+        if not each_own and settles(near):
             continue
         if any(counts(one, name) and _any_of([one], {"any": [name]})[0] for one in near for name in fact.get("unless_yes", [])) or any(map(has_income, near)):
             continue
@@ -1105,6 +1153,8 @@ def _unclear_fields(household: Plain, doc: dict[str, Any], fact: dict[str, Any],
             # Without what it has to stand beside, the age doesn't matter.
             besides = {"any": fact.get("beside", []), "ages": fact.get("ages")}
             (alone, left), (of_unit, more) = _any_of([person], besides), _any_of([unit], besides)
+            if each_own and settles(members) and (settles([person]) or not alone):
+                continue
             if "beside" in fact and not alone and not of_unit:
                 found += [*left, *more]
             elif isinstance(in_range, str):
@@ -1198,6 +1248,8 @@ def open_fields(household: dict, doc: dict[str, Any], asked: Asked | str, jurisd
     for fact in doc.get("unclear") or []:
         found += _unclear_fields(plain, doc, fact, places)
     found += _misplaced(plain, doc, places)
+    if doc.get("reviewed"):
+        found += [_open("age", "two ages") for person in _spm_unit_members(plain) if person.says.get("age") and person.says["age"].open == "two ages"]
     found += _unknown_fields(plain, doc)
     units = list((plain.get("spm_units") or {}).values())
     if doc.get("reviewed") and len(units) > 1 and units[0].members is None:

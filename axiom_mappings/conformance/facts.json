@@ -25599,6 +25599,2240 @@
      "why": "elsewhere"
     }
    ]
+  },
+  {
+   "name": "settled-one-childs-cost-beside-anothers-bill-and-subsidies",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "p": {
+      "age": {
+       "2026-03": 30
+      }
+     },
+     "a": {
+      "age": {
+       "2026-03": 6
+      },
+      "paid": {
+       "2026-03": 100
+      },
+      "bill": {
+       "2026-03": 100
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 4
+      },
+      "bill": {
+       "2026-03": 300
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "p",
+       "a",
+       "b"
+      ],
+      "subsidy": {
+       "2026-03": 300
+      }
+     }
+    }
+   },
+   "inputs": {
+    "care": {
+     "from": {
+      "first": [
+       {
+        "sum": [
+         "paid"
+        ],
+        "or": {
+         "paid": "bill"
+        },
+        "scope": "spm_unit+members"
+       },
+       "unit_bill",
+       {
+        "sum": [
+         "bill"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "subsidy"
+     ],
+     "beside": [
+      "unit_bill",
+      "bill"
+     ],
+     "scope": "spm_unit",
+     "unless_stated": [
+      "paid"
+     ],
+     "reason": "why"
+    }
+   ],
+   "note": "the bill of the second is before the subsidies",
+   "expected": [
+    {
+     "field": "subsidy",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "settled-each-childs-cost-beside-bills-and-subsidies",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "p": {
+      "age": {
+       "2026-03": 30
+      }
+     },
+     "a": {
+      "age": {
+       "2026-03": 6
+      },
+      "paid": {
+       "2026-03": 100
+      },
+      "bill": {
+       "2026-03": 100
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 4
+      },
+      "paid": {
+       "2026-03": 0
+      },
+      "bill": {
+       "2026-03": 300
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "p",
+       "a",
+       "b"
+      ],
+      "subsidy": {
+       "2026-03": 300
+      }
+     }
+    }
+   },
+   "inputs": {
+    "care": {
+     "from": {
+      "first": [
+       {
+        "sum": [
+         "paid"
+        ],
+        "or": {
+         "paid": "bill"
+        },
+        "scope": "spm_unit+members"
+       },
+       "unit_bill",
+       {
+        "sum": [
+         "bill"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "subsidy"
+     ],
+     "beside": [
+      "unit_bill",
+      "bill"
+     ],
+     "scope": "spm_unit",
+     "unless_stated": [
+      "paid"
+     ],
+     "reason": "why"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "settled-the-units-cost-beside-bills-and-subsidies",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "p": {
+      "age": {
+       "2026-03": 30
+      }
+     },
+     "a": {
+      "age": {
+       "2026-03": 6
+      },
+      "bill": {
+       "2026-03": 100
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 4
+      },
+      "bill": {
+       "2026-03": 300
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "p",
+       "a",
+       "b"
+      ],
+      "subsidy": {
+       "2026-03": 300
+      },
+      "paid": {
+       "2026-03": 100
+      }
+     }
+    }
+   },
+   "inputs": {
+    "care": {
+     "from": {
+      "first": [
+       {
+        "sum": [
+         "paid"
+        ],
+        "or": {
+         "paid": "bill"
+        },
+        "scope": "spm_unit+members"
+       },
+       "unit_bill",
+       {
+        "sum": [
+         "bill"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "subsidy"
+     ],
+     "beside": [
+      "unit_bill",
+      "bill"
+     ],
+     "scope": "spm_unit",
+     "unless_stated": [
+      "paid"
+     ],
+     "reason": "why"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "settled-one-childs-cost-beside-the-units-bill-and-subsidies",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "p": {
+      "age": {
+       "2026-03": 30
+      }
+     },
+     "a": {
+      "age": {
+       "2026-03": 6
+      },
+      "paid": {
+       "2026-03": 100
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 4
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "p",
+       "a",
+       "b"
+      ],
+      "subsidy": {
+       "2026-03": 300
+      },
+      "unit_bill": {
+       "2026-03": 400
+      }
+     }
+    }
+   },
+   "inputs": {
+    "care": {
+     "from": {
+      "first": [
+       {
+        "sum": [
+         "paid"
+        ],
+        "or": {
+         "paid": "bill"
+        },
+        "scope": "spm_unit+members"
+       },
+       "unit_bill",
+       {
+        "sum": [
+         "bill"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "subsidy"
+     ],
+     "beside": [
+      "unit_bill",
+      "bill"
+     ],
+     "scope": "spm_unit",
+     "unless_stated": [
+      "paid"
+     ],
+     "reason": "why"
+    }
+   ],
+   "note": "no other child has a bill",
+   "expected": []
+  },
+  {
+   "name": "settled-bills-and-subsidies-without-any-cost",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "p": {
+      "age": {
+       "2026-03": 30
+      }
+     },
+     "a": {
+      "age": {
+       "2026-03": 6
+      },
+      "bill": {
+       "2026-03": 100
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 4
+      },
+      "bill": {
+       "2026-03": 300
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "p",
+       "a",
+       "b"
+      ],
+      "subsidy": {
+       "2026-03": 300
+      }
+     }
+    }
+   },
+   "inputs": {
+    "care": {
+     "from": {
+      "first": [
+       {
+        "sum": [
+         "paid"
+        ],
+        "or": {
+         "paid": "bill"
+        },
+        "scope": "spm_unit+members"
+       },
+       "unit_bill",
+       {
+        "sum": [
+         "bill"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "subsidy"
+     ],
+     "beside": [
+      "unit_bill",
+      "bill"
+     ],
+     "scope": "spm_unit",
+     "unless_stated": [
+      "paid"
+     ],
+     "reason": "why"
+    }
+   ],
+   "expected": [
+    {
+     "field": "subsidy",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "settled-one-childs-cost-beside-anothers-bill",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "p": {
+      "age": {
+       "2026-03": 30
+      }
+     },
+     "a": {
+      "age": {
+       "2026-03": 6
+      },
+      "paid": {
+       "2026-03": 100
+      },
+      "bill": {
+       "2026-03": 100
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 4
+      },
+      "bill": {
+       "2026-03": 300
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "p",
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "care": {
+     "from": {
+      "first": [
+       {
+        "sum": [
+         "paid"
+        ],
+        "or": {
+         "paid": "bill"
+        },
+        "scope": "spm_unit+members"
+       },
+       "unit_bill",
+       {
+        "sum": [
+         "bill"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "subsidy"
+     ],
+     "beside": [
+      "unit_bill",
+      "bill"
+     ],
+     "scope": "spm_unit",
+     "unless_stated": [
+      "paid"
+     ],
+     "reason": "why"
+    }
+   ],
+   "note": "without subsidies the bill is the cost",
+   "expected": []
+  },
+  {
+   "name": "settled-both-totals-beside-an-income-in-the-wrong-place",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-03": 1500
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "total_earned": {
+       "2026-03": 1500
+      },
+      "total_unearned": {
+       "2026-03": 0
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "let": {
+       "2026-03": 900
+      }
+     }
+    }
+   },
+   "inputs": {
+    "earned": {
+     "from": {
+      "sum": [
+       "wages"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents",
+     "unless_sent": [
+      "total_earned"
+     ]
+    },
+    "unearned": {
+     "from": {
+      "sum": [
+       "gifts"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents",
+     "unless_sent": [
+      "total_unearned"
+     ]
+    }
+   },
+   "overrides": {
+    "total_earned": {
+     "pin": "earned",
+     "period": "monthly-from-annual"
+    },
+    "total_unearned": {
+     "pin": "unearned",
+     "period": "monthly-from-annual"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "let"
+     ],
+     "scope": "spm_unit+members",
+     "unless_sent": [
+      "total_earned",
+      "total_unearned"
+     ],
+     "reason": "why"
+    }
+   ],
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "settled-one-total-beside-an-income-in-the-wrong-place",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-03": 1500
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "total_earned": {
+       "2026-03": 1500
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "let": {
+       "2026-03": 900
+      }
+     }
+    }
+   },
+   "inputs": {
+    "earned": {
+     "from": {
+      "sum": [
+       "wages"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents",
+     "unless_sent": [
+      "total_earned"
+     ]
+    },
+    "unearned": {
+     "from": {
+      "sum": [
+       "gifts"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents",
+     "unless_sent": [
+      "total_unearned"
+     ]
+    }
+   },
+   "overrides": {
+    "total_earned": {
+     "pin": "earned",
+     "period": "monthly-from-annual"
+    },
+    "total_unearned": {
+     "pin": "unearned",
+     "period": "monthly-from-annual"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "let"
+     ],
+     "scope": "spm_unit+members",
+     "unless_sent": [
+      "total_earned",
+      "total_unearned"
+     ],
+     "reason": "why"
+    }
+   ],
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "let",
+     "why": "place: either"
+    }
+   ]
+  },
+  {
+   "name": "settled-the-housing-cost-beside-a-rent-in-the-wrong-place",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "housing_cost": {
+       "2026-03": 1200
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "rent": {
+       "2026-03": 1200
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents",
+     "unless_sent": [
+      "own_shelter"
+     ]
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "settled-the-own-deduction-beside-a-rent-in-the-wrong-place",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "own_shelter": {
+       "2026-03": 700
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "rent": {
+       "2026-03": 1200
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents",
+     "unless_sent": [
+      "own_shelter"
+     ]
+    }
+   },
+   "overrides": {
+    "own_shelter": {
+     "pin": "shelter",
+     "period": "monthly-from-annual"
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "settled-the-units-cost-beside-a-bill-in-the-wrong-place",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "paid": {
+       "2026-03": 0
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "bill": {
+       "2026-03": 300
+      }
+     }
+    }
+   },
+   "inputs": {
+    "care": {
+     "from": {
+      "first": [
+       {
+        "sum": [
+         "paid"
+        ],
+        "or": {
+         "paid": "bill"
+        },
+        "scope": "spm_unit+members"
+       },
+       "unit_bill",
+       {
+        "sum": [
+         "bill"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "settled-a-members-cost-beside-a-bill-in-the-wrong-place",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 6
+      },
+      "paid": {
+       "2026-03": 100
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 4
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "bill": {
+       "2026-03": 300
+      }
+     }
+    }
+   },
+   "inputs": {
+    "care": {
+     "from": {
+      "first": [
+       {
+        "sum": [
+         "paid"
+        ],
+        "or": {
+         "paid": "bill"
+        },
+        "scope": "spm_unit+members"
+       },
+       "unit_bill",
+       {
+        "sum": [
+         "bill"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "note": "the bill can be another member's",
+   "expected": [
+    {
+     "field": "bill",
+     "why": "place: either"
+    }
+   ]
+  },
+  {
+   "name": "settled-a-rent-in-the-wrong-place",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "rent": {
+       "2026-03": 1200
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents",
+     "unless_sent": [
+      "own_shelter"
+     ]
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "rent",
+     "why": "place: either"
+    }
+   ]
+  },
+  {
+   "name": "settled-a-housing-cost-in-the-wrong-place-beside-a-rent",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026-03": 900
+      },
+      "housing_cost": {
+       "2026-03": 1200
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents",
+     "unless_sent": [
+      "own_shelter"
+     ]
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "note": "it would go before the rent",
+   "expected": [
+    {
+     "field": "housing_cost",
+     "why": "place: unit"
+    }
+   ]
+  },
+  {
+   "name": "settled-a-persons-savings-for-the-year",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "savings": {
+       "2026": 5000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "exempt": {
+       "2026-03": false
+      }
+     }
+    }
+   },
+   "inputs": {
+    "savings": {
+     "from": "savings",
+     "period": "stock"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "bank",
+      "stock"
+     ],
+     "scope": "spm_unit+members",
+     "above": 3000,
+     "together": true,
+     "beside_no": [
+      "exempt"
+     ],
+     "unless_stated": [
+      "savings"
+     ],
+     "reason": "why"
+    }
+   ],
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "note": "a balance isn't divided by twelve",
+   "expected": [
+    {
+     "field": "savings",
+     "why": "place: unit"
+    }
+   ]
+  },
+  {
+   "name": "settled-a-persons-small-savings-for-the-year",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "savings": {
+       "2026": 3000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "exempt": {
+       "2026-03": false
+      }
+     }
+    }
+   },
+   "inputs": {
+    "savings": {
+     "from": "savings",
+     "period": "stock"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "bank",
+      "stock"
+     ],
+     "scope": "spm_unit+members",
+     "above": 3000,
+     "together": true,
+     "beside_no": [
+      "exempt"
+     ],
+     "unless_stated": [
+      "savings"
+     ],
+     "reason": "why"
+    }
+   ],
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "settled-two-peoples-savings",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "savings": {
+       "2026-03": 2000
+      }
+     },
+     "b": {
+      "savings": {
+       "2026-03": 2000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "exempt": {
+       "2026-03": false
+      }
+     }
+    }
+   },
+   "inputs": {
+    "savings": {
+     "from": "savings",
+     "period": "stock"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "bank",
+      "stock"
+     ],
+     "scope": "spm_unit+members",
+     "above": 3000,
+     "together": true,
+     "beside_no": [
+      "exempt"
+     ],
+     "unless_stated": [
+      "savings"
+     ],
+     "reason": "why"
+    }
+   ],
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "note": "together they are above the limit",
+   "expected": [
+    {
+     "field": "savings",
+     "why": "place: unit"
+    }
+   ]
+  },
+  {
+   "name": "settled-two-peoples-small-savings",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "savings": {
+       "2026-03": 1500
+      }
+     },
+     "b": {
+      "savings": {
+       "2026-03": 1500
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "exempt": {
+       "2026-03": false
+      }
+     }
+    }
+   },
+   "inputs": {
+    "savings": {
+     "from": "savings",
+     "period": "stock"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "bank",
+      "stock"
+     ],
+     "scope": "spm_unit+members",
+     "above": 3000,
+     "together": true,
+     "beside_no": [
+      "exempt"
+     ],
+     "unless_stated": [
+      "savings"
+     ],
+     "reason": "why"
+    }
+   ],
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "settled-three-balances-of-exactly-the-limit",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "bank": {
+       "2026-03": 1070
+      }
+     },
+     "b": {
+      "bank": {
+       "2026-03": 1070.14
+      }
+     },
+     "c": {
+      "bank": {
+       "2026-03": 859.86
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b",
+       "c"
+      ],
+      "exempt": {
+       "2026-03": false
+      }
+     }
+    }
+   },
+   "inputs": {
+    "savings": {
+     "from": "savings",
+     "period": "stock"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "bank",
+      "stock"
+     ],
+     "scope": "spm_unit+members",
+     "above": 3000,
+     "together": true,
+     "beside_no": [
+      "exempt"
+     ],
+     "unless_stated": [
+      "savings"
+     ],
+     "reason": "why"
+    }
+   ],
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "note": "1070 + 1070.14 + 859.86 is 3000 in cents",
+   "expected": []
+  },
+  {
+   "name": "settled-three-balances-a-cent-above-the-limit",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "bank": {
+       "2026-03": 1070
+      }
+     },
+     "b": {
+      "bank": {
+       "2026-03": 1070.14
+      }
+     },
+     "c": {
+      "bank": {
+       "2026-03": 859.87
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b",
+       "c"
+      ],
+      "exempt": {
+       "2026-03": false
+      }
+     }
+    }
+   },
+   "inputs": {
+    "savings": {
+     "from": "savings",
+     "period": "stock"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "bank",
+      "stock"
+     ],
+     "scope": "spm_unit+members",
+     "above": 3000,
+     "together": true,
+     "beside_no": [
+      "exempt"
+     ],
+     "unless_stated": [
+      "savings"
+     ],
+     "reason": "why"
+    }
+   ],
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "bank",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "settled-a-no-for-the-month-beside-1-for-the-year",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "is_full_time": {
+       "2026": 1,
+       "2026-03": false
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_full_time"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "why"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "settled-a-no-for-the-month-beside-a-yes-for-the-year",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "is_full_time": {
+       "2026": true,
+       "2026-03": false
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_full_time"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "why"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "settled-a-0-for-the-month-beside-a-yes-for-the-year",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "is_full_time": {
+       "2026": true,
+       "2026-03": 0
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_full_time"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "why"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "settled-a-0-for-the-month-beside-1-for-the-year",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "is_full_time": {
+       "2026": 1,
+       "2026-03": 0
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_full_time"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "why"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "settled-a-1-for-the-month-beside-0-for-the-year",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "is_full_time": {
+       "2026": 0,
+       "2026-03": 1
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_full_time"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "why"
+    }
+   ],
+   "expected": [
+    {
+     "field": "is_full_time",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "settled-a-1-for-the-month-beside-a-no-for-the-year",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "is_full_time": {
+       "2026": false,
+       "2026-03": 1
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_full_time"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "why"
+    }
+   ],
+   "expected": [
+    {
+     "field": "is_full_time",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "settled-a-yes-for-the-month-beside-0-for-the-year",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "is_full_time": {
+       "2026": 0,
+       "2026-03": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_full_time"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "why"
+    }
+   ],
+   "expected": [
+    {
+     "field": "is_full_time",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "settled-a-word-for-the-month-beside-1-for-the-year",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "is_full_time": {
+       "2026": 1,
+       "2026-03": "\""
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_full_time"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "why"
+    }
+   ],
+   "expected": [
+    {
+     "field": "is_full_time",
+     "why": "unreadable"
+    }
+   ]
+  },
+  {
+   "name": "settled-a-1-for-the-year",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "is_full_time": {
+       "2026": 1
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_full_time"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "why"
+    }
+   ],
+   "expected": [
+    {
+     "field": "is_full_time",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "settled-two-ages-in-one-month",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 35
+      },
+      "monthly_age": {
+       "2026-03": 36
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "note": "whatever the age is for",
+   "expected": [
+    {
+     "field": "age",
+     "why": "two ages"
+    }
+   ]
+  },
+  {
+   "name": "settled-two-ages-in-one-year",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 35
+      },
+      "monthly_age": {
+       "2026": 36
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "age",
+     "why": "two ages"
+    }
+   ]
+  },
+  {
+   "name": "settled-two-ages-that-are-one",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 35
+      },
+      "monthly_age": {
+       "2026-03": "35"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "settled-the-years-age-beside-the-months",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 35
+      },
+      "monthly_age": {
+       "2026-03": 36
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "note": "the month's own holds",
+   "expected": []
+  },
+  {
+   "name": "settled-two-ages-of-somebody-outside-the-unit",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      }
+     },
+     "x": {
+      "age": {
+       "2026-03": 35
+      },
+      "monthly_age": {
+       "2026-03": 36
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": []
   }
  ]
 }
