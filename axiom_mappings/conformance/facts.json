@@ -1,6 +1,6 @@
 {
  "format": "axiom-facts-conformance/1",
- "about": "Cases for the facts-profile interpreter. `expected` is what axiom-api's src/household-compat.ts returns (extractFacts for kind unit, derivePersonInput for kind person, openFields for kind open, each for the periods in `asked` or else for the year); axiom_mappings.facts must return the same.",
+ "about": "Cases for the facts-profile interpreter. `expected` is what axiom-api's src/household-compat.ts returns (extractFacts for kind unit, derivePersonInput for kind person, openFields for kind open: the fields and why, for every period in `asked` or else for the year; the other two for the first of them); axiom_mappings.facts must return the same.",
  "cases": [
   {
    "name": "monthly-from-annual-rounds-to-cents",
@@ -3499,6 +3499,2238 @@
    "expected": {}
   },
   {
+   "name": "any-below-zero-as-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "-5"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "an amount written as a text says yes only above 0, too",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-cents-as-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "0.50"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a text may have one decimal point",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "any-zero-as-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "0.00"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "an amount of 0 is a no in every spelling",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-a-yes-in-capitals",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "has_phone_expense": {
+       "2026": "YES"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "the four words count in small and in capital letters",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "any-a-hexadecimal-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "has_phone_expense": {
+       "2026": false
+      },
+      "phone_expense": {
+       "2026": "0x10"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "only the digits 0 to 9 are read: this is no answer, and the no stands",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-an-exponent-in-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "1e3"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "no amount in a text has an exponent: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-digits-of-another-script",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "\uff11\uff12"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "only the digits 0 to 9 are read: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-a-plus-in-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "+5"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a minus is the only sign: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-a-point-without-digits-behind-it",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "12."
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a decimal point has digits on both sides: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-a-point-without-digits-before-it",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": ".5"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a decimal point has digits on both sides: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-a-comma-in-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "1,200"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "an amount is written without commas: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-blanks-around-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": " 240 "
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "nothing stands around an amount: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-an-empty-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "has_phone_expense": {
+       "2026": ""
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "an empty text is no answer, and not a no",
+   "expected": {}
+  },
+  {
+   "name": "any-a-text-too-large",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "100000000000000000000000000000"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a number that can't be read is no answer as a text either",
+   "expected": {}
+  },
+  {
+   "name": "any-an-unreadable-text-leaves-the-months",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "0x10",
+       "2026-01": 0
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a text for the year that can't be read is no answer, so the months count",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-a-month-that-says-yes-before-one-that-says-no",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026-01": 20,
+       "2026-02": 0
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "one month that says yes is enough, wherever it stands",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "any-another-years-amount-beside-zero",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2025": 240,
+       "2026": 0
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "an amount of another year doesn't count against this year's 0",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-an-amount-for-a-thirteenth-month",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": 0,
+       "2026-13": 17
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "no month has this number, and the year's own 0 stands",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-a-whole-number-that-rounds-to-the-largest",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "has_phone_expense": {
+       "2026": false
+      },
+      "phone_expense": {
+       "2026": 79000000000000000000000000000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "the limit holds for the number as JavaScript has it, and this one rounds to it",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "any-of-the-first-unit-by-its-number",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "2": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "2026": 0
+      }
+     },
+     "1": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "2026": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "names that are whole numbers go in their order, before all others: 1 is the first unit",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "the-first-person-and-unit-by-their-numbers",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "ana": {
+      "age": {
+       "2026": 30
+      }
+     },
+     "10": {
+      "age": {
+       "2026": 50
+      }
+     },
+     "9": {
+      "age": {
+       "2026": 70
+      }
+     }
+    },
+    "tax_units": {
+     "t": {},
+     "3": {
+      "members": [
+       "9"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "tax_members": {
+     "from": {
+      "count": "tax_unit.members"
+     }
+    },
+    "old": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "3 is the first tax unit, and it has one member",
+   "expected": {
+    "tax_members": 1,
+    "old": 1
+   }
+  },
+  {
+   "name": "map-a-personal-any-with-a-count-of-the-members",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count_from": "household_size"
+    }
+   ],
+   "note": "whom the target counts is known",
+   "expected": null
+  },
+  {
+   "name": "map-an-any-and-a-size-that-counts-the-members",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "note": "asked of the map alone",
+   "expected": null
+  },
+  {
+   "name": "map-an-any-and-a-size-that-is-a-number",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": "spm_unit_size"
+    }
+   },
+   "note": "nobody knows who belongs to the unit, so the map isn't loaded",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-and-a-size-that-counts-everybody",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "people"
+     }
+    }
+   },
+   "note": "somebody outside the unit would be counted, too",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-and-a-size-that-an-override-sets",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "overrides": {
+    "spm_unit_size": {
+     "pin": "household_size"
+    }
+   },
+   "note": "the override is a number, and nobody knows whom it counts",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-and-a-size-that-is-presumed",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    }
+   },
+   "presumptions": {
+    "household_size": 1
+   },
+   "note": "asked of the map alone",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-no-any-and-a-size-that-is-a-number",
+   "kind": "map",
+   "inputs": {
+    "age_of": {
+     "from": "age"
+    },
+    "household_size": {
+     "from": "spm_unit_size"
+    }
+   },
+   "note": "without an `any` nothing changes",
+   "expected": null
+  },
+  {
+   "name": "map-a-personal-any-for-one-fixed-person",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count": 1
+    }
+   ],
+   "note": "the target has one person and doesn't say who that is",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-for-people-counted-by-something-else",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count_from": "people"
+    }
+   ],
+   "note": "asked of the target",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-for-people-under-another-name",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Applicant",
+     "count_from": "people",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ]
+    }
+   ],
+   "note": "whatever the target calls them, it counts people",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-without-an-entry-for-the-count",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count_from": "household_size"
+    }
+   ],
+   "note": "asked of the target",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-with-a-scope",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled"
+      ],
+      "scope": "spm_unit+members"
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count": 1
+    }
+   ],
+   "note": "a scope doesn't make it the unit's: the target decides",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-of-the-unit-for-the-unit",
+   "kind": "map",
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count": 1
+    }
+   ],
+   "note": "the target has one household, and the people have no input here",
+   "expected": null
+  },
+  {
+   "name": "any-a-year-in-its-long-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "year:2026": 0,
+       "2026-03": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "`year:2026` is `2026`, and the year goes before its months",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-a-year-in-its-longest-texts",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "year:2026-01:1": 0,
+       "2026-03": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "`year:2026-01:1` is `2026`, too",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-months-in-their-other-texts",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "has_phone_expense": {
+       "month:2026-2": false
+      },
+      "phone_expense": {
+       "2026-3": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "`2026-3` is `2026-03`, and `month:2026-2` is another month",
+   "expected": {
+    "pays_for_phone": true
+   },
+   "asked": [
+    "2026-03"
+   ]
+  },
+  {
+   "name": "any-a-year-from-march-on",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "has_phone_expense": {
+       "2026": false
+      },
+      "phone_expense": {
+       "year:2026-03": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "no year and no month, so nothing reads it",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-two-years-and-a-day",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "has_phone_expense": {
+       "2026": false
+      },
+      "phone_expense": {
+       "year:2026:2": 15,
+       "day:2026-03-01": 15,
+       "month:2026": 15,
+       "YEAR:2026": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "neither is one year or one month, so nothing reads them",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "two-values-for-one-period",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "year:2026": 0,
+       "2026": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "the request is refused, whatever reads the field",
+   "expected": "`phone_expense` has two values for the same period, under `2026` and `year:2026`. Send one of them."
+  },
+  {
+   "name": "one-value-for-one-period-in-two-texts",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "year:2026": 15,
+       "2026": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "the same value twice is one",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "sum-a-year-in-its-long-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "year:2026": 240,
+       "month:2026-03": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "sum": [
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "every source kind reads the short text",
+   "expected": {
+    "costs": 240
+   }
+  },
+  {
+   "name": "any-of-a-person-a-year-in-its-long-text",
+   "kind": "person",
+   "year": "2026",
+   "person": {
+    "is_disabled": {
+     "month:2026-01": false
+    },
+    "ssi": {
+     "year:2026": 0,
+     "2026-03": 45
+    }
+   },
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    }
+   },
+   "note": "a person's fields, too",
+   "expected": {
+    "member_is_disabled": false
+   }
+  },
+  {
+   "name": "map-a-personal-any-for-a-fixed-person-beside-a-count",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count": 1,
+     "count_from": "household_size"
+    }
+   ],
+   "note": "the fixed number counts and not the fact beside it",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-with-a-count-under-another-name",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "members_total": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count_from": "members_total"
+    }
+   ],
+   "note": "only `household_size` says whom the target counts",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-and-a-count-under-another-name",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "members_total": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "note": "asked of the map alone",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-and-members-counted-as-people",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "people": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "note": "`people` is another name, too",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-for-applicants-counted-by-the-map",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "members_total": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Applicant",
+     "count_from": "members_total",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ]
+    }
+   ],
+   "note": "a count of the map counts people, whatever the target calls them",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-that-the-package-sets-too",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count_from": "household_size",
+     "own_facts": true
+    }
+   ],
+   "note": "the package's own mapping could put somebody else's answer in its place",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-of-the-unit-in-a-package-that-sets-people",
+   "kind": "map",
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count_from": "household_size",
+     "own_facts": true
+    }
+   ],
+   "note": "only the people's inputs are in question",
+   "expected": null
+  },
+  {
    "name": "month-the-asked-one-counts",
    "kind": "unit",
    "year": "2026",
@@ -3681,9 +5913,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "rent"
-     ],
+     "field": "rent",
      "why": "elsewhere"
     }
    ],
@@ -3855,9 +6085,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "rent"
-     ],
+     "field": "rent",
      "why": "elsewhere"
     }
    ],
@@ -3948,9 +6176,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "rent"
-     ],
+     "field": "rent",
      "why": "two"
     }
    ],
@@ -4018,9 +6244,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "rent"
-     ],
+     "field": "rent",
      "why": "varies"
     }
    ],
@@ -4056,9 +6280,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "rent"
-     ],
+     "field": "rent",
      "why": "elsewhere"
     }
    ],
@@ -4095,9 +6317,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "rent"
-     ],
+     "field": "rent",
      "why": "varies"
     }
    ],
@@ -4134,9 +6354,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "rent"
-     ],
+     "field": "rent",
      "why": "elsewhere"
     }
    ],
@@ -4234,9 +6452,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "housing_cost"
-     ],
+     "field": "housing_cost",
      "why": "two"
     }
    ],
@@ -4283,9 +6499,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "rent"
-     ],
+     "field": "rent",
      "why": "elsewhere"
     }
    ]
@@ -4318,9 +6532,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "snap_earned_income"
-     ],
+     "field": "snap_earned_income",
      "why": "elsewhere"
     }
    ]
@@ -4356,9 +6568,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "phone_expense"
-     ],
+     "field": "phone_expense",
      "why": "elsewhere"
     }
    ]
@@ -4780,9 +6990,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "social_security"
-     ],
+     "field": "social_security",
      "why": "less than its parts"
     }
    ],
@@ -4824,9 +7032,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "social_security"
-     ],
+     "field": "social_security",
      "why": "below 0"
     }
    ],
@@ -4868,9 +7074,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "social_security_retirement"
-     ],
+     "field": "social_security_retirement",
      "why": "below 0"
     }
    ]
@@ -4919,9 +7123,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "ssi"
-     ],
+     "field": "ssi",
      "why": "twice"
     }
    ],
@@ -4971,9 +7173,7 @@
    },
    "expected": [
     {
-     "fields": [
-      "social_security"
-     ],
+     "field": "social_security",
      "why": "twice"
     }
    ]
@@ -5055,9 +7255,7 @@
    ],
    "expected": [
     {
-     "fields": [
-      "rental_income"
-     ],
+     "field": "rental_income",
      "why": "r"
     }
    ]
@@ -5092,9 +7290,7 @@
    ],
    "expected": [
     {
-     "fields": [
-      "farm_income"
-     ],
+     "field": "farm_income",
      "why": "r"
     }
    ],
@@ -5138,10 +7334,11 @@
    ],
    "expected": [
     {
-     "fields": [
-      "rental_income",
-      "farm_income"
-     ],
+     "field": "rental_income",
+     "why": "r"
+    },
+    {
+     "field": "farm_income",
      "why": "r"
     }
    ]
@@ -5247,9 +7444,7 @@
    ],
    "expected": [
     {
-     "fields": [
-      "rental_income"
-     ],
+     "field": "rental_income",
      "why": "r"
     }
    ],
@@ -5376,9 +7571,7 @@
    ],
    "expected": [
     {
-     "fields": [
-      "rental_income"
-     ],
+     "field": "rental_income",
      "why": "r"
     }
    ]
@@ -5429,9 +7622,7 @@
    ],
    "expected": [
     {
-     "fields": [
-      "employment_income"
-     ],
+     "field": "employment_income",
      "why": "p"
     }
    ],
@@ -5605,9 +7796,7 @@
    ],
    "expected": [
     {
-     "fields": [
-      "employment_income"
-     ],
+     "field": "employment_income",
      "why": "p"
     }
    ],
@@ -5654,9 +7843,7 @@
    ],
    "expected": [
     {
-     "fields": [
-      "age"
-     ],
+     "field": "age",
      "why": "elsewhere"
     }
    ]
@@ -5762,9 +7949,7 @@
    ],
    "expected": [
     {
-     "fields": [
-      "is_federal_work_study_participant"
-     ],
+     "field": "is_federal_work_study_participant",
      "why": "s"
     }
    ]
@@ -5807,9 +7992,7 @@
    ],
    "expected": [
     {
-     "fields": [
-      "snap_self_employment_income_expense"
-     ],
+     "field": "snap_self_employment_income_expense",
      "why": "c"
     }
    ]
@@ -6039,6 +8222,3910 @@
     "senior": null
    },
    "note": "nothing said"
+  },
+  {
+   "name": "open-a-part-below-zero-beside-its-total",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security": {
+       "2026": 12000
+      },
+      "social_security_disability": {
+       "2026": -100
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "benefits": {
+     "from": {
+      "sum": [
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": [
+    {
+     "field": "social_security_disability",
+     "why": "below 0"
+    }
+   ]
+  },
+  {
+   "name": "open-a-part-that-says-two-things-under-a-total-of-zero",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "social_security": {
+       "2026-03": 0
+      },
+      "social_security_disability": {
+       "2026": 12000,
+       "2026-03": 1500
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "benefits": {
+     "from": {
+      "sum": [
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": [
+    {
+     "field": "social_security_disability",
+     "why": "two"
+    }
+   ]
+  },
+  {
+   "name": "open-not-by-a-part-for-another-month-beside-its-total",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "social_security": {
+       "2026-03": 1000
+      },
+      "social_security_disability": {
+       "2026-05": 1500
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "benefits": {
+     "from": {
+      "sum": [
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "open-a-part-that-cannot-be-read-beside-its-total",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security": {
+       "2026": 12000
+      },
+      "social_security_disability": {
+       "2026": "abc"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "benefits": {
+     "from": {
+      "sum": [
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": [
+    {
+     "field": "social_security_disability",
+     "why": "unreadable"
+    }
+   ]
+  },
+  {
+   "name": "open-a-total-that-cannot-be-read-beside-its-part",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security": {
+       "2026": "abc"
+      },
+      "social_security_disability": {
+       "2026": 12000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "benefits": {
+     "from": {
+      "sum": [
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": [
+    {
+     "field": "social_security",
+     "why": "unreadable"
+    }
+   ]
+  },
+  {
+   "name": "open-not-by-a-total-that-cannot-be-read-alone",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security": {
+       "2026": "abc"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "benefits": {
+     "from": {
+      "sum": [
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "open-all-parts-stated-and-less-than-the-total",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security": {
+       "2026": 12000
+      },
+      "social_security_retirement": {
+       "2026": 6000
+      },
+      "social_security_disability": {
+       "2026": 0
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "benefits": {
+     "from": {
+      "sum": [
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": [
+    {
+     "field": "social_security",
+     "why": "more than its parts"
+    }
+   ]
+  },
+  {
+   "name": "open-not-by-one-of-two-parts-less-than-the-total",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security": {
+       "2026": 12000
+      },
+      "social_security_retirement": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "benefits": {
+     "from": {
+      "sum": [
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "open-not-by-tips-less-than-the-wages",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "employment_income": {
+       "2026": 12000
+      },
+      "tip_income": {
+       "2026": 2400
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "open-not-by-parts-rounded-to-cents",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security": {
+       "2026": 10000
+      },
+      "social_security_retirement": {
+       "2026-01": 416.67
+      },
+      "social_security_disability": {
+       "2026-01": 416.67
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "benefits": {
+     "from": {
+      "sum": [
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "open-a-zero-of-the-unit-and-an-amount-of-a-member",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security_disability": {
+       "2026": 12000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "social_security": {
+       "2026": 0
+      }
+     }
+    }
+   },
+   "inputs": {
+    "benefits": {
+     "from": {
+      "sum": [
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": [
+    {
+     "field": "social_security",
+     "why": "twice"
+    }
+   ]
+  },
+  {
+   "name": "open-not-by-a-zero-of-the-unit-and-of-a-member",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security": {
+       "2026": 0
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "social_security": {
+       "2026": 0
+      }
+     }
+    }
+   },
+   "inputs": {
+    "benefits": {
+     "from": {
+      "sum": [
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "open-a-unit-total-of-zero-for-one-of-two-months",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-02",
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "employment_income": {
+       "2026": 18000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "snap_earned_income": {
+       "2026-02": 0
+      }
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "overrides": {
+    "snap_earned_income": {
+     "pin": "earned",
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": [
+    {
+     "field": "snap_earned_income",
+     "why": "varies"
+    }
+   ]
+  },
+  {
+   "name": "open-a-first-alternative-of-zero-for-one-of-two-months",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-02",
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026": 1200
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "housing_cost": {
+       "2026-02": 0
+      }
+     }
+    }
+   },
+   "inputs": {
+    "housing": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": [
+    {
+     "field": "housing_cost",
+     "why": "varies"
+    }
+   ]
+  },
+  {
+   "name": "open-says-that-months-differ-only-of-a-clear-field",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-02",
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "employment_income": {
+       "2026-02": 100
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": [
+    {
+     "field": "employment_income",
+     "why": "elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "open-an-age-that-differs",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-02",
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40,
+       "2026-03": 41
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "age_of": {
+     "from": "age",
+     "period": "annual"
+    }
+   },
+   "expected": [
+    {
+     "field": "age",
+     "why": "varies"
+    }
+   ]
+  },
+  {
+   "name": "open-not-by-an-outsiders-age",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-02",
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 40,
+       "2026-03": 41
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "age_of": {
+     "from": "age",
+     "period": "annual"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "unclear-wages-of-the-unit-beside-a-pupil",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 16
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "employment_income": {
+       "2026": 12000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "under": 18,
+     "beside": [
+      "is_in_k12_school"
+     ],
+     "ages": {
+      "is_in_k12_school": {
+       "from": 5,
+       "below": 18
+      }
+     },
+     "scope": "spm_unit+members",
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "reason": "p"
+    }
+   ],
+   "overrides": {
+    "snap_earned_income": {
+     "pin": "earned",
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": [
+    {
+     "field": "employment_income",
+     "why": "of the unit"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-by-wages-of-the-unit-without-a-pupil",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 16
+      },
+      "is_in_k12_school": {
+       "2026": false
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "employment_income": {
+       "2026": 12000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "under": 18,
+     "beside": [
+      "is_in_k12_school"
+     ],
+     "ages": {
+      "is_in_k12_school": {
+       "from": 5,
+       "below": 18
+      }
+     },
+     "scope": "spm_unit+members",
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "reason": "p"
+    }
+   ],
+   "overrides": {
+    "snap_earned_income": {
+     "pin": "earned",
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "unclear-wages-of-the-unit-beside-work-study",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "is_federal_work_study_participant": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "employment_income": {
+       "2026": 12000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "is_federal_work_study_participant"
+     ],
+     "beside": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "reason": "s"
+    }
+   ],
+   "overrides": {
+    "snap_earned_income": {
+     "pin": "earned",
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": [
+    {
+     "field": "employment_income",
+     "why": "of the unit"
+    }
+   ]
+  },
+  {
+   "name": "unclear-a-no",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": false
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "when": false,
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-by-a-yes-where-a-no-counts",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "when": false,
+     "reason": "r"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "unclear-a-no-as-a-number",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": 0
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "when": false,
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-a-no-as-a-word",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": " No "
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "when": false,
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-by-a-word-that-says-neither",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": "maybe"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "when": false,
+     "reason": "r"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "unclear-any-other-text",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": "DACA"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "when": {
+      "not": "CITIZEN"
+     },
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-by-the-one-text",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": "CITIZEN"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "when": {
+      "not": "CITIZEN"
+     },
+     "reason": "r"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "unclear-any-other-text-for-another-month",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026-07": "DACA"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "when": {
+      "not": "CITIZEN"
+     },
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-above-a-limit",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026-01": 3001
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "above": 3000,
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-at-the-limit",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026-01": 3000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "above": 3000,
+     "reason": "r"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "unclear-from-one-age-on",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": true
+      },
+      "age": {
+       "2026": 18
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "from": 18,
+     "under": 50,
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-at-the-other-age",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": true
+      },
+      "age": {
+       "2026": 50
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "from": 18,
+     "under": 50,
+     "reason": "r"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "unclear-without-an-age-it-is-forty",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "from": 18,
+     "under": 50,
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-where-another-field-lifts-it",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": true
+      },
+      "z": {
+       "2026": false
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "unless": {
+      "y": true,
+      "z": false
+     },
+     "reason": "r"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "unclear-where-the-other-field-says-the-opposite",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": true
+      },
+      "y": {
+       "2026": false
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "unless": {
+      "y": true
+     },
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-where-another-field-is-stated-as-zero",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": 5
+      },
+      "y": {
+       "2026": 0
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "unless_stated": [
+      "y"
+     ],
+     "reason": "r"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "unclear-not-where-another-field-is-stated-as-a-no",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": 5
+      },
+      "y": {
+       "2026": false
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "unless_stated": [
+      "y"
+     ],
+     "reason": "r"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "unclear-where-the-other-field-is-null",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": 5
+      },
+      "y": {
+       "2026": null
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "unless_stated": [
+      "y"
+     ],
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-inside-as-much",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": 500
+      },
+      "y": {
+       "2026": 500
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "inside": [
+      "y"
+     ],
+     "reason": "r"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "unclear-more-than-it-is-in",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": 500
+      },
+      "y": {
+       "2026": 400
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "inside": [
+      "y"
+     ],
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-inside-of-nothing",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": 500
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "inside": [
+      "y"
+     ],
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-beside-an-income",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": 500
+      },
+      "employment_income": {
+       "2026": 1
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "unless_income": [
+      "wages"
+     ],
+     "reason": "r"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "unclear-beside-an-income-of-zero",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026": 500
+      },
+      "employment_income": {
+       "2026": 0
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "unless_income": [
+      "wages"
+     ],
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-an-amount-under-a-period-that-is-none",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": {
+       "2026-13": 5
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-an-amount-without-a-period",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "x": 5
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unclear-a-field-of-the-unit-of-the-first-household",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ],
+      "x": {
+       "2026": true
+      }
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "x"
+     ],
+     "scope": "household",
+     "reason": "r"
+    }
+   ],
+   "expected": [
+    {
+     "field": "x",
+     "why": "r"
+    }
+   ]
+  },
+  {
+   "name": "unknown-an-amount",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "odd_income": {
+       "2026": 5
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "odd_income",
+     "why": "unknown"
+    }
+   ]
+  },
+  {
+   "name": "unknown-an-amount-as-a-text",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "odd_income": {
+       "2026": "5.5"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "odd_income",
+     "why": "unknown"
+    }
+   ]
+  },
+  {
+   "name": "unknown-below-zero",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "odd_income": {
+       "2026": -5
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "odd_income",
+     "why": "unknown"
+    }
+   ]
+  },
+  {
+   "name": "unknown-not-by-a-zero",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "odd_income": {
+       "2026": 0
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "unknown-not-by-a-word-or-a-yes",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "odd_income": {
+       "2026": "much"
+      },
+      "odd_flag": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "unknown-not-by-another-year",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "odd_income": {
+       "2025": 5
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "unknown-an-amount-for-another-month",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "odd_income": {
+       "2026-07": 5
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "odd_income",
+     "why": "unknown"
+    }
+   ]
+  },
+  {
+   "name": "unknown-an-amount-under-a-period-that-is-none",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "odd_income": {
+       "2026-Q1": 5
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "odd_income",
+     "why": "unknown"
+    }
+   ]
+  },
+  {
+   "name": "unknown-not-where-somebody-has-looked",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "weekly_hours_worked": {
+       "2026": 38
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "unknown-not-what-the-map-reads",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "employment_income": {
+       "2026": 5
+      },
+      "tip_income": {
+       "2026": 1
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "unknown-not-without-the-list",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "odd_income": {
+       "2026": 5
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "unknown-not-of-somebody-outside-the-unit",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {},
+     "b": {
+      "odd_income": {
+       "2026": 5
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "unknown-of-the-unit",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "odd_income": {
+       "2026": 5
+      }
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "odd_income",
+     "why": "unknown"
+    }
+   ]
+  },
+  {
+   "name": "unknown-a-total-of-the-unit-that-stands-on-a-person",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "snap_earned_income": {
+       "2026": 5
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "overrides": {
+    "snap_earned_income": {
+     "pin": "earned",
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": [
+    {
+     "field": "snap_earned_income",
+     "why": "unknown"
+    }
+   ]
+  },
+  {
+   "name": "open-the-first-of-two-units-without-members",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {},
+     "b": {}
+    },
+    "spm_units": {
+     "s": {},
+     "t": {
+      "members": [
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "checked": {
+     "why": "w",
+     "names": [
+      "weekly_hours_worked"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "members",
+     "why": "no members"
+    }
+   ]
+  },
+  {
+   "name": "month-an-open-amount-is-not-set",
+   "kind": "unit",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "employment_income": {
+       "2026-05": 100
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {}
+  },
+  {
+   "name": "month-a-plain-value-is-the-months-own",
+   "kind": "unit",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "assets": {
+       "2026": 5000,
+       "2026-03": 100
+      }
+     }
+    }
+   },
+   "inputs": {
+    "assets": {
+     "from": "assets"
+    }
+   },
+   "expected": {
+    "assets": 100
+   }
+  },
+  {
+   "name": "month-a-plain-value-is-never-added-up",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "assets": {
+       "2026-03": 5000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "assets": {
+     "from": "assets"
+    }
+   },
+   "expected": {
+    "assets": 5000
+   }
+  },
+  {
+   "name": "members-named-twice-count-once",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "employment_income": {
+       "2026": 12000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    },
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income",
+       "self_employment_income"
+      ],
+      "parts": {
+       "employment_income": [
+        "tip_income"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "unless_sent": [
+      "snap_earned_income"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "size": 1,
+    "wages": 1000
+   }
+  },
+  {
+   "name": "month-an-age-of-the-asked-month",
+   "kind": "person",
+   "year": "2026",
+   "person": {
+    "age": {
+     "2026": 18,
+     "2026-01": 17
+    }
+   },
+   "inputs": {
+    "age_of": {
+     "from": "age",
+     "period": "annual"
+    }
+   },
+   "expected": {
+    "age_of": 17
+   }
+  },
+  {
+   "name": "month-an-age-is-no-sum-of-months",
+   "kind": "person",
+   "year": "2026",
+   "person": {
+    "age": {
+     "2026-03": 46,
+     "2026-04": 46
+    }
+   },
+   "inputs": {
+    "age_of": {
+     "from": "age",
+     "period": "annual"
+    }
+   },
+   "expected": {
+    "age_of": 46
+   }
+  },
+  {
+   "name": "unclear-a-mark-of-the-units-own-household",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "z": {},
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "households": {
+     "g": {
+      "members": [
+       "z"
+      ]
+     },
+     "h": {
+      "members": [
+       "a"
+      ],
+      "is_homeless": {
+       "2026": true
+      }
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_homeless"
+     ],
+     "scope": "household",
+     "reason": "h"
+    }
+   ],
+   "expected": [
+    {
+     "field": "is_homeless",
+     "why": "h"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-a-mark-of-another-household",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "z": {},
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "households": {
+     "g": {
+      "members": [
+       "z"
+      ],
+      "is_homeless": {
+       "2026": true
+      }
+     },
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_homeless"
+     ],
+     "scope": "household",
+     "reason": "h"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "open-a-yes-of-a-person-in-a-unit-without-members",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "ana": {
+      "is_usda_disabled": {
+       "2026": true
+      },
+      "age": {
+       "2026": 40
+      }
+     },
+     "bo": {
+      "age": {
+       "2026": 30
+      }
+     }
+    },
+    "spm_units": {
+     "s": {}
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "note": "nobody knows whether it counts",
+   "expected": [
+    {
+     "field": "is_usda_disabled",
+     "why": "its SPM unit doesn't name its `members`"
+    }
+   ]
+  },
+  {
+   "name": "open-an-age-in-a-unit-without-members",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "ana": {
+      "age": {
+       "2026": 70
+      }
+     },
+     "bo": {
+      "age": {
+       "2026": 30
+      }
+     }
+    },
+    "spm_units": {
+     "s": {}
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "note": "an age that says yes",
+   "expected": [
+    {
+     "field": "age",
+     "why": "its SPM unit doesn't name its `members`"
+    }
+   ]
+  },
+  {
+   "name": "open-a-no-in-a-unit-without-members",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "ana": {
+      "is_usda_disabled": {
+       "2026": false
+      },
+      "is_usda_elderly": {
+       "2026": false
+      },
+      "age": {
+       "2026": 70
+      }
+     },
+     "bo": {
+      "age": {
+       "2026": 30
+      }
+     }
+    },
+    "spm_units": {
+     "s": {}
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "note": "it changes nothing, whoever belongs to the unit",
+   "expected": []
+  },
+  {
+   "name": "open-a-yes-in-a-unit-that-names-nobody",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "ana": {
+      "is_usda_elderly": {
+       "2026-03": true
+      }
+     },
+     "bo": {
+      "age": {
+       "2026": 30
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": []
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "note": "an empty list names nobody either",
+   "expected": [
+    {
+     "field": "is_usda_elderly",
+     "why": "its SPM unit doesn't name its `members`"
+    }
+   ]
+  },
+  {
+   "name": "open-a-yes-of-somebody-who-is-no-member",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "ana": {
+      "is_usda_disabled": {
+       "2026": true
+      }
+     },
+     "bo": {
+      "age": {
+       "2026": 30
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "bo"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "note": "the unit names its members",
+   "expected": []
   }
  ]
 }
