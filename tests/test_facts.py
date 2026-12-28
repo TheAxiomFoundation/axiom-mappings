@@ -9,7 +9,7 @@ import yaml
 from axiom_mappings import load
 from axiom_mappings.bindings import findings
 from axiom_mappings.export.axiom_api import serving_maps, write
-from axiom_mappings.facts import conformance_cases, derive_unit_input, fields, grammar_errors, run_case, same
+from axiom_mappings.facts import conformance_cases, derive_person_input, derive_unit_input, fields, grammar_errors, run_case, same
 from axiom_mappings.readiness import readiness
 
 from test_mappings import copy_root
@@ -100,6 +100,11 @@ def test_grammar():
     for wrong in ({"losses": "all"}, {"unless": {"any": ["b"], "under": 18}}, {"unless": {**school, "ages": {"age": {"from": 5}}}}):
         assert grammar_errors({"from": {"sum": ["a"], **wrong}}, "x"), wrong
     assert grammar_errors({"from": {"any": ["a"], "ages": {"a": {"from": 60}}}}, "x") == []
+    assert grammar_errors({"from": {"sum": ["a"], "where": {"any": ["b"], "ages": {"b": {"from": 60}}}}}, "x") == []
+    assert fields({"from": {"sum": ["a"], "where": {"any": ["b"]}}}) == ["a", "b"]
+    assert grammar_errors({"from": {"sum": ["a"], "where": {"any": ["b"], "scope": "people"}}}, "x")
+    assert grammar_errors({"from": {"any": ["a"], "not_enough": {"any": ["b"], "asks": ["c"], "says": "why"}}}, "x") == []
+    assert grammar_errors({"from": {"any": ["a"], "not_enough": {"any": ["b"]}}}, "x")
     for ages in ({"b": {"from": 60}}, {"a": {}}, {"a": {"until": 60}}):
         assert grammar_errors({"from": {"any": ["a"], "ages": ages}}, "x"), ages
 
@@ -137,6 +142,41 @@ def test_snap_takes_earned_and_unearned_income_apart(m):
                          "spm_units": {"s": {"members": ["a", "b"]}}}
             assert {s: derive_unit_input(household, inputs[s], "2026") for s in kinds} == {
                 s: 1500 if s == slot else 0 for s in kinds}
+
+
+def test_snap_counts_costs_as_the_law_does(m):
+    inputs = m.binding_set("us/snap", "facts").doc["inputs"]
+    derive = lambda slot, household: derive_unit_input(household, inputs[slot], "2026")
+    year = lambda **values: {name: {"2026": value} for name, value in values.items()}
+    # 7 CFR 273.9(d)(3): the bills of a senior or disabled member, of nobody else
+    people = {"old": year(age=60, medical_out_of_pocket_expenses=1200), "young": year(age=59, medical_out_of_pocket_expenses=2400),
+              "lodger": year(age=80, medical_out_of_pocket_expenses=4800, child_support_expense=1200)}
+    unit = lambda *members, **values: {"people": people, "spm_units": {"s": {"members": list(members), **year(**values)}}}
+    for slot in ("snap_total_medical_expenses", "total_medical_expenses"):
+        assert derive(slot, unit("old", "young")) == 100 and derive(slot, unit("young")) == 0
+    assert derive("household_entitled_to_excess_medical_deduction", unit("old", "young")) is True
+    assert derive("household_entitled_to_excess_medical_deduction", unit("young")) is False
+    # (d)(4): what the household pays, once, and the bill only where that isn't sent
+    for slot in ("dependent_care_deduction", "snap_allowable_monthly_dependent_care_expenses", "dependent_care_expenses_paid"):
+        assert derive(slot, unit("old", childcare_expenses=1200, spm_unit_pre_subsidy_childcare_expenses=6000)) == 100
+        assert derive(slot, unit("old", spm_unit_pre_subsidy_childcare_expenses=6000)) == 500
+    # (d)(5): support that a member pays
+    for slot in ("snap_allowable_monthly_child_support_payments", "average_monthly_child_support_paid"):
+        assert derive(slot, unit("old")) == 0 and derive(slot, unit("lodger")) == 100
+
+
+def test_snap_member_is_senior_or_disabled(m):
+    """7 USC 2012(j): from 60 on, or by a disability that counts; what the caller says goes before the age."""
+    spec = m.binding_set("us/snap", "facts").doc["inputs"]["snap_member_is_elderly_or_disabled"]
+    says = lambda **facts: derive_person_input({name: {"2026": value} for name, value in facts.items()}, spec, "2026")
+    assert says(age=60) is True and says(age=59) is False and says() is None
+    assert says(age=70, is_usda_elderly=False) is False and says(age=70, is_usda_disabled=False) is True
+    for fact in ("is_usda_disabled", "is_permanently_disabled_veteran"):
+        assert says(age=40, **{fact: True}) is True
+    for amount in ("ssi", "social_security_disability"):
+        assert says(age=40, **{amount: 100}) is True and says(age=40, **{amount: 0}) is False
+    for not_enough in spec["from"]["not_enough"]["any"]:
+        assert says(age=40, **{not_enough: 1}) is False
 
 
 def facts_root(tmp_path, edit):
@@ -191,7 +231,7 @@ def test_target_roots_must_exist_at_the_pin(tmp_path):
 
 def test_a_facts_family_is_not_ready_while_it_presumes_an_expense_qualifies(m):
     report = readiness(m, "us/snap")
-    assert report["bindings"]["facts"]["unacceptable"] == {"claimed-expense-qualifies": 1}
+    assert report["bindings"]["facts"]["unacceptable"] == {"claimed-expense-qualifies": 3}
     assert not report["ready"]
 
 

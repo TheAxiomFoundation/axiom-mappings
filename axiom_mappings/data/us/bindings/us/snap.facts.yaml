@@ -96,15 +96,55 @@ inputs:
     notes: PolicyEngine's housing_cost adds these components (rent and real_estate_taxes per person, the rest per
       SPM unit), and a sent housing_cost overrides the sum; a request carries no computed variables, so read the
       components when housing_cost is not sent.
-  member_age: {from: age, period: annual}
-  dependent_care_deduction: {from: {sum: [spm_unit_pre_subsidy_childcare_expenses, childcare_expenses], scope: spm_unit},
-    period: monthly-from-annual, round: cents, notes: NY declares the deduction itself as an input; other packages
-      use the expense slots above.}
-  snap_allowable_monthly_dependent_care_expenses: {from: {sum: [spm_unit_pre_subsidy_childcare_expenses, childcare_expenses],
-      scope: spm_unit}, period: monthly-from-annual, round: cents, notes: CA/NY/AZ packages' dependent-care input
-      (monthly).}
-  dependent_care_expenses_paid: {from: {sum: [spm_unit_pre_subsidy_childcare_expenses, childcare_expenses], scope: spm_unit},
-    period: monthly-from-annual, round: cents, notes: CO package's dependent-care input (monthly).}
+  member_age: {from: age}
+  snap_member_is_elderly_or_disabled:
+    from:
+      any: &senior_or_disabled [is_usda_elderly, is_usda_disabled, ssi, social_security_disability, is_permanently_disabled_veteran]
+      ages: &senior_age {is_usda_elderly: {from: 60}}
+      not_enough:
+        any: [is_disabled, is_blind, disability_benefits, veterans_benefits, social_security,
+          is_surviving_spouse_of_disabled_veteran, is_surviving_child_of_disabled_veteran]
+        asks: [is_usda_disabled, social_security_disability]
+        says: The request states a disability, or a benefit that can be for one, and not whether it meets SNAP's definition
+          (7 USC 2012(j)). The calculation takes it as not meeting it. `is_usda_disabled` or `social_security_disability`
+          says that it does, and then SNAP counts more of the housing and medical costs.
+    notes: A member of 60 or older, or with a disability under 7 USC 2012(j). A sent is_usda_elderly goes before the age.
+  household_entitled_to_excess_medical_deduction:
+    from: {any: *senior_or_disabled, ages: *senior_age, scope: spm_unit+members}
+    notes: The medical deduction is for the bills of a member who is senior or disabled (7 CFR 273.9(d)(3)).
+  snap_total_medical_expenses: &medical
+    from:
+      sum: [medical_out_of_pocket_expenses]
+      parts:
+        medical_out_of_pocket_expenses: [health_insurance_premiums, other_medical_expenses]
+        health_insurance_premiums: [health_insurance_premiums_without_medicare_part_b, medicare_part_b_premiums]
+      where: {any: *senior_or_disabled, ages: *senior_age}
+      scope: spm_unit+members
+    period: monthly-from-annual
+    round: cents
+    notes: The bills of senior and disabled members. The packages take off the $35 a month that the law leaves out.
+  total_medical_expenses: *medical
+  snap_allowable_monthly_child_support_payments: &child_support
+    from: {sum: [child_support_expense], scope: spm_unit+members}
+    period: monthly-from-annual
+    round: cents
+    notes: PolicyEngine's child_support_expense is legally mandated support, which is what the deduction is for (7 CFR
+      273.9(d)(5)). us-co takes it as average_monthly_child_support_paid.
+  average_monthly_child_support_paid: *child_support
+  dependent_care_deduction: &care
+    from:
+      first:
+      - childcare_expenses
+      - spm_unit_pre_subsidy_childcare_expenses
+      - {sum: [pre_subsidy_childcare_expenses], scope: spm_unit+members}
+    period: monthly-from-annual
+    round: cents
+    notes: PolicyEngine's childcare_expenses is what is left of the bill after subsidies, and only what nobody else has
+      paid can be deducted (7 CFR 273.9(d)(4)). The bill before subsidies stands in where it isn't sent. The packages
+      take one of dependent_care_deduction, snap_allowable_monthly_dependent_care_expenses and
+      dependent_care_expenses_paid.
+  snap_allowable_monthly_dependent_care_expenses: *care
+  dependent_care_expenses_paid: *care
 unclear:
 - any: [rental_income, farm_rent_income]
   scope: spm_unit+members
@@ -125,7 +165,19 @@ unclear:
   unless_sent: [snap_earned_income]
   reason: Earnings from federal work study don't count for SNAP (7 CFR 273.9(b)(1)(vi)), and the request doesn't say which
     earnings those are. `POST /v1/calculate` takes the household's earned income
+- any: [child_care_subsidies]
+  beside: [spm_unit_pre_subsidy_childcare_expenses, pre_subsidy_childcare_expenses]
+  scope: spm_unit
+  unless_sent: [childcare_expenses]
+  reason: SNAP counts the childcare that the household pays itself (7 CFR 273.9(d)(4)), and the request states the bill
+    before subsidies and a subsidy. `childcare_expenses` takes what is left
 presumptions:
+  child_support_payment_verified:
+    value: true
+    presumption: claimed-expense-qualifies
+  child_support_payment_history_months:
+    value: 12
+    presumption: claimed-expense-qualifies
   household_lives_in_application_state:
     value: true
     presumption: procedural-eligibility

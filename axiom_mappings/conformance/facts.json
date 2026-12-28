@@ -3873,6 +3873,470 @@
     "senior": null
    },
    "note": "nothing said"
+  },
+  {
+   "name": "sum-where-only-of-people-who-say-yes",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      },
+      "medical_out_of_pocket_expenses": {
+       "2026": 1200
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 40
+      },
+      "medical_out_of_pocket_expenses": {
+       "2026": 1200
+      }
+     },
+     "c": {
+      "age": {
+       "2026": 45
+      },
+      "is_usda_disabled": {
+       "2026": true
+      },
+      "other_medical_expenses": {
+       "2026": 600
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b",
+       "c"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "medical": {
+     "from": {
+      "sum": [
+       "medical_out_of_pocket_expenses"
+      ],
+      "parts": {
+       "medical_out_of_pocket_expenses": [
+        "health_insurance_premiums",
+        "other_medical_expenses"
+       ]
+      },
+      "where": {
+       "any": [
+        "is_usda_elderly",
+        "is_usda_disabled",
+        "ssi"
+       ],
+       "ages": {
+        "is_usda_elderly": {
+         "from": 60
+        }
+       }
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "medical": 150
+   },
+   "note": "a by age, c by the answer and by a part; b's bill doesn't count"
+  },
+  {
+   "name": "sum-where-only-of-members",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "z": {
+      "age": {
+       "2026": 72
+      },
+      "medical_out_of_pocket_expenses": {
+       "2026": 1200
+      }
+     },
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "medical_out_of_pocket_expenses": {
+       "2026": 1200
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "medical": {
+     "from": {
+      "sum": [
+       "medical_out_of_pocket_expenses"
+      ],
+      "parts": {
+       "medical_out_of_pocket_expenses": [
+        "health_insurance_premiums",
+        "other_medical_expenses"
+       ]
+      },
+      "where": {
+       "any": [
+        "is_usda_elderly",
+        "is_usda_disabled",
+        "ssi"
+       ],
+       "ages": {
+        "is_usda_elderly": {
+         "from": 60
+        }
+       }
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "medical": 0
+   },
+   "note": "z isn't in the unit"
+  },
+  {
+   "name": "sum-where-nobody-says-yes",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 59
+      },
+      "medical_out_of_pocket_expenses": {
+       "2026": 1200
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "medical": {
+     "from": {
+      "sum": [
+       "medical_out_of_pocket_expenses"
+      ],
+      "parts": {
+       "medical_out_of_pocket_expenses": [
+        "health_insurance_premiums",
+        "other_medical_expenses"
+       ]
+      },
+      "where": {
+       "any": [
+        "is_usda_elderly",
+        "is_usda_disabled",
+        "ssi"
+       ],
+       "ages": {
+        "is_usda_elderly": {
+         "from": 60
+        }
+       }
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "medical": 0
+   },
+   "note": "59 is under 60"
+  },
+  {
+   "name": "any-by-age-of-members",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "z": {
+      "age": {
+       "2026": 72
+      }
+     },
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "entitled": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "expected": {
+    "entitled": false
+   },
+   "note": "z isn't in the unit"
+  },
+  {
+   "name": "any-by-age-of-a-member",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 60
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "entitled": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "expected": {
+    "entitled": true
+   },
+   "note": "b is 60"
+  },
+  {
+   "name": "first-care-that-is-paid-goes-before-the-bill",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "childcare_expenses": {
+       "2026": 1200
+      },
+      "spm_unit_pre_subsidy_childcare_expenses": {
+       "2026": 6000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "care": {
+     "from": {
+      "first": [
+       "childcare_expenses",
+       "spm_unit_pre_subsidy_childcare_expenses",
+       {
+        "sum": [
+         "pre_subsidy_childcare_expenses"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "care": 100
+   },
+   "note": "both are stated, and what the household pays counts"
+  },
+  {
+   "name": "first-care-before-subsidies-stands-in",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "spm_unit_pre_subsidy_childcare_expenses": {
+       "2026": 6000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "care": {
+     "from": {
+      "first": [
+       "childcare_expenses",
+       "spm_unit_pre_subsidy_childcare_expenses",
+       {
+        "sum": [
+         "pre_subsidy_childcare_expenses"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "care": 500
+   },
+   "note": "only the bill is stated"
+  },
+  {
+   "name": "first-care-of-the-children",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "k": {
+      "age": {
+       "2026": 4
+      },
+      "pre_subsidy_childcare_expenses": {
+       "2026": 2400
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "k"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "care": {
+     "from": {
+      "first": [
+       "childcare_expenses",
+       "spm_unit_pre_subsidy_childcare_expenses",
+       {
+        "sum": [
+         "pre_subsidy_childcare_expenses"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "care": 200
+   },
+   "note": "the bill is stated of the child"
+  },
+  {
+   "name": "an-age-is-no-rate",
+   "kind": "person",
+   "year": "2026",
+   "person": {
+    "age": {
+     "2026-03": 5
+    }
+   },
+   "inputs": {
+    "member_age": {
+     "from": "age"
+    }
+   },
+   "expected": {
+    "member_age": 5
+   },
+   "note": "an age under a month is that age, not twelve times it"
   }
  ]
 }
