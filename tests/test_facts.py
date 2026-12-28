@@ -53,7 +53,8 @@ def test_conformance_covers_the_known_gotchas():
             "person-only-fields-are-not-unit-facts", "count-of-no-people-is-one", "first-sent-intermediate-wins-at-zero",
             "first-null-intermediate-falls-through", "sum-over-spm-unit-members-only",
             "any-an-amount-counts-against-a-no", "any-nothing-sent", "any-of-a-person-yes",
-            "any-a-thirteenth-month", "any-a-number-too-large", "any-of-a-unit-without-members"} <= names
+            "any-a-thirteenth-month", "any-a-number-too-large", "any-of-a-unit-without-members",
+            "any-below-zero-as-a-text", "any-a-hexadecimal-text", "any-digits-of-another-script"} <= names
     # the monthly gotcha as a unit test: period monthly does not divide
     household = {"spm_units": {"s": {"x": {"2026": 1200}}}}
     assert derive_unit_input(household, {"from": "x", "period": "monthly"}, "2026") == 1200
@@ -85,7 +86,11 @@ def test_grammar():
     assert grammar_errors({"from": either}, "x") == []
     assert grammar_errors({"from": {"any": ["is_disabled", "ssi"]}}, "x") == []  # each person's own fields
     assert grammar_errors({"from": {"any": []}}, "x")
+    for names in ("ssi", [7], ["ssi", None], [["ssi"]]):  # a list of field names, and nothing else
+        assert grammar_errors({"from": {"any": names}}, "x") and grammar_errors({"from": {"sum": names}}, "x"), names
     assert grammar_errors({"from": either, "notes": "A telephone."}, "x") == []
+    for notes in (False, None, 7, ["A telephone."]):
+        assert grammar_errors({"from": either, "notes": notes}, "x") and grammar_errors({"from": "a", "notes": notes}, "x"), notes
     for beside in ({"map": {"true": False}}, {"map": {"true": False}, "map_default": True}, {"period": "monthly-from-annual"}, {"round": "cents"}):
         assert grammar_errors({"from": either, **beside}, "x"), beside  # nothing reads them there
     assert grammar_errors({"from": {"any": ["a"], "scope": "planet"}}, "x")

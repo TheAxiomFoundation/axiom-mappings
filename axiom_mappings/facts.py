@@ -12,7 +12,9 @@ period-keyed values), never a simulation. Each input slot names where its value 
                                          when it sends none, the last alternative
     from: {any: [fields], scope: S}      whether one of the fields says yes: true, or an amount above 0. False
                                          where one is answered for the year and none says yes; without an
-                                         answer the input is not set. Of each person for a person's input
+                                         answer the input is not set. Of each person for a person's input.
+                                         As a text it takes an amount such as 240 or 12.50, true, false,
+                                         yes and no
     from: {count: people | spm_unit.members | tax_unit.members}
     from: {builtin: pe_filing_status | aged_or_blind_count}
     period: annual | monthly-from-annual | monthly     round: cents     map: {value: code}, map_default
@@ -46,12 +48,17 @@ CONFORMANCE = ROOT / "conformance" / "facts.json"
 
 # ------------------------------------------------------------------ grammar
 
+def _lists_fields(src: Any, kind: str) -> bool:
+    names = src.get(kind) if isinstance(src, dict) and set(src) <= {kind, "scope"} else None
+    return isinstance(names, list) and bool(names) and all(isinstance(name, str) for name in names)
+
+
 def _is_sum(src: Any) -> bool:
-    return isinstance(src, dict) and set(src) <= {"sum", "scope"} and isinstance(src.get("sum"), list) and bool(src["sum"])
+    return _lists_fields(src, "sum")
 
 
 def _is_any(src: Any) -> bool:
-    return isinstance(src, dict) and set(src) <= {"any", "scope"} and isinstance(src.get("any"), list) and bool(src["any"])
+    return _lists_fields(src, "any")
 
 
 def grammar_errors(spec: Any, where: str) -> list[str]:
@@ -61,6 +68,8 @@ def grammar_errors(spec: Any, where: str) -> list[str]:
     unknown = set(spec) - {"from", "period", "round", "map", "map_default", "notes"}
     if unknown:
         out.append(f"{where}: unknown keys {sorted(unknown)}")
+    if not isinstance(spec.get("notes", ""), str):
+        out.append(f"{where}: notes is a text")
     src = spec["from"]
     if isinstance(src, str):
         pass
@@ -149,24 +158,20 @@ def annual_value(periods: Any, year: str) -> float:
 
 
 BOOLEAN_WORDS = {"true": True, "yes": True, "false": False, "no": False}
-NUMBER_TEXT = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
+AMOUNT_TEXT = re.compile(r"-?[0-9]+(\.[0-9]+)?")
 LARGEST = 7.9e28  # the rules engine holds decimals up to just above this (readNumber)
 
 
 def _yes_or_amount(value: Any) -> bool | None:
-    """An amount says yes above 0, also as a text; anything else says what it plainly says. A number that
-    can't be read says nothing (yesOrAmount)."""
-    if isinstance(value, bool):
-        return value
+    """An amount says yes above 0, true and false say what they are, and anything else says nothing. As a
+    text an amount is in the digits 0 to 9, with a minus and a decimal point at most (yesOrAmount)."""
     if isinstance(value, str):
-        text = value.strip().lower()
-        if text in BOOLEAN_WORDS:
-            return BOOLEAN_WORDS[text]
-        if not NUMBER_TEXT.fullmatch(text):
-            return None
-        value = float(text)
-    number = _number(value)
-    return None if number is None or abs(number) > LARGEST else number >= 1e-28
+        if value.lower() in BOOLEAN_WORDS:
+            return BOOLEAN_WORDS[value.lower()]
+        value = float(value) if AMOUNT_TEXT.fullmatch(value) else None
+    if value is None or isinstance(value, bool):
+        return value
+    return value >= 1e-28 if isinstance(value, (int, float)) and abs(value) <= LARGEST else None
 
 
 def _says_yes(periods: Any, year: str) -> bool | None:

@@ -3488,6 +3488,1093 @@
    },
    "note": "a unit that doesn't say who its members are is read alone",
    "expected": {}
+  },
+  {
+   "name": "any-below-zero-as-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "-5"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "an amount written as a text says yes only above 0, too",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-cents-as-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "0.50"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a text may have one decimal point",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "any-zero-as-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "0.00"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "an amount of 0 is a no in every spelling",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-a-yes-in-capitals",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "has_phone_expense": {
+       "2026": "YES"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "the four words count in small and in capital letters",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "any-a-hexadecimal-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "has_phone_expense": {
+       "2026": false
+      },
+      "phone_expense": {
+       "2026": "0x10"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "only the digits 0 to 9 are read: this is no answer, and the no stands",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-an-exponent-in-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "1e3"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "no amount in a text has an exponent: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-digits-of-another-script",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "\uff11\uff12"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "only the digits 0 to 9 are read: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-a-plus-in-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "+5"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a minus is the only sign: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-a-point-without-digits-behind-it",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "12."
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a decimal point has digits on both sides: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-a-point-without-digits-before-it",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": ".5"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a decimal point has digits on both sides: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-a-comma-in-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "1,200"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "an amount is written without commas: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-blanks-around-a-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": " 240 "
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "nothing stands around an amount: this is no answer",
+   "expected": {}
+  },
+  {
+   "name": "any-an-empty-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "has_phone_expense": {
+       "2026": ""
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "an empty text is no answer, and not a no",
+   "expected": {}
+  },
+  {
+   "name": "any-a-text-too-large",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "100000000000000000000000000000"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a number that can't be read is no answer as a text either",
+   "expected": {}
+  },
+  {
+   "name": "any-an-unreadable-text-leaves-the-months",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "0x10",
+       "2026-03": 0
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a text for the year that can't be read is no answer, so the months count",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-a-month-that-says-yes-before-one-that-says-no",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026-01": 20,
+       "2026-02": 0
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "one month that says yes is enough, wherever it stands",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "any-another-years-amount-beside-zero",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2025": 240,
+       "2026": 0
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "an amount of another year doesn't count against this year's 0",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-an-amount-for-a-thirteenth-month",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": 0,
+       "2026-13": 17
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "no month has this number, and the year's own 0 stands",
+   "expected": {
+    "pays_for_phone": false
+   }
   }
  ]
 }
