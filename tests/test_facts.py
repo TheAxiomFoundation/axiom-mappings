@@ -142,7 +142,7 @@ OPEN = {
     "(b)(1)(ii) and (c)(9)": ["farm_income", "farm_operations_income", "partnership_s_corp_income", "partnership_income", "s_corp_income"],
     # Regular or once, (c)(8), or not in money, (c)(1).
     "(b)(2)(v) and (c)(8)": ["capital_gains", "long_term_capital_gains", "short_term_capital_gains", "capital_gain_distributions",
-                             "schedule_d_capital_gain_distributions", "non_sch_d_capital_gains", "other_net_gain", "estate_income",
+                             "schedule_d_capital_gain_distributions", "non_sch_d_capital_gains", "estate_income",
                              "estate_royalty_income", "gambling_winnings", "miscellaneous_income", "financial_assistance",
                              "gi_cash_assistance", "pfml_benefits", "illicit_income", "life_insurance_benefits"],
     "(b)(2)(iv) and (c)(3)": ["educational_assistance"],

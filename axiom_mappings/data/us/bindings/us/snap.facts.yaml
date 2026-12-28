@@ -112,7 +112,7 @@ unclear:
     a week (7 CFR 273.9(b)(1)(ii)). `snap_earned_income` and `snap_unearned_income` take what counts
 - any: [farm_income, farm_operations_income, partnership_s_corp_income, partnership_income, s_corp_income, capital_gains,
     long_term_capital_gains, short_term_capital_gains, capital_gain_distributions, schedule_d_capital_gain_distributions,
-    non_sch_d_capital_gains, other_net_gain, estate_income, estate_royalty_income, gambling_winnings,
+    non_sch_d_capital_gains, estate_income, estate_royalty_income, gambling_winnings,
     miscellaneous_income, educational_assistance, financial_assistance, gi_cash_assistance, pfml_benefits,
     illicit_income]
   scope: spm_unit+members
@@ -213,15 +213,12 @@ evidence:
   - 'Dependent-care slots are package-specific (CO: dependent_care_expenses_paid + necessary-for-work gate; CA/NY/AZ:
     snap_allowable_monthly_dependent_care_expenses); PE deducts childcare without a work-necessity question, so
     the gate is presumed true and disclosed.'
-  - 'shelter_costs reads housing_cost''s components since 2026-11-09 (axiom-api#323): before, a household that
-    sent rent and no housing_cost got no shelter deduction.'
+  - 'shelter_costs reads housing_cost''s components where housing_cost isn''t sent (axiom-api#323).'
   - 'overrides added 2026-08-24 (#159): partners send PE intermediates as inputs; each maps to the package fact of
     that name: a scalar-rule pin, which the package path applies on every executor (axiom-api#243) and names in the
-    runtime''s warnings, or an input slot where the package has one (us-co''s countable earned income). Until
-    2026-11-09 the income pins did not reach the benefit in us-az, us-ca and us-ny (axiom-api#247, next note).'
-  - 'snap_earned_income and snap_unearned_income retargeted 2026-11-09 (axiom-api#247). They pinned
-    snap_countable_earned_income and snap_countable_unearned_income, which no rule on the benefit path reads in us-az
-    and us-ca, and which the gross income does not read in us-ny. PolicyEngine 2.94.7 adds both to snap_gross_income,
+    runtime''s warnings, or an input slot where the package has one (us-co''s countable earned income).'
+  - 'The targets of snap_earned_income and snap_unearned_income (axiom-api#247): PolicyEngine 2.94.7 adds both to
+    snap_gross_income,
     which its gross and net income tests read, and its earned income deduction is 20% of snap_earned_income. The
     packages read snap_gross_monthly_earned_income (gross income and the earned income deduction) and
     snap_total_monthly_unearned_income (gross income).'
