@@ -413,7 +413,7 @@ def test_snap_reads_the_tax_unit_and_other_names_of_an_income(m):
     assert left(unrecaptured_section_1250_gain=900) == ["unrecaptured_section_1250_gain"] and left(totals, unrecaptured_section_1250_gain=900) == []
     assert left(first_home_mortgage_interest=900) == ["first_home_mortgage_interest"] and left({"housing_cost": 900}, first_home_mortgage_interest=900) == []
     assert left(domestic_production_ald=900, first_home_mortgage_balance=90000) == []
-    other = {name for fact in doc["unclear"] if fact.get("former") for name in fact["any"]} - {"medical_out_of_pocket_expenses", "property_tax"}
+    other = {name for fact in doc["unclear"] if fact.get("former") for name in fact["any"]} - {"medical_out_of_pocket_expenses", "property_tax", "first_home_mortgage_interest"}
     assert {"lottery_income", "paid_family_leave", "pension"} <= other
     for name in other:
         assert [found["field"] for found in open_fields(one({name: 900}), doc, "2026")] == [name], name

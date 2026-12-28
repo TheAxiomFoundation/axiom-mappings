@@ -1501,6 +1501,7 @@
       "any": [
         "first_home_mortgage_interest"
       ],
+      "former": true,
       "scope": "tax_unit",
       "unless_stated": [
         "housing_cost",
@@ -1598,6 +1599,7 @@
       "any": [
         "tanf_reported"
       ],
+      "former": true,
       "scope": "spm_unit+members",
       "unless_stated": [
         "tanf",

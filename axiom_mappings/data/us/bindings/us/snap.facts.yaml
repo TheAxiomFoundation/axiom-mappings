@@ -519,6 +519,7 @@ unclear:
     a part of what the household pays on its home loan (7 CFR 273.9(d)(6)(ii)(A)). The whole payment counts.
     State `mortgage_payments`
 - any: [first_home_mortgage_interest]
+  former: true
   scope: tax_unit
   unless_stated: [housing_cost, mortgage_payments]
   unless_sent: [snap_excess_shelter_expense_deduction]
@@ -563,6 +564,7 @@ unclear:
   reason: >-
     this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))
 - any: [tanf_reported]
+  former: true
   scope: spm_unit+members
   unless_stated: [tanf, az_tanf, ca_tanf, co_tanf, ny_tanf]
   unless_sent: [snap_unearned_income]
