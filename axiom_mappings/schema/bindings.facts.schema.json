@@ -16,11 +16,18 @@
     "variables": {"type": "object", "additionalProperties": {"type": "object"}},
     "inputs": {"type": "object", "additionalProperties": {"type": "object"}},
     "unclear": {"type": "array", "items": {"type": "object"}},
+    "reviewed": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["why", "names"],
+        "properties": {"why": {"type": "string"}, "law": {"type": "string"}, "names": {"type": "array", "minItems": 1, "items": {"type": "string"}}}
+      }
+    },
     "presumptions": {
       "type": "object",
       "additionalProperties": {
         "type": "object", "additionalProperties": false, "required": ["value", "presumption"],
-        "properties": {"value": {"type": ["boolean", "number", "string"]}, "presumption": {"type": "string"}}
+        "properties": {"value": {"type": ["boolean", "number", "string"]}, "presumption": {"type": "string"}, "with": {"type": "string"}}
       }
     },
     "evidence": {"type": "object"},
