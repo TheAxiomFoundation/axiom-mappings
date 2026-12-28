@@ -14279,6 +14279,1654 @@
    },
    "note": "the unit names its members",
    "expected": []
+  },
+  {
+   "name": "age-of-an-earlier-year-settles-that-somebody-is-older",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2025": 40
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "age-of-an-earlier-month-settles-that-somebody-is-older",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-01": 18
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "age-of-an-earlier-year-just-under",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2025": 17
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": [
+    {
+     "field": "age",
+     "why": "elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "age-of-an-earlier-year-two-years-under",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2025": 16
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": [
+    {
+     "field": "age",
+     "why": "elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "age-of-an-earlier-year-three-years-under",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2025": 15
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": [
+    {
+     "field": "employment_income",
+     "why": "p"
+    }
+   ]
+  },
+  {
+   "name": "age-of-an-earlier-month-just-under",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-01": 17
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": [
+    {
+     "field": "age",
+     "why": "elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "age-of-an-earlier-month-two-years-under",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-01": 16
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": [
+    {
+     "field": "employment_income",
+     "why": "p"
+    }
+   ]
+  },
+  {
+   "name": "age-of-a-later-year-settles-that-somebody-is-younger",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2027": 17
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": [
+    {
+     "field": "employment_income",
+     "why": "p"
+    }
+   ]
+  },
+  {
+   "name": "age-of-a-later-year-just-over",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2027": 19
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": [
+    {
+     "field": "age",
+     "why": "elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "age-of-a-later-year-settles-that-somebody-is-older",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2027": 20
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "age-of-a-later-month-settles-that-somebody-is-older",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-05": 19
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "age-on-both-sides-of-the-month",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-01": 17,
+       "2026-05": 17
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": [
+    {
+     "field": "employment_income",
+     "why": "p"
+    }
+   ]
+  },
+  {
+   "name": "age-of-two-periods-that-do-not-fit-each-other",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-01": 40,
+       "2026-05": 12
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": [
+    {
+     "field": "age",
+     "why": "elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "age-of-an-earlier-year-between-two-ages",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2025": 30
+      },
+      "is_full_time_college_student": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_full_time_college_student"
+     ],
+     "scope": "spm_unit+members",
+     "from": 18,
+     "under": 50,
+     "reason": "s"
+    }
+   ],
+   "expected": [
+    {
+     "field": "is_full_time_college_student",
+     "why": "s"
+    }
+   ]
+  },
+  {
+   "name": "age-of-an-earlier-year-over-both-ages",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2025": 50
+      },
+      "is_full_time_college_student": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "is_full_time_college_student"
+     ],
+     "scope": "spm_unit+members",
+     "from": 18,
+     "under": 50,
+     "reason": "s"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "age-of-an-earlier-year-for-two-months",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-02",
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2025": 40
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "others-not-in-a-unit-of-one",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 17
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p",
+     "with_others": true
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "others-not-by-somebody-outside-the-unit",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 17
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 45
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p",
+     "with_others": true
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "others-in-a-unit-of-two",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 17
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 45
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p",
+     "with_others": true
+    }
+   ],
+   "expected": [
+    {
+     "field": "employment_income",
+     "why": "p"
+    }
+   ]
+  },
+  {
+   "name": "others-a-member-of-whom-nothing-is-stated",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 17
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p",
+     "with_others": true
+    }
+   ],
+   "expected": [
+    {
+     "field": "employment_income",
+     "why": "p"
+    }
+   ]
+  },
+  {
+   "name": "others-in-a-unit-that-names-nobody",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 17
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 45
+      }
+     }
+    },
+    "spm_units": {
+     "s": {}
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "employment_income"
+     ],
+     "scope": "spm_unit+members",
+     "under": 18,
+     "reason": "p",
+     "with_others": true
+    }
+   ],
+   "expected": [
+    {
+     "field": "employment_income",
+     "why": "p"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-by-a-status-that-the-caller-calls-eligible",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "immigration_status": {
+       "2026": "REFUGEE"
+      },
+      "is_eligible_status": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "immigration_status"
+     ],
+     "scope": "spm_unit+members",
+     "when": {
+      "not": "CITIZEN"
+     },
+     "unless": {
+      "is_eligible_status": true
+     },
+     "reason": "c"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "unclear-by-a-status-that-the-caller-calls-not-eligible",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "immigration_status": {
+       "2026": "REFUGEE"
+      },
+      "is_eligible_status": {
+       "2026": false
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "immigration_status"
+     ],
+     "scope": "spm_unit+members",
+     "when": {
+      "not": "CITIZEN"
+     },
+     "unless": {
+      "is_eligible_status": true
+     },
+     "reason": "c"
+    }
+   ],
+   "expected": [
+    {
+     "field": "immigration_status",
+     "why": "c"
+    }
+   ]
+  },
+  {
+   "name": "unclear-not-lifted-by-another-members-status",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "immigration_status": {
+       "2026": "REFUGEE"
+      }
+     },
+     "b": {
+      "is_eligible_status": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "immigration_status"
+     ],
+     "scope": "spm_unit+members",
+     "when": {
+      "not": "CITIZEN"
+     },
+     "unless": {
+      "is_eligible_status": true
+     },
+     "reason": "c"
+    }
+   ],
+   "expected": [
+    {
+     "field": "immigration_status",
+     "why": "c"
+    }
+   ]
+  },
+  {
+   "name": "open-not-where-a-total-takes-the-place-of-a-first-source",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "housing_cost": {
+       "2026-02": 1200
+      },
+      "shelter": {
+       "2026-03": 300
+      }
+     }
+    }
+   },
+   "inputs": {
+    "housing": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "unless_sent": [
+      "shelter"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "overrides": {
+    "shelter": {
+     "pin": "p",
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "open-where-that-total-is-for-another-month",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "housing_cost": {
+       "2026-02": 1200
+      },
+      "shelter": {
+       "2026-02": 300
+      }
+     }
+    }
+   },
+   "inputs": {
+    "housing": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "unless_sent": [
+      "shelter"
+     ],
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "overrides": {
+    "shelter": {
+     "pin": "p",
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": [
+    {
+     "field": "housing_cost",
+     "why": "elsewhere"
+    },
+    {
+     "field": "shelter",
+     "why": "elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "any-by-the-age-of-an-earlier-month",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-01": 5
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "is_senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "amounts": [
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "any-by-an-earlier-age-just-under",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-01": 59
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "is_senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "amounts": [
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "expected": [
+    {
+     "field": "age",
+     "why": "elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "any-a-yes-by-the-age-of-an-earlier-month",
+   "kind": "person",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "person": {
+    "age": {
+     "2026-01": 72
+    }
+   },
+   "inputs": {
+    "is_senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "amounts": [
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "expected": {
+    "is_senior": true
+   }
+  },
+  {
+   "name": "any-a-no-by-the-age-of-an-earlier-month",
+   "kind": "person",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "person": {
+    "age": {
+     "2026-01": 5
+    }
+   },
+   "inputs": {
+    "is_senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "amounts": [
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "expected": {
+    "is_senior": false
+   }
+  },
+  {
+   "name": "any-no-answer-by-an-earlier-age-just-under",
+   "kind": "person",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "person": {
+    "age": {
+     "2026-01": 59
+    }
+   },
+   "inputs": {
+    "is_senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "amounts": [
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "expected": {
+    "is_senior": null
+   }
+  },
+  {
+   "name": "where-a-bill-by-the-age-of-an-earlier-year",
+   "kind": "unit",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2025": 70
+      },
+      "other_medical_expenses": {
+       "2026": 1200
+      }
+     },
+     "b": {
+      "age": {
+       "2025": 30
+      },
+      "other_medical_expenses": {
+       "2026": 2400
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "bills": {
+     "from": {
+      "sum": [
+       "other_medical_expenses",
+       "premiums"
+      ],
+      "where": {
+       "any": [
+        "is_usda_elderly",
+        "is_usda_disabled",
+        "ssi"
+       ],
+       "ages": {
+        "is_usda_elderly": {
+         "from": 60
+        }
+       },
+       "amounts": [
+        "ssi"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "bills": 100
+   }
+  },
+  {
+   "name": "amounts-false-is-nothing",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "ssi": {
+       "2026": false
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "is_senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "amounts": [
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "amounts-the-word-no-is-nothing",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "ssi": {
+       "2026": "no"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "is_senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "amounts": [
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "amounts-an-empty-text-is-nothing",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "ssi": {
+       "2026": ""
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "is_senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "amounts": [
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "amounts-another-word-leaves-it-open",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "ssi": {
+       "2026": "none"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "is_senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "amounts": [
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "expected": [
+    {
+     "field": "ssi",
+     "why": "unreadable"
+    }
+   ]
+  },
+  {
+   "name": "amounts-only-there-an-empty-text-is-nothing",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "is_usda_disabled": {
+       "2026": ""
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "is_senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "is_usda_disabled",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      },
+      "amounts": [
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "expected": [
+    {
+     "field": "is_usda_disabled",
+     "why": "unreadable"
+    }
+   ]
   }
  ]
 }

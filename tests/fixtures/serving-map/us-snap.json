@@ -185,6 +185,9 @@
           }
         ]
       },
+      "unless_sent": [
+        "snap_excess_shelter_expense_deduction"
+      ],
       "period": "monthly-from-annual",
       "round": "cents",
       "notes": "PolicyEngine's housing_cost adds these components (rent and real_estate_taxes per person, the rest per SPM unit), and a sent housing_cost overrides the sum; a request carries no computed variables, so read the components when housing_cost is not sent."
@@ -229,12 +232,18 @@
             "is_permanently_disabled_veteran",
             "is_fully_disabled_service_connected_veteran",
             "is_surviving_spouse_of_disabled_veteran",
-            "is_surviving_child_of_disabled_veteran"
+            "is_surviving_child_of_disabled_veteran",
+            "ca_state_supplement",
+            "ca_state_supplement_person",
+            "co_state_supplement",
+            "ny_ssp",
+            "railroad_benefits",
+            "general_assistance"
           ],
           "asks": [
             "is_usda_disabled"
           ],
-          "says": "The request states a disability, or a benefit that can be for one, and not whether it meets SNAP's definition (7 USC 2012(j)). The calculation takes it as not meeting it. `is_usda_disabled` as true or false says whether it does. If it does, SNAP counts more of the housing costs, and medical costs."
+          "says": "The request states a disability, or a benefit that can be for one, and not whether it meets SNAP's definition (7 USC 2012(j)). The calculation takes it as not meeting it. `is_usda_disabled` as true or false says whether it does. For somebody who is 60 or older or has such a disability, SNAP can count more of the housing and medical costs, and another income limit can apply."
         }
       },
       "if_needed": true,
@@ -376,7 +385,7 @@
             "sum": [
               "childcare_expenses"
             ],
-            "scope": "spm_unit"
+            "scope": "spm_unit+members"
           },
           {
             "sum": [
@@ -403,7 +412,7 @@
             "sum": [
               "childcare_expenses"
             ],
-            "scope": "spm_unit"
+            "scope": "spm_unit+members"
           },
           {
             "sum": [
@@ -430,7 +439,7 @@
             "sum": [
               "childcare_expenses"
             ],
-            "scope": "spm_unit"
+            "scope": "spm_unit+members"
           },
           {
             "sum": [
@@ -457,7 +466,7 @@
             "sum": [
               "childcare_expenses"
             ],
-            "scope": "spm_unit"
+            "scope": "spm_unit+members"
           },
           {
             "sum": [
@@ -645,6 +654,7 @@
         "sstb_self_employment_income_before_lsr"
       ],
       "under": 18,
+      "with_others": true,
       "beside": [
         "is_in_k12_school"
       ],
@@ -880,6 +890,9 @@
         "housing_cost",
         "rent"
       ],
+      "unless_sent": [
+        "snap_excess_shelter_expense_deduction"
+      ],
       "reason": "the rent before help (7 CFR 273.9(d)(6)(ii)(A)). SNAP counts what the household pays. State `rent`"
     },
     {
@@ -893,6 +906,9 @@
       "unless_stated": [
         "housing_cost",
         "mortgage_payments"
+      ],
+      "unless_sent": [
+        "snap_excess_shelter_expense_deduction"
       ],
       "reason": "a part of what the household pays on its home loan (7 CFR 273.9(d)(6)(ii)(A)). The whole payment counts. State `mortgage_payments`"
     },
@@ -1010,7 +1026,10 @@
       "when": {
         "not": "CITIZEN"
       },
-      "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.4 and 273.11(c)(3))"
+      "unless": {
+        "is_snap_immigration_status_eligible": true
+      },
+      "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.4 and 273.11(c)(3)). `is_snap_immigration_status_eligible` as true says that this one isn't"
     },
     {
       "any": [
@@ -1037,6 +1056,9 @@
       ],
       "scope": "spm_unit+members",
       "when": false,
+      "unless": {
+        "is_snap_immigration_status_eligible": true
+      },
       "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.4(a)(6))"
     },
     {
@@ -1156,6 +1178,9 @@
       ],
       "scope": "spm_unit+members",
       "when": false,
+      "about": [
+        "snap"
+      ],
       "reason": "the request says that the household fails a test that the amount rests on (7 CFR 273.9(a) and 273.8)"
     },
     {
@@ -1164,6 +1189,9 @@
       ],
       "scope": "spm_unit+members",
       "when": false,
+      "about": [
+        "snap"
+      ],
       "reason": "the request says that the household fails a test that the amount rests on (7 CFR 273.8)"
     },
     {
@@ -1172,6 +1200,9 @@
       ],
       "scope": "spm_unit+members",
       "when": false,
+      "about": [
+        "snap"
+      ],
       "reason": "the request says that the household fails a test that the amount rests on (7 CFR 273.9(a)(1))"
     },
     {
@@ -1180,6 +1211,9 @@
       ],
       "scope": "spm_unit+members",
       "when": false,
+      "about": [
+        "snap"
+      ],
       "reason": "the request says that the household fails a test that the amount rests on (7 CFR 273.9(a)(2))"
     },
     {
@@ -1190,7 +1224,10 @@
       "about": [
         "housing_cost"
       ],
-      "reason": "a household without a home of its own can take a fixed deduction instead of its housing costs (7 CFR 273.9(d)(6)(i))"
+      "unless_sent": [
+        "snap_excess_shelter_expense_deduction"
+      ],
+      "reason": "a household without a home of its own can take a fixed deduction instead of its housing costs (7 CFR 273.9(d)(6)(i)). `snap_excess_shelter_expense_deduction` takes what counts"
     },
     {
       "any": [
@@ -1235,6 +1272,30 @@
         "other_medical_expenses"
       ],
       "reason": "this address reads medical costs from `other_medical_expenses` (7 CFR 273.9(d)(3))"
+    },
+    {
+      "any": [
+        "medical_out_of_pocket_expenses"
+      ],
+      "former": true,
+      "scope": "spm_unit+members",
+      "beside": [
+        "is_usda_elderly",
+        "is_usda_disabled",
+        "receives_ssi",
+        "ssi",
+        "ssi_reported",
+        "social_security_disability"
+      ],
+      "ages": {
+        "is_usda_elderly": {
+          "from": 60
+        }
+      },
+      "unless_stated": [
+        "other_medical_expenses"
+      ],
+      "reason": "this address reads medical costs from `health_insurance_premiums` and `other_medical_expenses` (7 CFR 273.9(d)(3))"
     },
     {
       "any": [
