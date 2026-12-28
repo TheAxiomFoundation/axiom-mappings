@@ -2825,6 +2825,669 @@
    "expected": {
     "disabled": null
    }
+  },
+  {
+   "name": "any-a-no-in-words-alone",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "has_phone_expense": {
+       "2026": "no"
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a no in words is an answer",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-one-of-several-months",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026-01": 0,
+       "2026-02": 0,
+       "2026-03": 20
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "without an answer for the year one month that says yes is enough",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "any-several-months-that-say-no",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026-01": 0
+      },
+      "has_phone_expense": {
+       "2026-02": false
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "months that are answered, and none says yes",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-an-unreadable-year-leaves-the-months",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": "often",
+       "2026-03": 20
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a value for the year that can't be read is no answer, so the months count",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "any-a-thirteenth-month",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "has_phone_expense": {
+       "2026-13": true
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "no month has this number",
+   "expected": {}
+  },
+  {
+   "name": "any-a-month-that-is-none",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026-xx": 0
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "no month has this name",
+   "expected": {}
+  },
+  {
+   "name": "any-a-day-of-the-year",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026-03-01": 20
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a day is neither the year nor one of its months",
+   "expected": {}
+  },
+  {
+   "name": "any-a-number-too-large",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2026": -1e+29
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "a number that can't be read is no answer, and not a yes",
+   "expected": {}
+  },
+  {
+   "name": "any-another-years-zero",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "phone_expense": {
+       "2025": 0,
+       "2026": 240
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "only the values of the year count",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "any-the-units-own-yes-beside-its-members",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "ssi": {
+       "2026": 1200
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "somebody": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "note": "spm_unit+members reads the unit's own record too",
+   "expected": {
+    "somebody": true
+   }
+  },
+  {
+   "name": "any-of-a-unit-without-members",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 12
+      },
+      "ssi": {
+       "2026": 1200
+      }
+     }
+    },
+    "spm_units": {
+     "s": {}
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "somebody": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     }
+    }
+   },
+   "note": "a unit that doesn't say who its members are is read alone",
+   "expected": {}
   }
  ]
 }

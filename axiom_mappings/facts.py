@@ -70,6 +70,8 @@ def grammar_errors(spec: Any, where: str) -> list[str]:
     elif _is_any(src):
         if src.get("scope", "people") not in SCOPES:
             out.append(f"{where}: any scope must be one of {SCOPES}")
+        if beside := sorted(set(spec) & {"period", "round", "map", "map_default"}):
+            out.append(f"{where}: beside `any` nothing reads {beside}")
     elif isinstance(src, dict) and set(src) == {"first"}:
         alternatives = src["first"]
         if not isinstance(alternatives, list) or len(alternatives) < 2:
@@ -147,32 +149,36 @@ def annual_value(periods: Any, year: str) -> float:
 
 
 BOOLEAN_WORDS = {"true": True, "yes": True, "false": False, "no": False}
+NUMBER_TEXT = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
+LARGEST = 7.9e28  # the rules engine holds decimals up to just above this (readNumber)
 
 
 def _yes_or_amount(value: Any) -> bool | None:
-    """An amount says yes above 0, also as a text; anything else says what it plainly says (yesOrAmount)."""
+    """An amount says yes above 0, also as a text; anything else says what it plainly says. A number that
+    can't be read says nothing (yesOrAmount)."""
     if isinstance(value, bool):
         return value
     if isinstance(value, str):
         text = value.strip().lower()
         if text in BOOLEAN_WORDS:
             return BOOLEAN_WORDS[text]
-        try:
-            value = float(text)
-        except ValueError:
+        if not NUMBER_TEXT.fullmatch(text):
             return None
+        value = float(text)
     number = _number(value)
-    return None if number is None else number > 0
+    return None if number is None or abs(number) > LARGEST else number >= 1e-28
 
 
 def _says_yes(periods: Any, year: str) -> bool | None:
-    """What a field says for the year: its own value, else yes where one of its months does (saysYes)."""
+    """What a field says for the year: the year's own value, and only without one that can be read whether one
+    of its months says yes (saidFor)."""
     if not isinstance(periods, dict):
         return None
     own = _yes_or_amount(periods.get(year))
     if own is not None:
         return own
-    months = [yes for k, v in periods.items() if k.startswith(f"{year}-") and (yes := _yes_or_amount(v)) is not None]
+    month = re.compile(re.escape(year) + r"-(0[1-9]|1[0-2])")
+    months = [yes for k, v in periods.items() if month.fullmatch(k) and (yes := _yes_or_amount(v)) is not None]
     return any(months) if months else None
 
 
@@ -268,6 +274,16 @@ def _sum_records(household: dict, source: dict[str, Any]) -> list[dict | None]:
     return [next(iter((household.get(group) or {}).values()), None)]
 
 
+def _any_records(household: dict, source: dict[str, Any]) -> list[dict | None]:
+    """The records an ``any`` reads. Of a unit that doesn't say who its members are it reads the unit alone:
+    somebody else's yes isn't this unit's (anyRecords)."""
+    group = {"spm_unit+members": "spm_units", "tax_unit.members": "tax_units"}.get(source.get("scope", "people"))
+    unit = next(iter((household.get(group) or {}).values()), None) if group else None
+    if unit is not None and not isinstance(unit.get("members"), list):
+        return [unit] if group == "spm_units" else []
+    return _sum_records(household, source)
+
+
 def _alternative_sent(household: dict, alternative: Any, year: str) -> bool:
     """A value for the year (alternativeSent): on the record a field is read from, or on any record of a
     sum's scope. A value for another year does not count; PolicyEngine computes the year's intermediate."""
@@ -341,7 +357,7 @@ def derive_unit_input(household: dict, spec: dict[str, Any], year: str) -> Any:
             return point_value(periods, year)
         return apply_period(annual_value(periods, year), spec)
     if "any" in source:
-        return _any_yes(_sum_records(household, source), source, year)
+        return _any_yes(_any_records(household, source), source, year)
     if "builtin" in source:
         value = builtin_value(household, source["builtin"], year)
         return map_value(value, spec) if "map" in spec else value
