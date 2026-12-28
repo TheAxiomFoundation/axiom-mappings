@@ -826,7 +826,14 @@ def _of_nobody(household: Plain, source: dict[str, Any]) -> list[dict[str, Any]]
     if source.get("scope") != "spm_unit+members":
         return []
     if (unit := _first(household.get("spm_units"))) and unit.members:
-        return [_open(name, "of the unit") for name in source["any"] if source.get("ages") and _any_of([unit], {"any": [name], "amounts": source.get("amounts", [])})[0]]
+        def says(record: Record | None, name: str) -> bool | None:
+            return _any_of([record], {"any": [name], "amounts": source.get("amounts", [])})[0]
+
+        # Of the only member the unit says it again, or something else.
+        members = _spm_unit_members(household)
+        alone = members[0] if len(unit.members) == 1 and len(members) == 1 else None
+        return [_open(name, "twice" if alone else "of the unit") for name in source["any"]
+                if source.get("ages") and says(unit, name) and not (alone and says(alone, name))]
     found = []
     for person in (household.get("people") or {}).values():
         for name in source["any"]:
@@ -1113,7 +1120,7 @@ def _of_unit(household: Plain, spec: dict[str, Any]) -> Any:
         def is_sent(alternative: Any) -> bool:
             read = [(_first_record_with(household, alternative), alternative)] if isinstance(alternative, str) else [
                 (record, name) for record in _sum_records(household, alternative) for name in alternative["sum"]]
-            return any((said := _at(record, name)) is not None and (said.sent is not None or said.annual is not None) for record, name in read)
+            return any((said := _at(record, name)) is not None and said.annual is not None for record, name in read)
         return _of_unit(household, {**spec, "from": next((a for a in source["first"] if is_sent(a)), source["first"][-1])}) if source["first"] else None
     if isinstance(source, str):
         said = _at(_first_record_with(household, source), source)

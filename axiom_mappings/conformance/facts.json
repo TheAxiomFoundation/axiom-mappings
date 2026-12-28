@@ -19603,7 +19603,7 @@
     }
    },
    "expected": {
-    "age": 61.0
+    "age": 61
    }
   },
   {
@@ -20359,6 +20359,149 @@
      "income": 700.0
     }
    }
+  },
+  {
+   "name": "door-a-null-says-nothing-beside-another-period",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "is_blind": {
+       "2026": null,
+       "2026-03": true
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "entitlements": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "the year itself is null, which is no value",
+   "expected": {
+    "entitlements": 1
+   }
+  },
+  {
+   "name": "door-the-unit-says-again-what-its-only-member-says",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "ssi": {
+       "2026-03": 900
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "ssi": {
+       "2026-03": 900
+      }
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "note": "both say who gets SSI",
+   "expected": []
+  },
+  {
+   "name": "door-the-unit-says-something-else-than-its-only-member",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "ssi": {
+       "2026-03": 0
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "ssi": {
+       "2026-03": 900
+      }
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "note": "a yes of the unit and a no of the person",
+   "expected": [
+    {
+     "field": "ssi",
+     "why": "twice"
+    }
+   ]
   },
   {
    "name": "door-a-map-by-the-year-adds-up-its-months",

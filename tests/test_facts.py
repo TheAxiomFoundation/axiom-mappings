@@ -505,7 +505,7 @@ def test_facts_checks(tmp_path):
     assert {"pe-entity", "unknown-pe-variable"} <= codes(found)
     assert any(f.code == "pe-entity" and "first_on_tax_unit" in f.where and "eitc" in f.message for f in found)
     assert any(f.code == "unknown-pe-variable" and "unclear" in f.where and "no_such_income" in f.message for f in found)
-    assert {f.message for f in found if f.code == "pe-variable-not-former"} == {"PolicyEngine still has is_blind"}
+    assert {f.message for f in found if f.code == "pe-variable-not-former"} == {"PolicyEngine has is_blind"}
     assert not any("an_earlier_name" in f.message or "medical_out_of_pocket_expenses" in f.message for f in found)
     # the shipped binding's components are on the SPM unit or its people, as spm_unit+members reads them
     assert not any("shelter_costs" in f.where for f in found)
