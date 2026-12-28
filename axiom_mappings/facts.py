@@ -227,7 +227,7 @@ def grammar_errors(spec: Any, where: str) -> list[str]:
     elif _is_place(src):
         if not isinstance(spec.get("map"), dict) or not all(isinstance(v, bool) for v in spec["map"].values()) or any(key != key.upper() for key in spec["map"]):
             out.append(f"{where}: `place` needs a `map` from names in upper case to true or false")
-        if beside := sorted(set(spec) & {"period", "round", "map_default", "unless_sent"}):
+        if beside := sorted(set(spec) & {"period", "round", "map_default"}):
             out.append(f"{where}: beside `place` nothing reads {beside}")
     elif isinstance(src, dict) and set(src) == {"count"}:
         if src["count"] not in COUNTS:

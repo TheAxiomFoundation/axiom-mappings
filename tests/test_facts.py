@@ -107,7 +107,7 @@ def test_grammar_of_a_cost_a_place_a_stock_and_a_stated_answer():
     for agree in (False, [], ["a"], [["c"]], [[]]):
         assert grammar_errors({"from": {"any": ["a", "b"], "agree": agree}}, "x"), agree
     lives = {"from": {"place": ["county"], "flag": "city"}, "map": {"KINGS": True}}
-    assert grammar_errors({**lives, "with": ["other"]}, "x") == [] and fields(lives) == ["county", "city"]
+    assert grammar_errors({**lives, "with": ["other"], "unless_sent": ["t"]}, "x") == [] and fields(lives) == ["county", "city"]
     for wrong in ({"map": {"Kings": True}}, {"map": {"KINGS": 1}}, {"map": None}, {"period": "annual"}, {"with": []}):
         assert grammar_errors({**lives, **wrong}, "x"), wrong
     assert grammar_errors({"from": "a", "period": "stock"}, "x") == [] and grammar_errors({"from": {"sum": ["a"]}, "period": "stock"}, "x")
@@ -148,7 +148,7 @@ def test_grammar():
     assert grammar_errors({"from": {"any": []}}, "x")
     for names in ("ssi", [7], ["ssi", None], [["ssi"]]):  # a list of field names, and nothing else
         assert grammar_errors({"from": {"any": names}}, "x") and grammar_errors({"from": {"sum": names}}, "x"), names
-    assert grammar_errors({"from": either, "notes": "A telephone."}, "x") == []
+    assert grammar_errors({"from": either, "notes": "A telephone.", "unless_sent": ["t"]}, "x") == []
     for notes in (False, None, 7, ["A telephone."]):
         assert grammar_errors({"from": either, "notes": notes}, "x") and grammar_errors({"from": "a", "notes": notes}, "x"), notes
     for beside in ({"map": {"true": False}}, {"map": {"true": False}, "map_default": True}, {"period": "monthly-from-annual"}, {"round": "cents"}):
