@@ -135,9 +135,10 @@ def fields(spec: dict[str, Any]) -> list[str]:
 def uncounted_any(doc: dict[str, Any], entities: list[dict[str, Any]] | None = None) -> str | None:
     """The input whose ``any`` could give a person somebody else's answer; None where none can (uncountedAny).
 
-    A personal source with ``any`` needs a count that comes from the unit's members: only then is it known who
-    belongs to the unit. Of a map alone it's asked for whatever it counts the people by, and with ``entities``
-    for the people of the target that the map is used for."""
+    A personal source with ``any`` needs people whom ``household_size`` counts from the unit's members, and nothing
+    of the package that sets their inputs, too (``own_facts``): only then is it known who belongs to the unit and
+    that the answer stays that person's. Of a map alone it's asked for every count that it makes, and with
+    ``entities`` for the people of the target that the map is used for."""
     inputs = doc.get("inputs") or {}
     others = {entry.get("pin") for entry in (doc.get("overrides") or {}).values()} | set(doc.get("presumptions") or {})
 
@@ -145,15 +146,23 @@ def uncounted_any(doc: dict[str, Any], entities: list[dict[str, Any]] | None = N
         spec = inputs.get(name)
         return spec.get("from") if isinstance(spec, dict) else None
 
-    def counts_members(fact: str | None) -> bool:
+    def counted(fact: str | None) -> str | None:
         src = source(fact)
-        return isinstance(src, dict) and src.get("count") in ("spm_unit.members", "tax_unit.members") and fact not in others
+        return src.get("count") if isinstance(src, dict) else None
+
+    def counts_members(fact: str | None) -> bool:
+        return fact == "household_size" and counted(fact) in ("spm_unit.members", "tax_unit.members") and fact not in others
+
+    def by(one: dict[str, Any]) -> str | None:
+        """The fact that counts the entity. A fixed number goes before the fact beside it."""
+        return None if "count" in one or "allocation" in one or one.get("own_facts") else one.get("count_from")
 
     if entities is None:
-        people = [(fact, list(inputs)) for fact in PEOPLE_COUNTS if fact in inputs or fact in others]
+        people = [(fact, list(inputs)) for fact in dict.fromkeys((*PEOPLE_COUNTS, *inputs))
+                  if counted(fact) or (fact in PEOPLE_COUNTS and (fact in inputs or fact in others))]
     else:
-        people = [(one.get("count_from"), [slot["name"] for slot in one["inputs"]]) for one in entities
-                  if one["entity"] == "Person" or one.get("count_from") in PEOPLE_COUNTS]
+        people = [(by(one), [slot["name"] for slot in one["inputs"]]) for one in entities
+                  if one["entity"] == "Person" or one.get("count_from") in PEOPLE_COUNTS or counted(one.get("count_from"))]
     for fact, names in people:
         reads = next((name for name in names if isinstance(source(name), dict) and "any" in source(name)), None)
         if reads is not None and not counts_members(fact):
@@ -166,8 +175,49 @@ def uncounted_any(doc: dict[str, Any], entities: list[dict[str, Any]] | None = N
 def _in_order(group: Any) -> dict[str, Any]:
     """The entries in the order in which JavaScript has them: whole-number names ascending, then the others as
     they were sent. "The first unit" and "the first value" are the same ones in both readers then."""
-    numbers = [k for k in group or {} if re.fullmatch(r"0|[1-9][0-9]*", k) and int(k) < 2**32 - 1]
+    numbers = [k for k in group or {} if re.fullmatch(r"0|[1-9][0-9]{0,9}", k) and int(k) < 2**32 - 1]
     return {k: group[k] for k in dict.fromkeys((*sorted(numbers, key=int), *(group or {})))}
+
+
+def short_period(text: str) -> str:
+    """PolicyEngine's other texts for one year or one month, as ``2026`` or ``2026-03`` (axiom-api's shortPeriod):
+    ``year:2026``, ``month:2026-03``, both also with ``:1`` behind them, ``year:2026-01`` and ``2026-3``. Any other
+    text stays as it is, and nothing reads a value under it."""
+    whole = re.fullmatch(r"(year|month):(.*?)(?::1)?", text)
+    unit, rest = whole.groups() if whole else (None, text)
+    parts = re.fullmatch(r"([0-9]{4})(?:-(0?[1-9]|1[0-2]))?", rest)
+    if parts is None or (unit == "month" and parts[2] is None):
+        return text
+    year, month = parts.groups()
+    if month is None or (unit == "year" and int(month) == 1):
+        return year
+    return text if unit == "year" else f"{year}-{month.zfill(2)}"
+
+
+def short_texts(record: Any) -> Any:
+    """A record with every period in its short text, as axiom-api has it before anything reads the request. Two
+    values for one period are refused."""
+    if not isinstance(record, dict):
+        return record
+    out = {}
+    for name, periods in record.items():
+        if name == "members" or not isinstance(periods, dict):
+            out[name] = periods
+            continue
+        texts: dict[str, str] = {}
+        values: dict[str, Any] = {}
+        for text, value in _in_order(periods).items():
+            period = short_period(text)
+            if period in values and not same(values[period], value):
+                raise ValueError(f"`{name}` has two values for the same period, under `{texts[period]}` and `{text}`. Send one of them.")
+            texts.setdefault(period, text)
+            values[period] = value
+        out[name] = values
+    return out
+
+
+def short_household(household: dict) -> dict:
+    return {group: {i: short_texts(record) for i, record in (records or {}).items()} for group, records in household.items()}
 
 
 def _first(group: Any) -> Any:
@@ -391,6 +441,7 @@ def builtin_value(household: dict, builtin: str, year: str) -> Any:
 
 def derive_unit_input(household: dict, spec: dict[str, Any], year: str) -> Any:
     source = spec["from"]
+    household = short_household(household)
     people = list(_in_order(household.get("people")).values())
     if isinstance(source, dict) and "first" in source:
         alternatives = source["first"]
@@ -429,6 +480,7 @@ def derive_unit_input(household: dict, spec: dict[str, Any], year: str) -> Any:
 
 def derive_person_input(person: dict, spec: dict[str, Any], year: str) -> Any:
     source = spec["from"]
+    person = short_texts(person)
     if isinstance(source, dict) and "any" in source:
         return _any_yes([person], source, year)
     if not isinstance(source, str):
@@ -445,6 +497,7 @@ def derive_person_input(person: dict, spec: dict[str, Any], year: str) -> Any:
 
 
 def extract_facts(household: dict, inputs: dict[str, dict[str, Any]], year: str) -> dict[str, Any]:
+    household = short_household(household)
     facts = {}
     for name, spec in inputs.items():
         if isinstance(spec["from"], str) and spec["from"] in PERSON_ONLY_SOURCES:
@@ -464,9 +517,12 @@ def conformance_cases(path: Path = CONFORMANCE) -> list[dict[str, Any]]:
 def run_case(case: dict[str, Any]) -> Any:
     if case["kind"] == "map":
         return uncounted_any(case, case.get("entities"))
-    if case["kind"] == "unit":
-        return extract_facts(case["household"], case["inputs"], case["year"])
-    return {name: derive_person_input(case["person"], spec, case["year"]) for name, spec in case["inputs"].items()}
+    try:
+        if case["kind"] == "unit":
+            return extract_facts(case["household"], case["inputs"], case["year"])
+        return {name: derive_person_input(case["person"], spec, case["year"]) for name, spec in case["inputs"].items()}
+    except ValueError as refusal:
+        return str(refusal)
 
 
 def slug(program: str) -> str:
@@ -512,7 +568,7 @@ def checks(m, bs, *, system=None, corpus=None) -> list[tuple[str, str, str, str]
             out.append(("error", "spec-grammar", f"{base} inputs", e))
     if (slot := uncounted_any(doc)) is not None:
         out.append(("error", "uncounted-any", f"{base} inputs",
-                    f"{slot} reads `any`: a personal source with `any` needs a count that comes from the unit's members"))
+                    f"{slot} reads `any`: a personal source with `any` needs people whom `household_size` counts from the unit's members"))
     for slot, p in (doc.get("presumptions") or {}).items():
         if p.get("presumption") not in m.presumptions:
             out.append(("error", "unknown-presumption", f"{base} presumptions", f"{slot}: presumption {p.get('presumption')!r} is not defined"))

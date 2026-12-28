@@ -9,7 +9,7 @@ import yaml
 from axiom_mappings import load
 from axiom_mappings.bindings import findings
 from axiom_mappings.export.axiom_api import serving_maps, write
-from axiom_mappings.facts import conformance_cases, derive_person_input, derive_unit_input, fields, grammar_errors, run_case, same
+from axiom_mappings.facts import conformance_cases, derive_person_input, derive_unit_input, fields, grammar_errors, run_case, same, short_period
 from axiom_mappings.readiness import readiness
 
 from test_mappings import copy_root
@@ -56,11 +56,25 @@ def test_conformance_covers_the_known_gotchas():
             "any-a-thirteenth-month", "any-a-number-too-large", "any-of-a-unit-without-members",
             "any-below-zero-as-a-text", "any-a-hexadecimal-text", "any-digits-of-another-script",
             "any-a-whole-number-that-rounds-to-the-largest", "any-of-the-first-unit-by-its-number",
-            "map-an-any-and-a-size-that-is-a-number", "map-a-personal-any-for-one-fixed-person"} <= names
+            "map-an-any-and-a-size-that-is-a-number", "map-a-personal-any-for-one-fixed-person",
+            "any-a-year-in-its-long-text", "two-values-for-one-period", "map-a-personal-any-for-a-fixed-person-beside-a-count",
+            "map-an-any-and-a-count-under-another-name", "map-a-personal-any-that-the-package-sets-too"} <= names
     # the monthly gotcha as a unit test: period monthly does not divide
     household = {"spm_units": {"s": {"x": {"2026": 1200}}}}
     assert derive_unit_input(household, {"from": "x", "period": "monthly"}, "2026") == 1200
     assert derive_unit_input(household, {"from": "x", "period": "monthly-from-annual", "round": "cents"}, "2026") == 100
+    # a name is a number only up to ten digits: Python can't turn a very long one into a number at all
+    household = {"spm_units": {"s": {"members": ["a"]}, "9" * 4301: {"members": ["a", "b"]}}}
+    assert derive_unit_input(household, {"from": {"count": "spm_unit.members"}}, "2026") == 1
+    assert derive_unit_input({"spm_units": {"12345678901": {"x": {"2026": 1}}, "7": {"x": {"2026": 2}}}}, {"from": "x"}, "2026") == 2
+
+
+def test_periods_are_read_as_axiom_api_does():
+    same_text = {"year:2026": "2026", "year:2026:1": "2026", "year:2026-01": "2026", "month:2026-03": "2026-03", "month:2026-3:1": "2026-03", "2026-3": "2026-03"}
+    for text, short in same_text.items():
+        assert short_period(text) == short, text
+    for text in ("2026", "2026-03", "2026-13", "2026-00", "2026-003", "month:2026", "year:2026-03", "year:2026:2", "day:2026-03-01", "ETERNITY", "Year:2026", "year: 2026", "year:2026\n", "\u0662026"):
+        assert short_period(text) == text, text
 
 
 def test_an_amount_is_read_as_javascript_has_it():

@@ -5129,6 +5129,594 @@
    ],
    "note": "the target has one household, and the people have no input here",
    "expected": null
+  },
+  {
+   "name": "any-a-year-in-its-long-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "year:2026": 0,
+       "2026-03": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "`year:2026` is `2026`, and the year goes before its months",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-a-year-in-its-longest-texts",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "year:2026-01:1": 0,
+       "2026-03": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "`year:2026-01:1` is `2026`, too",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-months-in-their-other-texts",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "has_phone_expense": {
+       "month:2026-2": false
+      },
+      "phone_expense": {
+       "2026-3": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "`month:2026-03` and `2026-3` are both `2026-03`",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "any-a-year-from-march-on",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "has_phone_expense": {
+       "2026": false
+      },
+      "phone_expense": {
+       "year:2026-03": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "no year and no month, so nothing reads it",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "any-two-years-and-a-day",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "has_phone_expense": {
+       "2026": false
+      },
+      "phone_expense": {
+       "year:2026:2": 15,
+       "day:2026-03-01": 15,
+       "month:2026": 15,
+       "YEAR:2026": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "neither is one year or one month, so nothing reads them",
+   "expected": {
+    "pays_for_phone": false
+   }
+  },
+  {
+   "name": "two-values-for-one-period",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "year:2026": 0,
+       "2026": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "the request is refused, whatever reads the field",
+   "expected": "`phone_expense` has two values for the same period, under `2026` and `year:2026`. Send one of them."
+  },
+  {
+   "name": "one-value-for-one-period-in-two-texts",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "year:2026": 15,
+       "2026": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "the same value twice is one",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "sum-a-year-in-its-long-text",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "year:2026": 240,
+       "month:2026-03": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "sum": [
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "every source kind reads the short text",
+   "expected": {
+    "costs": 240
+   }
+  },
+  {
+   "name": "any-of-a-person-a-year-in-its-long-text",
+   "kind": "person",
+   "year": "2026",
+   "person": {
+    "is_disabled": {
+     "month:2026-01": false
+    },
+    "ssi": {
+     "year:2026": 0,
+     "2026-03": 45
+    }
+   },
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    }
+   },
+   "note": "a person's fields, too",
+   "expected": {
+    "member_is_disabled": false
+   }
+  },
+  {
+   "name": "map-a-personal-any-for-a-fixed-person-beside-a-count",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count": 1,
+     "count_from": "household_size"
+    }
+   ],
+   "note": "the fixed number counts and not the fact beside it",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-with-a-count-under-another-name",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "members_total": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count_from": "members_total"
+    }
+   ],
+   "note": "only `household_size` says whom the target counts",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-and-a-count-under-another-name",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "members_total": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "note": "asked of the map alone",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-and-members-counted-as-people",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "people": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "note": "`people` is another name, too",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-for-applicants-counted-by-the-map",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "members_total": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Applicant",
+     "count_from": "members_total",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ]
+    }
+   ],
+   "note": "a count of the map counts people, whatever the target calls them",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-that-the-package-sets-too",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count_from": "household_size",
+     "own_facts": true
+    }
+   ],
+   "note": "the package's own mapping could put somebody else's answer in its place",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-of-the-unit-in-a-package-that-sets-people",
+   "kind": "map",
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count_from": "household_size",
+     "own_facts": true
+    }
+   ],
+   "note": "only the people's inputs are in question",
+   "expected": null
   }
  ]
 }
