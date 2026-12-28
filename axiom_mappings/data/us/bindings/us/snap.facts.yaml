@@ -40,51 +40,50 @@ inputs:
   household_size: {from: {count: spm_unit.members}}
   snap_gross_monthly_income:
     from:
-      sum: [employment_income, self_employment_income, sstb_self_employment_income]
+      sum: [employment_income, total_self_employment_income]
       parts:
         employment_income: [employment_income_before_lsr]
+        employment_income_before_lsr: [tip_income]
+        total_self_employment_income: [self_employment_income, sstb_self_employment_income]
         self_employment_income: [self_employment_income_before_lsr]
-      losses: none
-      unless:
-        any: [is_in_k12_school]
-        ages: {is_in_k12_school: {from: 5, below: 18}}
-        under: 18
-        says: "SNAP leaves out the earnings of a member under 18 who goes to school and lives with a parent (7 CFR
-          273.9(c)(7)). Members from 5 to 17 are taken as that: `is_in_k12_school` as false counts their earnings."
+        sstb_self_employment_income: [sstb_self_employment_income_before_lsr]
       scope: spm_unit+members
+    unless_sent: [snap_earned_income]
     period: monthly-from-annual
     round: cents
     notes: Earned income (7 CFR 273.9(b)(1)). Every package takes this name into the input that its earned income
-      deduction reads; monthly_unearned_income holds the rest. A loss from self-employment lowers no other income.
-      The school ages are PolicyEngine's for is_in_k12_school.
+      deduction reads; monthly_unearned_income holds the rest. PolicyEngine's employment_income includes tips. Its
+      self-employment income is that of 26 USC 1402(a), which is what is left after the costs of the business.
   monthly_unearned_income:
     from:
-      sum: [ssi, tanf, general_assistance, social_security, pension_income, retirement_distributions, veterans_benefits,
-        disability_benefits, workers_compensation, unemployment_compensation, strike_benefits, railroad_benefits,
-        child_support_received, alimony_income, interest_income, dividend_income, miscellaneous_income]
+      sum: [ssi, ca_state_supplement, co_state_supplement, co_oap, ny_ssp, tanf, general_assistance, pension_income,
+        military_retirement_income, survivor_benefits, veterans_benefits, disability_benefits, workers_compensation,
+        total_unemployment_compensation, social_security, strike_benefits, railroad_benefits, child_support_received,
+        alimony_income, interest_income, dividend_income]
       parts:
+        ssi: [ssi_reported]
+        ca_state_supplement: [ca_state_supplement_person]
         tanf: [az_tanf, ca_tanf, co_tanf, ny_tanf]
-        social_security: [social_security_retirement, social_security_disability, social_security_survivors,
-          social_security_dependents]
         pension_income: [taxable_pension_income, tax_exempt_pension_income]
         taxable_pension_income: [taxable_public_pension_income, taxable_private_pension_income]
         tax_exempt_pension_income: [tax_exempt_public_pension_income, tax_exempt_private_pension_income]
-        retirement_distributions: [taxable_retirement_distributions, tax_exempt_retirement_distributions]
-        taxable_retirement_distributions: [taxable_ira_distributions, taxable_401k_distributions, taxable_sep_distributions,
-          taxable_403b_distributions, keogh_distributions]
-        tax_exempt_retirement_distributions: [tax_exempt_ira_distributions, tax_exempt_401k_distributions,
-          tax_exempt_sep_distributions, tax_exempt_403b_distributions]
+        disability_benefits: [taxable_disability_benefits, tax_exempt_disability_benefits]
+        total_unemployment_compensation: [unemployment_compensation]
+        social_security: [social_security_retirement, social_security_disability, social_security_survivors,
+          social_security_dependents]
+        alimony_income: [taxable_alimony_income]
         interest_income: [taxable_interest_income, tax_exempt_interest_income]
-        dividend_income: [qualified_dividend_income, non_qualified_dividend_income]
-      losses: none
+        dividend_income: [ordinary_dividend_income]
+        ordinary_dividend_income: [qualified_dividend_income, non_qualified_dividend_income]
       scope: spm_unit+members
+    unless_sent: [snap_unearned_income]
     period: monthly-from-annual
     round: cents
-    notes: Unearned income (7 CFR 273.9(b)(2)), which has no earned income deduction. The packages take it into
-      snap_total_monthly_unearned_income, and us-co into assistance_payments, one of the kinds that its rule for
-      unearned income adds up. The kinds are those of PolicyEngine's snap_unearned_income without rental income (see
-      unclear), and strike and railroad benefits. Each amount is taken as a regular payment; a single one would be a
-      lump sum, which doesn't count (7 CFR 273.9(c)(8)).
+    notes: Unearned income (7 CFR 273.9(b)(2)), which has no earned income deduction. Assistance based on need stands in
+      (b)(2)(i), pensions, retirement, survivors', veterans', disability, unemployment, workers' compensation, Social
+      Security and strike benefits in (ii), support and alimony in (iii), interest and dividends in (v). The packages
+      take it into snap_total_monthly_unearned_income, and us-co into assistance_payments, one of the kinds that its
+      rule for unearned income adds up. Each amount is taken as a regular payment.
   shelter_costs:
     from:
       first:
@@ -99,6 +98,7 @@ inputs:
   member_age: {from: age}
   snap_member_is_elderly_or_disabled:
     from:
+      scope: spm_unit+members
       any: &senior_or_disabled [is_usda_elderly, is_usda_disabled, ssi, social_security_disability, is_permanently_disabled_veteran]
       ages: &senior_age {is_usda_elderly: {from: 60}}
       not_enough:
@@ -243,31 +243,73 @@ inputs:
   household_pays_telephone_service_cost:
     from: {any: [has_phone_expense, phone_expense, phone_cost], scope: spm_unit}
 unclear:
-- any: [rental_income, farm_rent_income]
+- any: [rental_income, farm_rent_income, snap_rental_income, snap_farm_rent_income]
   scope: spm_unit+members
   unless_sent: [snap_earned_income, snap_unearned_income]
-  reason: Rent counts for SNAP as earned income only where a member manages the property for at least 20 hours a week
-    (7 CFR 273.9(b)), and this address has no field for that. `POST /v1/calculate` takes the household's earned and
-    unearned income
-- any: [farm_income, partnership_s_corp_income, capital_gains, long_term_capital_gains, short_term_capital_gains,
-    gambling_winnings]
+  reason: how rent counts for SNAP depends on its costs and on whether a member manages the property for at least 20 hours
+    a week (7 CFR 273.9(b)(1)(ii)). `snap_earned_income` and `snap_unearned_income` take what counts
+- any: [farm_income, farm_operations_income, partnership_s_corp_income, partnership_income, s_corp_income, capital_gains,
+    long_term_capital_gains, short_term_capital_gains, capital_gain_distributions, schedule_d_capital_gain_distributions,
+    non_sch_d_capital_gains, estate_income, estate_royalty_income, gambling_winnings,
+    miscellaneous_income, educational_assistance, financial_assistance, gi_cash_assistance, pfml_benefits,
+    illicit_income]
   scope: spm_unit+members
   unless_sent: [snap_earned_income, snap_unearned_income]
-  reason: How farm and partnership income, capital gains and gambling winnings count for SNAP depends on facts that this
-    address has no field for (7 CFR 273.9(b) and (c)). `POST /v1/calculate` takes the household's earned and unearned
-    income
-- any: [is_federal_work_study_participant]
-  beside: [employment_income, employment_income_before_lsr]
+  reason: whether and how it counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)).
+    `snap_earned_income` and `snap_unearned_income` take what counts
+- any: [retirement_distributions, taxable_retirement_distributions, tax_exempt_retirement_distributions,
+    taxable_ira_distributions, taxable_401k_distributions, taxable_403b_distributions, taxable_sep_distributions,
+    tax_exempt_ira_distributions, tax_exempt_401k_distributions, tax_exempt_403b_distributions,
+    tax_exempt_sep_distributions, sep_distributions, keogh_distributions, life_insurance_benefits]
+  scope: spm_unit+members
+  unless_sent: [snap_unearned_income]
+  reason: a regular payment counts for SNAP and a single one doesn't (7 CFR 273.9(b)(2)(ii) and (c)(8)).
+    `snap_unearned_income` takes what counts
+- any: [public_pension_income, private_pension_income, taxable_federal_pension_income, military_retirement_pay,
+    military_retirement_pay_survivors, csrs_retirement_pay, pension_survivors]
+  scope: spm_unit+members
+  unless_sent: [snap_unearned_income]
+  reason: this address reads pensions from `pension_income`, or from its taxable and its tax-exempt part
+- any: [military_service_income, military_basic_pay, state_or_federal_salary]
   scope: spm_unit+members
   unless_sent: [snap_earned_income]
-  reason: Earnings from federal work study don't count for SNAP (7 CFR 273.9(b)(1)(vi)), and the request doesn't say which
-    earnings those are. `POST /v1/calculate` takes the household's earned income
+  reason: it doesn't say whether the pay is in `employment_income`, too. `snap_earned_income` takes what counts
+- any: [snap_self_employment_income_expense]
+  beside: [total_self_employment_income, self_employment_income, self_employment_income_before_lsr,
+    sstb_self_employment_income, sstb_self_employment_income_before_lsr]
+  scope: spm_unit
+  unless_sent: [snap_earned_income]
+  reason: this address takes the income from self-employment as what is left after the costs. `snap_earned_income` takes
+    what counts
+- any: [tip_income]
+  beside: [total_self_employment_income, self_employment_income, self_employment_income_before_lsr,
+    sstb_self_employment_income, sstb_self_employment_income_before_lsr]
+  scope: spm_unit+members
+  unless_sent: [snap_earned_income]
+  reason: it doesn't say whether the tips are in the wages or in the income from self-employment. `snap_earned_income`
+    takes what counts
+- any: [is_federal_work_study_participant]
+  beside: [employment_income, employment_income_before_lsr, tip_income]
+  scope: spm_unit+members
+  unless_sent: [snap_earned_income]
+  reason: earnings from federal work study don't count for SNAP (7 CFR 273.9(b)(1)(vi)), and it doesn't say which earnings
+    those are. `snap_earned_income` takes what counts
+- any: [employment_income, employment_income_before_lsr, tip_income, total_self_employment_income, self_employment_income,
+    self_employment_income_before_lsr, sstb_self_employment_income, sstb_self_employment_income_before_lsr]
+  under: 18
+  beside: [is_in_k12_school]
+  ages: {is_in_k12_school: {from: 5, below: 18}}
+  scope: spm_unit+members
+  unless_sent: [snap_earned_income]
+  reason: earnings of a member under 18 who goes to school don't count for SNAP if a parent or another member has parental
+    control (7 CFR 273.9(c)(7)), which it doesn't say. Members from 5 to 17 are taken as going to school.
+    `is_in_k12_school` as false counts their earnings, and `snap_earned_income` takes what counts
 - any: [child_care_subsidies]
   beside: [spm_unit_pre_subsidy_childcare_expenses, pre_subsidy_childcare_expenses]
   scope: spm_unit
   unless_sent: [childcare_expenses]
-  reason: SNAP counts the childcare that the household pays itself (7 CFR 273.9(d)(4)), and the request states the bill
-    before subsidies and a subsidy. `childcare_expenses` takes what is left
+  reason: SNAP counts the childcare that the household pays itself (7 CFR 273.9(d)(4)), not the bill before subsidies.
+    `childcare_expenses` takes what is left
 presumptions:
   child_support_payment_verified:
     value: true
@@ -321,21 +363,15 @@ evidence:
   - 'Dependent-care slots are package-specific (CO: dependent_care_expenses_paid + necessary-for-work gate; CA/NY/AZ:
     snap_allowable_monthly_dependent_care_expenses); PE deducts childcare without a work-necessity question, so
     the gate is presumed true and disclosed.'
-  - 'shelter_costs reads housing_cost''s components since 2026-11-09 (axiom-api#323): before, a household that
-    sent rent and no housing_cost got no shelter deduction. A stored renter case: Door 2 576 before, 2,688 after,
-    PolicyEngine 2,712 (the rest is fy2027-cola-projection).'
+  - 'shelter_costs reads housing_cost''s components where housing_cost isn''t sent (axiom-api#323).'
   - 'overrides added 2026-08-24 (#159): partners send PE intermediates as inputs; each maps to the package fact of
     that name: a scalar-rule pin, which the package path applies on every executor (axiom-api#243) and names in the
-    runtime''s warnings, or an input slot where the package has one (us-co''s countable earned income). Until
-    2026-11-09 the income pins did not reach the benefit in us-az, us-ca and us-ny (axiom-api#247, next note).'
-  - 'snap_earned_income and snap_unearned_income retargeted 2026-11-09 (axiom-api#247). They pinned
-    snap_countable_earned_income and snap_countable_unearned_income, which no rule on the benefit path reads in us-az
-    and us-ca, and which the gross income does not read in us-ny. PolicyEngine 2.94.7 adds both to snap_gross_income,
+    runtime''s warnings, or an input slot where the package has one (us-co''s countable earned income).'
+  - 'The targets of snap_earned_income and snap_unearned_income (axiom-api#247): PolicyEngine 2.94.7 adds both to
+    snap_gross_income,
     which its gross and net income tests read, and its earned income deduction is 20% of snap_earned_income. The
     packages read snap_gross_monthly_earned_income (gross income and the earned income deduction) and
-    snap_total_monthly_unearned_income (gross income). Door 2 replay: a single adult 0 to 3,576,
-    parent-child 5,856 to 6,552, couple-child 0 to 9,420; PolicyEngine 3,608, 6,610 and 9,503 (the rest is
-    fy2027-cola-projection).'
+    snap_total_monthly_unearned_income (gross income).'
   - 'snap_if_takes_up added 2026-11-09 (axiom-api#324): in policyengine-us 2.94.7, snap adds snap_if_takes_up and is
     defined for takes_up_snap_if_eligible. No golden requests it yet.'
 overrides:
