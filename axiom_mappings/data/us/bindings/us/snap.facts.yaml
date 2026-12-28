@@ -38,14 +38,60 @@ variables:
     round: cents
 inputs:
   household_size: {from: {count: spm_unit.members}}
-  snap_gross_monthly_income: {from: {sum: [employment_income, self_employment_income, unemployment_compensation,
-        social_security, ssi, pension_income], scope: people}, period: monthly-from-annual, round: cents}
+  snap_gross_monthly_income:
+    from:
+      sum: [employment_income, total_self_employment_income]
+      parts:
+        employment_income: [employment_income_before_lsr]
+        employment_income_before_lsr: [tip_income]
+        total_self_employment_income: [self_employment_income, sstb_self_employment_income]
+        self_employment_income: [self_employment_income_before_lsr]
+        sstb_self_employment_income: [sstb_self_employment_income_before_lsr]
+      scope: spm_unit+members
+    unless_sent: [snap_earned_income]
+    period: monthly-from-annual
+    round: cents
+    notes: Earned income (7 CFR 273.9(b)(1)). Every package takes this name into the input that its earned income
+      deduction reads; monthly_unearned_income holds the rest. PolicyEngine's employment_income includes tips. Its
+      self-employment income is that of 26 USC 1402(a), which is what is left after the costs of the business.
+  monthly_unearned_income:
+    from:
+      sum: [ssi, ca_state_supplement, co_state_supplement, co_oap, ny_ssp, tanf, general_assistance, pension_income,
+        military_retirement_income, survivor_benefits, veterans_benefits, disability_benefits, workers_compensation,
+        total_unemployment_compensation, social_security, strike_benefits, railroad_benefits, child_support_received,
+        alimony_income, interest_income, dividend_income]
+      parts:
+        ssi: [ssi_reported]
+        ca_state_supplement: [ca_state_supplement_person]
+        tanf: [az_tanf, ca_tanf, co_tanf, ny_tanf]
+        pension_income: [taxable_pension_income, tax_exempt_pension_income]
+        taxable_pension_income: [taxable_public_pension_income, taxable_private_pension_income]
+        tax_exempt_pension_income: [tax_exempt_public_pension_income, tax_exempt_private_pension_income]
+        disability_benefits: [taxable_disability_benefits, tax_exempt_disability_benefits]
+        total_unemployment_compensation: [unemployment_compensation]
+        social_security: [social_security_retirement, social_security_disability, social_security_survivors,
+          social_security_dependents]
+        alimony_income: [taxable_alimony_income]
+        interest_income: [taxable_interest_income, tax_exempt_interest_income]
+        dividend_income: [ordinary_dividend_income]
+        ordinary_dividend_income: [qualified_dividend_income, non_qualified_dividend_income]
+      scope: spm_unit+members
+    unless_sent: [snap_unearned_income]
+    period: monthly-from-annual
+    round: cents
+    if_needed: true
+    notes: Unearned income (7 CFR 273.9(b)(2)), which has no earned income deduction. Assistance based on need stands in
+      (b)(2)(i), pensions, retirement, survivors', veterans', disability, unemployment, workers' compensation, Social
+      Security and strike benefits in (ii), support and alimony in (iii), interest and dividends in (v). The packages
+      take it into snap_total_monthly_unearned_income, and us-co into assistance_payments, one of the kinds that its
+      rule for unearned income adds up. Each amount is taken as a regular payment.
   shelter_costs:
     from:
       first:
       - housing_cost
       - sum: [rent, real_estate_taxes, homeowners_association_fees, mortgage_payments, homeowners_insurance]
         scope: spm_unit+members
+    unless_sent: [snap_excess_shelter_expense_deduction]
     period: monthly-from-annual
     round: cents
     notes: PolicyEngine's housing_cost adds these components (rent and real_estate_taxes per person, the rest per
@@ -60,6 +106,539 @@ inputs:
       (monthly).}
   dependent_care_expenses_paid: {from: {sum: [spm_unit_pre_subsidy_childcare_expenses, childcare_expenses], scope: spm_unit},
     period: monthly-from-annual, round: cents, notes: CO package's dependent-care input (monthly).}
+unclear:
+- any: [rental_income, farm_rent_income, snap_rental_income, snap_farm_rent_income]
+  scope: spm_unit+members
+  unless_sent: [snap_earned_income, snap_unearned_income]
+  reason: how rent counts for SNAP depends on its costs and on whether a member manages the property for at least 20 hours
+    a week (7 CFR 273.9(b)(1)(ii)). `snap_earned_income` and `snap_unearned_income` take what counts
+- any: [farm_income, farm_operations_income, partnership_s_corp_income, partnership_income, s_corp_income,
+    capital_gains, long_term_capital_gains, short_term_capital_gains, capital_gain_distributions,
+    schedule_d_capital_gain_distributions, non_sch_d_capital_gains, estate_income, estate_royalty_income,
+    gambling_winnings, miscellaneous_income, educational_assistance, financial_assistance, gi_cash_assistance,
+    pfml_benefits, illicit_income, long_term_capital_gains_before_response, qualified_reit_and_ptp_income,
+    qualified_bdc_income, us_bonds_for_higher_ed, dependent_care_employer_benefits,
+    ca_in_home_supportive_services, ssi_shelter_support_value, claim_of_right_repayment]
+  scope: spm_unit+members
+  unless_sent: [snap_earned_income, snap_unearned_income]
+  reason: whether and how it counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)).
+    `snap_earned_income` and `snap_unearned_income` take what counts
+- any: [retirement_distributions, taxable_retirement_distributions, tax_exempt_retirement_distributions,
+    taxable_ira_distributions, taxable_401k_distributions, taxable_403b_distributions, taxable_sep_distributions,
+    tax_exempt_ira_distributions, tax_exempt_401k_distributions, tax_exempt_403b_distributions,
+    tax_exempt_sep_distributions, sep_distributions, keogh_distributions, life_insurance_benefits]
+  scope: spm_unit+members
+  unless_sent: [snap_unearned_income]
+  reason: a regular payment counts for SNAP and a single one doesn't (7 CFR 273.9(b)(2)(ii) and (c)(8)).
+    `snap_unearned_income` takes what counts
+- any: [public_pension_income, private_pension_income, taxable_federal_pension_income, military_retirement_pay,
+    military_retirement_pay_survivors, csrs_retirement_pay, pension_survivors,
+    retirement_benefits_from_ss_exempt_employment]
+  scope: spm_unit+members
+  unless_sent: [snap_unearned_income]
+  reason: this address reads pensions from `pension_income`, or from its taxable and its tax-exempt part
+- any: [military_service_income, military_basic_pay, state_or_federal_salary]
+  scope: spm_unit+members
+  unless_sent: [snap_earned_income]
+  reason: it doesn't say whether the pay is in `employment_income`, too. `snap_earned_income` takes what counts
+- any: [snap_self_employment_income_expense]
+  beside: [total_self_employment_income, self_employment_income, self_employment_income_before_lsr,
+    sstb_self_employment_income, sstb_self_employment_income_before_lsr]
+  scope: spm_unit
+  unless_sent: [snap_earned_income]
+  reason: this address takes the income from self-employment as what is left after the costs. `snap_earned_income` takes
+    what counts
+- any: [tip_income]
+  beside: [total_self_employment_income, self_employment_income, self_employment_income_before_lsr,
+    sstb_self_employment_income, sstb_self_employment_income_before_lsr]
+  scope: spm_unit+members
+  unless_sent: [snap_earned_income]
+  reason: it doesn't say whether the tips are in the wages or in the income from self-employment. `snap_earned_income`
+    takes what counts
+- any: [is_federal_work_study_participant]
+  beside: [employment_income, employment_income_before_lsr, tip_income]
+  scope: spm_unit+members
+  unless_sent: [snap_earned_income]
+  reason: earnings from federal work study don't count for SNAP (7 CFR 273.9(b)(1)(vi)), and it doesn't say which earnings
+    those are. `snap_earned_income` takes what counts
+- any: [employment_income, employment_income_before_lsr, tip_income, total_self_employment_income, self_employment_income,
+    self_employment_income_before_lsr, sstb_self_employment_income, sstb_self_employment_income_before_lsr]
+  under: 18
+  with_others: true
+  beside: [is_in_k12_school]
+  ages: {is_in_k12_school: {from: 5, below: 18}}
+  scope: spm_unit+members
+  unless_sent: [snap_earned_income]
+  reason: earnings of a member under 18 who goes to school don't count for SNAP if a parent or another member has parental
+    control (7 CFR 273.9(c)(7)), which it doesn't say. Members from 5 to 17 are taken as going to school.
+    `is_in_k12_school` as false counts their earnings, and `snap_earned_income` takes what counts
+- any: [fsla_overtime_premium]
+  scope: spm_unit+members
+  inside: [employment_income, employment_income_before_lsr]
+  unless_sent: [snap_earned_income]
+  reason: >-
+    the extra pay for overtime is in the wages already (7 CFR 273.9(b)(1)(i)). State `employment_income` as
+    well
+- any: [disability_benefits_before_minimum_retirement_age]
+  scope: spm_unit+members
+  inside: [disability_benefits, taxable_disability_benefits]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    it is in the disability benefits already (7 CFR 273.9(b)(2)(ii)). State `disability_benefits` as well
+- any: [us_govt_interest_person]
+  scope: spm_unit+members
+  inside: [interest_income, taxable_interest_income]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    it is in the interest already (7 CFR 273.9(b)(2)(v)). State `interest_income` as well
+- any: [passive_partnership_s_corp_income]
+  scope: spm_unit+members
+  inside: [partnership_s_corp_income]
+  unless_sent: [snap_earned_income, snap_unearned_income]
+  reason: >-
+    it is in the partnership income already (7 CFR 273.9(b)(1)(ii)). State `partnership_s_corp_income` as well
+- any: [partnership_self_employment_net_earnings]
+  scope: spm_unit+members
+  inside: [partnership_income, partnership_s_corp_income]
+  unless_sent: [snap_earned_income, snap_unearned_income]
+  reason: >-
+    it is in the partnership income already (7 CFR 273.9(b)(1)(ii)). State `partnership_income` as well
+- any: [passive_estate_income]
+  scope: spm_unit+members
+  inside: [estate_income]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    it is in the income from the estate already (7 CFR 273.9(b)(2)(vi)). State `estate_income` as well
+- any: [long_term_capital_gains_on_collectibles, collectibles_gain_or_loss,
+    long_term_capital_gains_on_small_business_stock, section_1202_gain,
+    long_term_capital_gains_on_assets_eligible_for_vt_exclusion]
+  scope: spm_unit+members
+  inside: [long_term_capital_gains, long_term_capital_gains_before_response, capital_gains]
+  unless_sent: [snap_earned_income, snap_unearned_income]
+  reason: >-
+    it is in the long-term gains already (7 CFR 273.9(b)). State `long_term_capital_gains` as well
+- any: [az_other_state_unemployment_compensation]
+  scope: spm_unit+members
+  inside: [unemployment_compensation, total_unemployment_compensation]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    it is in the unemployment compensation already (7 CFR 273.9(b)(2)(ii)). State `unemployment_compensation`
+    as well
+- any: [investment_income_elected_form_4952]
+  scope: spm_unit+members
+  inside: [dividend_income, ordinary_dividend_income, qualified_dividend_income]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    a tax choice for gains and dividends that are stated in their own fields (7 CFR 273.9(b)(2)(v)). State
+    `dividend_income` as well
+- any: [ssi_earned_income, co_tanf_countable_gross_earned_income, nc_tanf_countable_earned_income,
+    il_tanf_countable_gross_earned_income, ma_tcap_gross_earned_income]
+  scope: spm_unit+members
+  unless_income: [snap_gross_monthly_income]
+  unless_sent: [snap_earned_income]
+  reason: >-
+    another program's own count of income (7 CFR 273.9(b)(1)). SNAP has a count of its own, from the income
+    itself. State the income itself, such as `employment_income`
+- any: [ssi_unearned_income, co_tanf_countable_gross_unearned_income, nc_tanf_countable_gross_unearned_income,
+    il_tanf_countable_unearned_income, ma_tcap_gross_unearned_income]
+  scope: spm_unit+members
+  unless_income: [monthly_unearned_income]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    another program's own count of income (7 CFR 273.9(b)(2)). SNAP has a count of its own, from the income
+    itself. State the income itself, such as `social_security`
+- any: [school_meal_countable_income, nc_scca_countable_income, irs_gross_income]
+  scope: spm_unit+members
+  unless_income: [snap_gross_monthly_income, monthly_unearned_income]
+  unless_sent: [snap_earned_income, snap_unearned_income]
+  reason: >-
+    another program's own count of income (7 CFR 273.9(b)). SNAP has a count of its own, from the income
+    itself. State the income itself, such as `employment_income`
+- any: [hourly_wage]
+  scope: spm_unit+members
+  unless_income: [snap_gross_monthly_income]
+  unless_sent: [snap_earned_income]
+  reason: >-
+    a rate of pay and no amount (7 CFR 273.9(b)(1)(i)). The wages say what counts. State `employment_income`
+- any: [pre_subsidy_rent]
+  scope: spm_unit+members
+  unless_stated: [housing_cost, rent]
+  unless_sent: [snap_excess_shelter_expense_deduction]
+  reason: >-
+    the rent before help (7 CFR 273.9(d)(6)(ii)(A)). SNAP counts what the household pays. State `rent`
+- any: [home_mortgage_interest, home_mortgage_points, deductible_mortgage_interest, mortgage_insurance_premiums]
+  scope: spm_unit+members
+  unless_stated: [housing_cost, mortgage_payments]
+  unless_sent: [snap_excess_shelter_expense_deduction]
+  reason: >-
+    a part of what the household pays on its home loan (7 CFR 273.9(d)(6)(ii)(A)). The whole payment counts.
+    State `mortgage_payments`
+- any: [after_school_expenses]
+  scope: spm_unit+members
+  unless_stated: [childcare_expenses, spm_unit_pre_subsidy_childcare_expenses, pre_subsidy_childcare_expenses]
+  reason: >-
+    it doesn't say whether it is in the childcare costs already (7 CFR 273.9(d)(4)). State
+    `childcare_expenses`
+- any: [social_security_retirement_reported, social_security_disability_reported,
+    social_security_survivors_reported, social_security_dependents_reported]
+  scope: spm_unit+members
+  unless_stated: [social_security, social_security_retirement, social_security_disability,
+    social_security_survivors, social_security_dependents]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))
+- any: [receives_tanf, is_tanf_enrolled]
+  scope: spm_unit+members
+  unless_stated: [tanf, az_tanf, ca_tanf, co_tanf, ny_tanf]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    TANF counts as income, and the request doesn't say how much it is (7 CFR 273.9(b)(2)(i)). State `tanf`
+- any: [receives_ssi]
+  scope: spm_unit+members
+  unless_stated: [ssi, ssi_reported]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    SSI counts as income, and the request doesn't say how much it is (7 CFR 273.9(b)(2)(i)). State `ssi`
+- any: [ca_state_disability_insurance, total_disability_payments]
+  scope: spm_unit+members
+  unless_sent: [snap_earned_income, snap_unearned_income]
+  reason: >-
+    it doesn't say whether it is in `disability_benefits`, too, or in the wages (7 CFR 273.9(b)(2)(ii))
+- any: [care_expenses, pre_subsidy_care_expenses]
+  scope: spm_unit+members
+  about: [childcare_expenses]
+  reason: >-
+    the care of an adult counts where a member needs it for work or training, and this address reads the care
+    of children only (7 CFR 273.9(d)(4))
+- any: [market_income, spm_unit_market_income, spm_unit_net_income, spm_unit_total_income_reported,
+    spm_unit_net_income_reported, spm_unit_benefits, snap_gross_income, snap_net_income]
+  scope: spm_unit+members
+  unless_sent: [snap_earned_income, snap_unearned_income]
+  reason: >-
+    it adds up income that SNAP counts in different ways (7 CFR 273.9(b)). The fields for each kind say what
+    counts
+- any: [immigration_status_str, immigration_status]
+  scope: spm_unit+members
+  when: {not: CITIZEN}
+  unless: {is_snap_immigration_status_eligible: true}
+  reason: >-
+    a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all
+    the same (7 CFR 273.4 and 273.11(c)(3)). `is_snap_immigration_status_eligible` as true says that this one isn't
+- any: [ssn_card_type]
+  scope: spm_unit+members
+  when: {not: CITIZEN}
+  reason: >-
+    a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all
+    the same (7 CFR 273.4 and 273.6)
+- any: [is_citizen_or_legal_immigrant, is_snap_immigration_status_eligible]
+  scope: spm_unit+members
+  when: false
+  reason: >-
+    a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all
+    the same (7 CFR 273.4 and 273.11(c)(3))
+- any: [meets_snap_qualified_alien_waiting_period]
+  scope: spm_unit+members
+  when: false
+  unless: {is_snap_immigration_status_eligible: true}
+  reason: >-
+    a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all
+    the same (7 CFR 273.4(a)(6))
+- any: [is_snap_state_discretion_ineligible_alien, is_snap_gross_test_full_income_count_alien]
+  scope: spm_unit+members
+  reason: >-
+    a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all
+    the same (7 CFR 273.11(c)(3))
+- any: [is_snap_prorated_income_member]
+  scope: spm_unit+members
+  reason: >-
+    a person who is left out of the SNAP household, with a part of the income counting (7 CFR 273.11(c)(2) and
+    (3))
+- any: [is_snap_excluded_member]
+  scope: spm_unit+members
+  reason: >-
+    a person who is left out of the SNAP household (7 CFR 273.1(b)(7) and 273.11(c))
+- any: [is_snap_ineligible_student]
+  scope: spm_unit+members
+  reason: >-
+    the request says that this student is left out of the SNAP household (7 CFR 273.5(a))
+- any: [is_snap_higher_ed_student, is_full_time_college_student, is_part_time_college_student,
+    four_year_college_student, technical_institution_student]
+  scope: spm_unit+members
+  from: 18
+  under: 50
+  unless: {is_snap_ineligible_student: false, meets_snap_non_parent_student_exception: true,
+    meets_snap_parent_exception: true, meets_snap_work_exception: true,
+    is_snap_employment_training_or_work_incentive_student: true}
+  reason: >-
+    a student in higher education is left out of the SNAP household unless an exemption applies (7 CFR
+    273.5(a) and (b)). `is_snap_ineligible_student` as false says that one does. So does one of these as true:
+    `meets_snap_work_exception`, `meets_snap_parent_exception`, `meets_snap_non_parent_student_exception`,
+    `is_snap_employment_training_or_work_incentive_student`
+- any: [is_full_time_student]
+  scope: spm_unit+members
+  from: 18
+  under: 50
+  unless: {is_in_secondary_school: true, is_in_k12_school: true, is_snap_ineligible_student: false,
+    meets_snap_non_parent_student_exception: true, meets_snap_parent_exception: true, meets_snap_work_exception:
+    true, is_snap_employment_training_or_work_incentive_student: true}
+  reason: >-
+    a student in higher education is left out of the SNAP household unless an exemption applies (7 CFR
+    273.5(a) and (b)). `is_snap_ineligible_student` as false says that one does. So does one of these as true:
+    `meets_snap_work_exception`, `meets_snap_parent_exception`, `meets_snap_non_parent_student_exception`,
+    `is_snap_employment_training_or_work_incentive_student`. `is_in_secondary_school` as true says that it is
+    a school
+- any: [meets_snap_work_requirements_person, meets_snap_general_work_requirements,
+    meets_snap_abawd_work_requirements, meets_snap_work_requirements]
+  scope: spm_unit+members
+  when: false
+  reason: >-
+    who doesn't meet the work rules is left out of the SNAP household (7 CFR 273.7(f), 273.24(b) and
+    273.11(c)(1) and (2))
+- any: [is_snap_work_registration_noncompliant]
+  scope: spm_unit+members
+  reason: >-
+    who doesn't meet the work rules is left out of the SNAP household (7 CFR 273.7(f) and 273.11(c)(1))
+- any: [is_incarcerated, is_in_medicaid_facility, ssi_lives_in_medical_treatment_facility,
+    is_in_residential_care_facility, in_out_of_home_care_facility, is_in_foster_care_group_home]
+  scope: spm_unit+members
+  reason: >-
+    a person who lives in an institution can't be a member of a SNAP household (7 CFR 273.1(b)(7)(vi))
+- any: [is_in_foster_care]
+  scope: spm_unit+members
+  reason: >-
+    a person in foster care is a boarder and a member only if the household asks for it (7 CFR 273.1(b)(4))
+- any: [is_deceased]
+  scope: spm_unit+members
+  reason: >-
+    a person who has died is no member (7 CFR 273.1(a))
+- any: [is_snap_eligible]
+  scope: spm_unit+members
+  when: false
+  about: [snap]
+  reason: >-
+    the request says that the household fails a test that the amount rests on (7 CFR 273.9(a) and 273.8)
+- any: [meets_snap_asset_test]
+  scope: spm_unit+members
+  when: false
+  about: [snap]
+  reason: >-
+    the request says that the household fails a test that the amount rests on (7 CFR 273.8)
+- any: [meets_snap_gross_income_test]
+  scope: spm_unit+members
+  when: false
+  about: [snap]
+  reason: >-
+    the request says that the household fails a test that the amount rests on (7 CFR 273.9(a)(1))
+- any: [meets_snap_net_income_test]
+  scope: spm_unit+members
+  when: false
+  about: [snap]
+  reason: >-
+    the request says that the household fails a test that the amount rests on (7 CFR 273.9(a)(2))
+- any: [is_homeless]
+  scope: household
+  about: [housing_cost]
+  unless_sent: [snap_excess_shelter_expense_deduction]
+  reason: >-
+    a household without a home of its own can take a fixed deduction instead of its housing costs (7 CFR
+    273.9(d)(6)(i)). `snap_excess_shelter_expense_deduction` takes what counts
+- any: [tax_unit_childcare_expenses]
+  scope: tax_unit
+  unless_stated: [childcare_expenses, spm_unit_pre_subsidy_childcare_expenses, pre_subsidy_childcare_expenses]
+  reason: >-
+    childcare costs stand on the unit for SNAP (7 CFR 273.9(d)(4)). This field is for a tax credit. State
+    `childcare_expenses`
+# A list of what somebody has checked, one field after the other, and that changes nothing for SNAP. A number other than 0
+# in any other field of a member or of the unit, which this map doesn't read either, leaves SNAP without an amount.
+# Checked against policyengine-us 2.94.7 and the fields that callers send. SNAP is answered for Arizona, California,
+# Colorado and New York. A field of another State's program isn't on it, so a new State brings its own check.
+reviewed:
+  snap_itself:
+    why: >-
+      SNAP benefits are no income for any program.
+    law: 7 U.S.C. 2017(b)
+    names: [snap_emergency_allotment, spm_unit_snap]
+  internet:
+    why: >-
+      Fees for an internet connection don't count as shelter costs.
+    law: 7 U.S.C. 2014(e)(6)(E)
+    names: [broadband_cost]
+  home:
+    why: >-
+      The home that the household lives in is no resource.
+    law: 7 CFR 273.8(e)(1)
+    names: [home_equity, primary_residence_value]
+  earlier:
+    why: >-
+      An amount of an earlier year. SNAP counts the income and the costs of the month.
+    law: 7 CFR 273.10(c)(1) and (2)
+    names: [employment_income_last_year, self_employment_income_last_year, heating_expense_last_year]
+  not_paid_to_the_household:
+    why: >-
+      No money that is paid to the household.
+    law: 7 CFR 273.9(c)(1)
+    names: [employer_sponsored_insurance_premiums, debt_relief, taxable_roth_conversions,
+      spm_unit_school_lunch_subsidy]
+  energy_help:
+    why: >-
+      Help with energy costs under a Federal law doesn't count as income.
+    law: 7 CFR 273.9(c)(11)
+    names: [spm_unit_energy_subsidy]
+  tax_refund:
+    why: >-
+      A tax refund is a single payment and no income.
+    law: 7 CFR 273.9(c)(8)
+    names: [salt_refund_income]
+  from_gross_pay:
+    why: >-
+      It is paid out of the income, and SNAP counts the income before it. SNAP takes off only the costs that
+      the rule lists, and this is none of them.
+    law: 7 CFR 273.9(b)(1)(i) and (d)
+    names: [roth_401k_contributions_desired, roth_403b_contributions_desired, roth_ira_contributions_desired,
+      traditional_401k_contributions_desired, traditional_403b_contributions_desired,
+      traditional_ira_contributions_desired, self_employed_pension_contributions_desired, roth_401k_contributions,
+      roth_403b_contributions, roth_ira_contributions, traditional_401k_contributions,
+      traditional_403b_contributions, traditional_ira_contributions, self_employed_pension_contributions,
+      health_savings_account_payroll_contributions, health_savings_account_ald_person, able_contributions_person,
+      investment_in_529_plan_indv, excess_withheld_payroll_tax]
+  no_deduction:
+    why: >-
+      SNAP takes off only the costs that the rule lists, and this is none of them.
+    law: 7 CFR 273.9(d)
+    names: [alimony_expense, charitable_cash_donations, charitable_non_cash_donations,
+      charitable_cash_donations_50_pct_orgs, charitable_cash_donations_non_50_pct_orgs,
+      charitable_non_cash_donations_50_pct_orgs, charitable_non_cash_donations_non_50_pct_orgs,
+      charitable_capital_gain_donations_50_pct_orgs, charitable_capital_gain_donations_non_50_pct_orgs,
+      educator_expense, investment_expenses, investment_interest_expense, student_loan_interest,
+      student_loan_interest_ald, tax_preparation_fees, unreimbursed_business_employee_expenses,
+      qualified_tuition_expenses, qualified_adoption_assistance_expense,
+      qualified_passenger_vehicle_loan_interest_person, cost_of_attending_college, non_public_school_tuition,
+      gambling_losses, casualty_loss, early_withdrawal_penalty]
+  second_home:
+    why: >-
+      A cost of a home that the household doesn't live in.
+    law: 7 CFR 273.9(d)(6)(ii)(A)
+    names: [second_residence_mortgage_insurance_premiums, second_residence_mortgage_interest,
+      second_residence_mortgage_points]
+  losses_and_cost_basis:
+    why: >-
+      No income, and SNAP takes no such loss off.
+    law: 7 CFR 273.9(b) and (d)
+    names: [capital_losses, long_term_capital_loss_carryover, long_term_capital_gains_basis]
+  debts:
+    why: >-
+      A debt is neither income nor a cost of the month.
+    law: 7 CFR 273.9(b) and (d)
+    names: [federal_student_loan_balance, federal_ffel_loan_balance, federal_parent_plus_loan_balance]
+  figures_of_a_business:
+    why: >-
+      A figure for a tax deduction of a business and nobody's income.
+    law: 7 CFR 273.9(b)
+    names: [w2_wages_from_qualified_business, sstb_w2_wages_from_qualified_business,
+      unadjusted_basis_qualified_property, sstb_unadjusted_basis_qualified_property]
+  what_the_household_would_get:
+    why: >-
+      The amount is what the household would get if it applies. Whether it does, or gets SNAP already, changes
+      nothing.
+    names: [takes_up_snap_if_eligible, receives_snap]
+  other_programs:
+    why: >-
+      A question of another program.
+    names: [takes_up_ssi_if_eligible, use_reported_ssi, meets_ssi_disability_criteria, is_ssi_eligible,
+      takes_up_tanf_if_eligible, was_calworks_recipient, wa_show_all_cash_assistance_programs, receives_medicaid,
+      takes_up_medicaid_if_eligible, is_medicaid_eligible, medicaid_enrolled, is_medicare_eligible, has_esi,
+      is_aca_eshi_eligible, has_bcc_qualifying_coverage, has_health_coverage_other_than_chip,
+      has_emergency_medical_condition, receives_wic, takes_up_wic_if_eligible,
+      commodity_supplemental_food_program_eligible, is_breastfeeding, under_60_days_postpartum,
+      under_12_months_postpartum, receives_housing_assistance, ma_ccfa_enrolled, ma_eaedc_non_financial_eligible,
+      ma_tafdc_pregnancy_eligible, ca_calworks_child_care_full_time,
+      ca_riv_general_relief_meets_work_requirements, is_in_work_program,
+      co_care_worker_credit_eligible_care_worker, is_ccdf_reason_for_care_eligible]
+  taxes:
+    why: >-
+      A question of the income tax.
+    names: [is_tax_unit_head, is_tax_unit_spouse, is_tax_unit_dependent, claimed_as_dependent_on_another_return,
+      meets_eitc_identification_requirements, meets_ctc_identification_requirements,
+      meets_ctc_child_identification_requirements, has_tin, additional_senior_deduction_eligible_person,
+      is_permanently_and_totally_disabled, business_is_qualified, business_is_sstb]
+  exemptions:
+    why: >-
+      It can only help: it exempts somebody from a rule that this address takes as met, or from the rule on
+      students (7 CFR 273.5(b), 273.7(b) and 273.24(c)).
+    names: [meets_snap_work_exception, is_snap_employment_training_or_work_incentive_student,
+      is_snap_work_program_participant, is_snap_work_registration_exempt_non_age, is_pregnant, is_veteran,
+      was_in_foster_care, is_parent]
+  says_nothing_more:
+    why: >-
+      The age or the kind of school says it already, or SNAP has no rule on it.
+    names: [is_female, is_incapable_of_self_care, is_in_secondary_school,
+      is_fully_disabled_service_connected_veteran, spm_unit_is_married]
+  heat_in_the_rent:
+    why: >-
+      Heat that is in the rent is in the housing costs already. A heating bill of its own has its own field (7
+      CFR 273.9(d)(6)(ii)).
+    names: [heat_expense_included_in_rent]
+  hours_and_weeks:
+    why: >-
+      A plain number, and no money.
+    names: [ca_calworks_child_care_welfare_to_work, childcare_attending_days_per_month, childcare_days_per_week,
+      childcare_hours_per_day, hours_worked_last_week, medicaid_community_engagement_community_service_hours,
+      medicaid_community_engagement_less_than_half_time_education_hours,
+      medicaid_community_engagement_work_program_hours, weekly_hours_worked_before_lsr,
+      weekly_snap_work_program_hours, weeks_unemployed, weeks_worked, weekly_hours_worked, monthly_hours_worked,
+      total_hours_worked]
+  dates_years_and_ages:
+    why: >-
+      A plain number, and no money.
+    names: [american_opportunity_credit_claimed_prior_years, current_pregnancy_month, divorce_year,
+      long_term_capital_gains_years_held, medicare_quarters_of_coverage, months_since_calworks_exit,
+      year_of_retirement, years_in_military, years_since_us_entry, months_receiving_social_security_disability,
+      birth_year, monthly_age]
+  numbers_of_people_and_children:
+    why: >-
+      A plain number, and no money.
+    names: [count_529_contribution_beneficiaries, own_children_in_household, person_count, spm_unit_count,
+      wic_breastfeeding_infant_count, current_pregnancies, spm_unit_size, spm_unit_count_adults,
+      spm_unit_count_children]
+  rates_and_shares:
+    why: >-
+      A plain number, and no money.
+    names: [federal_student_loan_graduate_share, federal_student_loan_interest_rate]
+  codes_and_row_numbers:
+    why: >-
+      A plain number, and no money.
+    names: [cps_race, detailed_industry_recode, detailed_occupation_recode, major_industry_recode,
+      medicaid_claiming_tax_unit_id, parent_1_id, parent_2_id, person_family_id, person_household_id,
+      person_marital_unit_id, person_spm_unit_id, person_tax_unit_id, spm_unit_id, treasury_tipped_occupation_code]
+  other_counts:
+    why: >-
+      A plain number, and no money.
+    names: [co_quality_rating_of_child_care_facility, ssi_qualifying_quarters_earnings]
+  words_without_effect:
+    why: >-
+      A word that a question of another program reads.
+    names: [spm_unit_tenure_type, ca_calworks_child_care_time_category, ma_ccfa_care_provider_type,
+      ma_eaedc_living_arrangement, mo_ssp_living_arrangement]
+  not_read_yet:
+    why: >-
+      A fact or a cost that this map doesn't read yet.
+    names: [ambulance_expense, bank_account_assets, bond_assets, bottled_gas_expense, child_care_subsidies,
+      child_support_expense, coal_expense, cooking_fuel_expense, county, county_fips, county_str,
+      electricity_expense, er_visit_expense, fuel_oil_expense, gas_expense, has_cooling_expense,
+      has_heating_cooling_expense, has_heating_expense, has_phone_expense, health_insurance_premiums,
+      health_insurance_premiums_without_medicare_part_b, heating_cooling_expense, heating_expense,
+      heating_expense_person, household_has_earned_income_budgeted_for_snap,
+      household_has_out_of_pocket_dependent_care_expenses, imaging_expense, in_nyc, inpatient_expense, is_blind,
+      is_disabled, is_permanently_disabled_veteran, is_surviving_child_of_disabled_veteran,
+      is_surviving_spouse_of_disabled_veteran, is_usda_disabled, is_usda_elderly, lab_expense,
+      long_term_health_insurance_premiums, medical_out_of_pocket_expenses, medicare_part_b_premiums_reported, metered_gas_expense,
+      other_health_insurance_premiums, other_heating_fuel_expense, other_medical_expenses, outpatient_expense,
+      over_the_counter_health_expenses, personal_property, phone_cost, phone_expense, physician_services_expense,
+      pre_subsidy_childcare_expenses, pre_subsidy_electricity_expense, pre_tax_health_insurance_premiums,
+      prescription_expense, sewage_expense, snap_assets, snap_categorically_eligible_for_resource_exemption,
+      snap_expanded_categorical_eligible, snap_utility_allowance, spm_unit_assets, spm_unit_cash_assets,
+      ssi_countable_resources, stock_assets, trash_expense, urgent_care_expense, utility_expense, water_expense,
+      wood_expense]
 presumptions:
   household_lives_in_application_state:
     value: true
@@ -107,21 +686,15 @@ evidence:
   - 'Dependent-care slots are package-specific (CO: dependent_care_expenses_paid + necessary-for-work gate; CA/NY/AZ:
     snap_allowable_monthly_dependent_care_expenses); PE deducts childcare without a work-necessity question, so
     the gate is presumed true and disclosed.'
-  - 'shelter_costs reads housing_cost''s components since 2026-11-09 (axiom-api#323): before, a household that
-    sent rent and no housing_cost got no shelter deduction. A stored renter case: Door 2 576 before, 2,688 after,
-    PolicyEngine 2,712 (the rest is fy2027-cola-projection).'
+  - 'shelter_costs reads housing_cost''s components where housing_cost isn''t sent (axiom-api#323).'
   - 'overrides added 2026-08-24 (#159): partners send PE intermediates as inputs; each maps to the package fact of
     that name: a scalar-rule pin, which the package path applies on every executor (axiom-api#243) and names in the
-    runtime''s warnings, or an input slot where the package has one (us-co''s countable earned income). Until
-    2026-11-09 the income pins did not reach the benefit in us-az, us-ca and us-ny (axiom-api#247, next note).'
-  - 'snap_earned_income and snap_unearned_income retargeted 2026-11-09 (axiom-api#247). They pinned
-    snap_countable_earned_income and snap_countable_unearned_income, which no rule on the benefit path reads in us-az
-    and us-ca, and which the gross income does not read in us-ny. PolicyEngine 2.94.7 adds both to snap_gross_income,
+    runtime''s warnings, or an input slot where the package has one (us-co''s countable earned income).'
+  - 'The targets of snap_earned_income and snap_unearned_income (axiom-api#247): PolicyEngine 2.94.7 adds both to
+    snap_gross_income,
     which its gross and net income tests read, and its earned income deduction is 20% of snap_earned_income. The
     packages read snap_gross_monthly_earned_income (gross income and the earned income deduction) and
-    snap_total_monthly_unearned_income (gross income). Door 2 replay: a single adult 0 to 3,576,
-    parent-child 5,856 to 6,552, couple-child 0 to 9,420; PolicyEngine 3,608, 6,610 and 9,503 (the rest is
-    fy2027-cola-projection).'
+    snap_total_monthly_unearned_income (gross income).'
   - 'snap_if_takes_up added 2026-11-09 (axiom-api#324): in policyengine-us 2.94.7, snap adds snap_if_takes_up and is
     defined for takes_up_snap_if_eligible. No golden requests it yet.'
 overrides:

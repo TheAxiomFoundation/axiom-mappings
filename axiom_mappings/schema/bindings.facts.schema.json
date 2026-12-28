@@ -15,6 +15,14 @@
     "targets": {"type": "array", "items": {"type": "object"}},
     "variables": {"type": "object", "additionalProperties": {"type": "object"}},
     "inputs": {"type": "object", "additionalProperties": {"type": "object"}},
+    "unclear": {"type": "array", "items": {"type": "object"}},
+    "reviewed": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["why", "names"],
+        "properties": {"why": {"type": "string"}, "law": {"type": "string"}, "names": {"type": "array", "minItems": 1, "items": {"type": "string"}}}
+      }
+    },
     "presumptions": {
       "type": "object",
       "additionalProperties": {
