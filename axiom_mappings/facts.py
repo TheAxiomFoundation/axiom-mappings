@@ -518,15 +518,21 @@ def _added(numbers: list[float]) -> float:
     return total
 
 
+def _is_blank(value: Any) -> bool:
+    """Whether a value has nothing in it: a blank text, an empty list or an empty record (isBlank)."""
+    return not value.strip(BLANKS) if isinstance(value, str) else isinstance(value, list | dict) and not value
+
+
 def _say(periods: Any, asked: Asked, money: bool = False) -> Said | None:
     """What a field says for the asked month. None says nothing, and neither does a blank, which forms send for a field
-    that nobody has filled in. ``money``: the field takes an amount alone, so a no says nothing either (say)."""
+    that nobody has filled in. ``money``: the field takes an amount alone, so a no says nothing either. An empty list is
+    a field without periods, as ``{}`` is (say)."""
     record = periods if isinstance(periods, dict) else {}
 
     def is_stated(value: Any) -> bool:
-        return value is not None and (asked.yearly or not (isinstance(value, str) and not value.strip(BLANKS) or money and _is_no(value)))
+        return value is not None and (asked.yearly or not (_is_blank(value) or money and _is_no(value)))
 
-    stated, without = {k: v for k, v in _in_order(record).items() if is_stated(v)}, [] if isinstance(periods, dict) or not is_stated(periods) else [periods]
+    stated, without = {k: v for k, v in _in_order(record).items() if is_stated(v)}, [] if isinstance(periods, dict) or periods == [] or not is_stated(periods) else [periods]
     if not stated and not without:
         return None
     months, year = [v for k, v in stated.items() if k.startswith(f"{asked.year}-")], stated.get(asked.year)
@@ -536,7 +542,7 @@ def _say(periods: Any, asked: Asked, money: bool = False) -> Said | None:
     mine, of_year, whole = _cents(own, 1200), _cents(year, 100), _amount(year)
     numbers = [number for number in map(_amount, months) if number is not None]
     if mine is None:
-        amount = of_year if of_year is not None else "elsewhere" if any(_amount(one) not in (None, 0) for one in others) else None
+        amount = of_year if of_year is not None else "elsewhere" if any((money or _amount(one) is not None) and _amount(one) != 0 for one in others) else None
     else:
         amount = "two" if not isinstance(mine, str) and isinstance(of_year, float) and not _is_near(mine, of_year) else mine
     annual = whole if whole is not None else _added(numbers) * (12 if len(numbers) == 1 else 1) if numbers else None
@@ -550,13 +556,14 @@ def _months_of(period: str) -> tuple[int, int]:
     return first, first + (1 if len(period) > 4 else 12)
 
 
-def _ages_of(periods: Any, asked: Asked) -> tuple[float, float] | None:
+def _ages_of(periods: Any, asked: Asked, said: Said) -> tuple[float, float] | None:
     """The ages that somebody can have in the asked month: the stated one, or what the ages for other periods leave. 5 in
-    January is no 60 in March (agesOf)."""
+    January is no 60 in March, and a text that nobody can read leaves every age (agesOf)."""
     ages = {k: age for k, v in (periods if isinstance(periods, dict) else {}).items() if PERIOD.fullmatch(k) and (age := _amount(v)) is not None}
-    own = ages.get(asked.month, ages.get(asked.year))
-    if own is not None or not ages:
-        return None if own is None else (own, own)
+    if not ages:
+        return (-math.inf, math.inf) if said.sent is None and isinstance(periods, dict) and not asked.yearly else None
+    if (own := ages.get(asked.month, ages.get(asked.year))) is not None:
+        return own, own
     begin, after = _months_of(asked.month)
     low = max(age + (begin - _months_of(k)[1]) // 12 for k, age in ages.items())
     high = min(age - (_months_of(k)[0] - after) // 12 for k, age in ages.items())
@@ -579,16 +586,16 @@ def at_door(household: dict, doc: dict[str, Any], asked: Asked) -> Plain:
         plain[group] = {}
         for i, record in records.items():
             members, says = names_of(record), {}
-            # One that names nobody whom ``people`` has could be ours under another spelling.
-            if group not in ("people", "spm_units") and ours and members is not None and not any(one in ours for one in members) \
-                    and (not members or any(one in (household.get("people") or {}) for one in members)):
+            # One that names somebody whom ``people`` doesn't have could be ours under another spelling.
+            if group not in ("people", "spm_units") and ours and members is not None \
+                    and not any(one in ours or one not in (household.get("people") or {}) for one in members):
                 continue
             for name, periods in (record or {}).items():
                 # A field that nobody has looked at stands here too. One that changes nothing doesn't.
                 if name == "members" or (doc.get("reviewed") and name not in named and (name in checked or group not in ("people", "spm_units"))):
                     continue
                 if (said := _say(periods, asked, name in money)) is not None:
-                    says[name] = said._replace(ages=_ages_of(periods, asked)) if name == "age" else said
+                    says[name] = said._replace(ages=_ages_of(periods, asked, said)) if name == "age" else said
             plain[group][i] = Record(members, says)
     # A unit of one person is that person.
     unit, members = _first(plain.get("spm_units")), _spm_unit_members(plain)
@@ -604,13 +611,13 @@ def _at(record: Record | None, name: str) -> Said | None:
 
 
 def _read_as(said: Said | None, of: Any, counts: Any) -> Any:
-    """A value as ``of`` reads it, and "unreadable" where it can't. Where only another month has one that counts, nobody
-    has said what this month's is (readAs)."""
+    """A value as ``of`` reads it, and "unreadable" where it can't. Where only another month has one that counts, or that
+    can't be read, nobody has said what this month's is (readAs)."""
     if said is None:
         return None
     if said.sent is not None:
         return "unreadable" if (value := of(said.sent)) is None else value
-    return "elsewhere" if any((value := of(one)) is not None and counts(value) for one in said.others) else None
+    return "elsewhere" if any((value := of(one)) is None or counts(value) for one in said.others) else None
 
 
 def _answer_of(said: Said | None) -> bool | str | None:
