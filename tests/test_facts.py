@@ -9,7 +9,7 @@ import yaml
 from axiom_mappings import load
 from axiom_mappings.bindings import findings
 from axiom_mappings.export.axiom_api import serving_maps, write
-from axiom_mappings.facts import conformance_cases, derive_unit_input, fields, grammar_errors, run_case, same
+from axiom_mappings.facts import conformance_cases, derive_person_input, derive_unit_input, fields, grammar_errors, run_case, same, short_period
 from axiom_mappings.readiness import readiness
 
 from test_mappings import copy_root
@@ -51,11 +51,37 @@ def test_conformance_covers_the_known_gotchas():
     names = {c["name"] for c in conformance_cases()}
     assert {"monthly-passes-the-annual-value-through", "map-and-map-default", "filing-status-joint-by-marital-unit",
             "person-only-fields-are-not-unit-facts", "count-of-no-people-is-one", "first-sent-intermediate-wins-at-zero",
-            "first-null-intermediate-falls-through", "sum-over-spm-unit-members-only"} <= names
+            "first-null-intermediate-falls-through", "sum-over-spm-unit-members-only",
+            "any-an-amount-counts-against-a-no", "any-nothing-sent", "any-of-a-person-yes",
+            "any-a-thirteenth-month", "any-a-number-too-large", "any-of-a-unit-without-members",
+            "any-below-zero-as-a-text", "any-a-hexadecimal-text", "any-digits-of-another-script",
+            "any-a-whole-number-that-rounds-to-the-largest", "any-of-the-first-unit-by-its-number",
+            "map-an-any-and-a-size-that-is-a-number", "map-a-personal-any-for-one-fixed-person",
+            "any-a-year-in-its-long-text", "two-values-for-one-period", "map-a-personal-any-for-a-fixed-person-beside-a-count",
+            "map-an-any-and-a-count-under-another-name", "map-a-personal-any-that-the-package-sets-too"} <= names
     # the monthly gotcha as a unit test: period monthly does not divide
     household = {"spm_units": {"s": {"x": {"2026": 1200}}}}
     assert derive_unit_input(household, {"from": "x", "period": "monthly"}, "2026") == 1200
     assert derive_unit_input(household, {"from": "x", "period": "monthly-from-annual", "round": "cents"}, "2026") == 100
+    # a name is a number only up to ten digits: Python can't turn a very long one into a number at all
+    household = {"spm_units": {"s": {"members": ["a"]}, "9" * 4301: {"members": ["a", "b"]}}}
+    assert derive_unit_input(household, {"from": {"count": "spm_unit.members"}}, "2026") == 1
+    assert derive_unit_input({"spm_units": {"12345678901": {"x": {"2026": 1}}, "7": {"x": {"2026": 2}}}}, {"from": "x"}, "2026") == 2
+
+
+def test_periods_are_read_as_axiom_api_does():
+    same_text = {"year:2026": "2026", "year:2026:1": "2026", "year:2026-01": "2026", "month:2026-03": "2026-03", "month:2026-3:1": "2026-03", "2026-3": "2026-03"}
+    for text, short in same_text.items():
+        assert short_period(text) == short, text
+    for text in ("2026", "2026-03", "2026-13", "2026-00", "2026-003", "month:2026", "year:2026-03", "year:2026:2", "day:2026-03-01", "ETERNITY", "Year:2026", "year: 2026", "year:2026\n", "\u0662026"):
+        assert short_period(text) == text, text
+
+
+def test_an_amount_is_read_as_javascript_has_it():
+    says = lambda value: derive_person_input({"x": {"2026": value}}, {"from": {"any": ["x"]}}, "2026")
+    assert says(79 * 10**27) is True and says(79 * 10**27 + 10**15) is None  # the first rounds to the limit, the second above it
+    assert says(10**400) is None and says(-(10**400)) is None
+    assert says(1e-29) is False and says("0." + "0" * 28 + "1") is False and says(1e-28) is True
 
 
 def test_same_follows_javascript():
@@ -79,6 +105,20 @@ def test_grammar():
     assert grammar_errors({"from": {"first": ["a", {"count": "people"}]}}, "x")
     assert grammar_errors({"from": {"first": ["a", {"sum": ["b"], "scope": "planet"}]}}, "x")
     assert fields({"from": first}) == ["housing_cost", "rent", "mortgage_payments"]
+    either = {"any": ["has_phone_expense", "phone_expense"], "scope": "spm_unit"}
+    assert grammar_errors({"from": either}, "x") == []
+    assert grammar_errors({"from": {"any": ["is_disabled", "ssi"]}}, "x") == []  # each person's own fields
+    assert grammar_errors({"from": {"any": []}}, "x")
+    for names in ("ssi", [7], ["ssi", None], [["ssi"]]):  # a list of field names, and nothing else
+        assert grammar_errors({"from": {"any": names}}, "x") and grammar_errors({"from": {"sum": names}}, "x"), names
+    assert grammar_errors({"from": either, "notes": "A telephone."}, "x") == []
+    for notes in (False, None, 7, ["A telephone."]):
+        assert grammar_errors({"from": either, "notes": notes}, "x") and grammar_errors({"from": "a", "notes": notes}, "x"), notes
+    for beside in ({"map": {"true": False}}, {"map": {"true": False}, "map_default": True}, {"period": "monthly-from-annual"}, {"round": "cents"}):
+        assert grammar_errors({"from": either, **beside}, "x"), beside  # nothing reads them there
+    assert grammar_errors({"from": {"any": ["a"], "scope": "planet"}}, "x")
+    assert grammar_errors({"from": {"first": ["a", {"any": ["b"]}]}}, "x")
+    assert fields({"from": either}) == ["has_phone_expense", "phone_expense"]
 
 
 def test_snap_reads_housing_cost_or_its_components(m):
@@ -113,9 +153,11 @@ def test_facts_checks(tmp_path):
         doc["inputs"]["member_is_us_citizen"] = {"from": "age"}
         doc["presumptions"]["x"] = {"value": True, "presumption": "because"}
         doc["inputs"]["broken"] = {"from": {"count": "cats"}}
+        doc["inputs"]["household_size"] = {"from": "spm_unit_size"}
+        doc["inputs"]["somebody_is_disabled"] = {"from": {"any": ["is_disabled"]}}
         doc["inputs"]["first_on_tax_unit"] = {"from": {"first": ["housing_cost", {"sum": ["eitc"], "scope": "spm_unit+members"}]}}
     root = facts_root(tmp_path, edit)
-    assert {"spec-grammar", "unknown-presumption", "slot-bound-twice"} <= codes(findings(load("us", root)))
+    assert {"spec-grammar", "unknown-presumption", "slot-bound-twice", "uncounted-any"} <= codes(findings(load("us", root)))
     pytest.importorskip("policyengine_us")
     from axiom_mappings.validate import policyengine_system
 
