@@ -1,6 +1,7 @@
 """The facts profile: axiom-api's grammar, one semantics in Python and TypeScript, an exact export."""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -179,11 +180,27 @@ def test_unclear_grammar():
                   {"beside": ["b"]}, {"unless_sent": []}, {"until": 3}):
         assert unclear_errors({**school, **wrong}, "x"), wrong
     assert unclear_errors({"any": ["a"], "ages": {"a": {"from": 5}}, "reason": "why"}, "x")  # an age stands in for `beside` alone
-    for more in ({"when": False}, {"when": {"not": "CITIZEN"}}, {"above": 3000}, {"from": 18, "under": 50}, {"with_others": True}, {"former": True}, {"unless": {"b": False}}, {"unless_stated": ["b"]},
+    for more in ({"when": False}, {"when": {"not": "CITIZEN"}}, {"when": {"not": "CITIZEN", "of": ["DACA"]}}, {"above": 3000, "together": True}, {"beside_no": ["b"]}, {"unless_yes": ["b"]}, {"above": 3000}, {"from": 18, "under": 50}, {"with_others": True}, {"former": True}, {"unless": {"b": False}}, {"unless_stated": ["b"]},
                  {"unless_income": ["b"]}, {"inside": ["b"]}, {"about": ["b"]}):
         assert unclear_errors({"any": ["a"], "reason": "why", **more}, "x") == [], more
-    for wrong in ({"when": True}, {"when": {"not": 1}}, {"when": {}}, {"above": "3000"}, {"from": "18"}, {"with_others": False}, {"former": 1}, {"unless": {}}, {"unless": {"b": "no"}}, {"unless_stated": "b"}, {"inside": []}):
+    for wrong in ({"when": True}, {"when": {"not": 1}}, {"when": {"not": "CITIZEN", "of": []}}, {"together": True}, {"above": 3000, "together": False}, {"beside_no": []}, {"unless_yes": "b"}, {"when": {}}, {"above": "3000"}, {"from": "18"}, {"with_others": False}, {"former": 1}, {"unless": {}}, {"unless": {"b": "no"}}, {"unless_stated": "b"}, {"inside": []}):
         assert unclear_errors({"any": ["a"], "reason": "why", **wrong}, "x"), wrong
+
+
+def test_grammar_of_a_states_own_amount_and_of_what_stands_in():
+    line = {"name": "Colorado", "above": 35, "below": 200, "amount": 165, "law": "10 CCR 2506-1 section 4.407.61"}
+    spec = {"from": {"sum": ["a"]}, "period": "monthly-from-annual", "between": {"reason": "{state} ({law})", "states": {"us-co": line}}}
+    assert grammar_errors(spec, "x") == []
+    for wrong in ({"states": {}}, {"reason": 1}, {"states": {"us-co": {**line, "below": 190}}}, {"states": {"us-co": {"name": "Colorado"}}}, {"since": 2016}):
+        assert grammar_errors({**spec, "between": {**spec["between"], **wrong}}, "x"), wrong
+    assert grammar_errors({**spec, "period": "annual"}, "x")
+    assert grammar_errors({"from": {"sum": ["a", "b"], "or": {"a": "c"}}}, "x") == []
+    for wrong in ({}, {"d": "c"}, {"a": ["c"]}, "c"):
+        assert grammar_errors({"from": {"sum": ["a", "b"], "or": wrong}}, "x"), wrong
+    near = {"any": ["a"], "asks": ["b"], "says": "text"}
+    assert grammar_errors({"from": {"any": ["y"], "not_enough": {**near, "answered_by": {"a": ["c"]}}}}, "x") == []
+    for wrong in ({}, {"a": "c"}, {"a": []}):
+        assert grammar_errors({"from": {"any": ["y"], "not_enough": {**near, "answered_by": wrong}}}, "x"), wrong
 
 
 # What SNAP's law makes of every income field that the binding names, written from 7 CFR 273.9 and not from the binding.
@@ -445,6 +462,22 @@ def test_snap_leaves_the_amount_open_where_somebody_may_not_be_a_member(m):
     assert left(**student) == left(18, **student) == left(49, **student) == ["is_full_time_college_student"]
     assert left(17, **student) == left(50, **student) == left(**student, meets_snap_work_exception=True) == left(**student, is_snap_ineligible_student=False) == []
     assert left(is_incarcerated=True) == ["is_incarcerated"] and left(is_incarcerated=False) == []
+
+
+def test_snap_says_what_to_send_and_where_or_that_nothing_can_be_sent(m):
+    doc = m.binding_set("us/snap", "facts").doc
+    for fact in doc["unclear"]:
+        sends = re.search(r"(State|Send) [^.]*`\w+`,?[^.]* (on the SPM unit|for that person)", fact["reason"])
+        assert sends or fact["reason"].endswith("This address can't calculate SNAP with {field}"), fact["any"]
+        assert not fact["reason"].endswith("."), fact["any"]  # axiom-api ends the sentence
+
+
+def test_snap_leaves_open_what_a_states_own_medical_amount_would_change(m):
+    doc = m.binding_set("us/snap", "facts").doc
+    left = lambda state, bill: [found["field"] for found in open_fields(one({"age": 70, "other_medical_expenses": bill * 12}), doc, "2026", state)]
+    for state, upper in (("us-co", 200), ("us-ca", 185)):
+        assert left(state, 36) == left(state, upper - 1) == ["other_medical_expenses"] and left(state, 35) == left(state, upper) == []
+    assert left("us-ny", 100) == []
 
 
 def test_snap_asks_for_the_amount_that_counts(m):

@@ -9,6 +9,7 @@ period-keyed values), never a simulation. Each input slot names where its value 
                                          the first SPM unit's record and its members (spm_unit+members)
           parts: {field: [fields]}       what adds up to a field, and to its parts in turn. They count where a
                                          record doesn't state the field, and never beside it
+          or: {field: field}             what counts for a member who doesn't state the first where another member does
           where: {any, ages, amounts}    only the amounts of the people for whom one of these fields says yes, by the
                                          month alone, and with a scope that has people
     from: {first: [field | sum, ...]}    the first alternative the household sends a value for the year
@@ -22,7 +23,8 @@ period-keyed values), never a simulation. Each input slot names where its value 
                                          with `any` needs a count that comes from the unit's members
           amounts: [fields]              those that hold an amount: true and yes can't be read there
           not_enough: {any, asks, says}  what the answer says where one of these fields says yes for a person, the
-                                         source doesn't, and nothing that it asks for is answered with yes or no
+                                         source doesn't, and nothing that it asks for is answered with yes or no.
+                                         answered_by: {field: [fields]}: an amount in one of them, 0 too, says it instead
           agree: true | [[fields]]       true: no amount of a month may be another than the year's, also beside another
                                          field's yes. With lists, neither may a field that says something else than the others of
                                          its list, or than a list in it, which is a part of the same cost
@@ -41,12 +43,16 @@ period-keyed values), never a simulation. Each input slot names where its value 
     above_0: true                        an amount by the month, handed on as a yes or no
     stated_as: <the input's own name>    the field of the SPM unit that states an `above_0` itself
     with: [inputs]                       handed on only beside a yes of one of these inputs
+    between: {reason, states: {jurisdiction: {name, above, below, amount, law}}}
+                                         States that take off a standard amount which their package doesn't know: a month's
+                                         costs between the two edges leave the input open
     if_needed: true                      axiom-api hands it on only where a result that is asked for reads it, and not as
                                          0 or as no: the rules take that where nothing is sent
 
 **One table.** ``at_door`` makes one table of the request for each asked month, and everything after it reads that alone.
 It holds what each field says there: the month's own value, else the year's; of an amount what the month's comes to in a
-year, in whole cents. A question for the year is one for January. ``monthly_age`` is ``age``. A group that has nobody of
+year, in whole cents. A question for the year is one for January. For the questions of SNAP ``monthly_age`` is an ``age``,
+too, and what is stated for the month goes before the year, and a person's own before the unit's. A group that has nobody of
 the SPM unit in it isn't there, and what a unit of one person states of its members is that person's. A map by the year,
 such as the income tax's, reads the whole year's amounts, and its own values in the same way.
 
@@ -55,20 +61,28 @@ be below 0 or unreadable, not add up with its parts, or stand on the unit and on
 outside the unit in it. Then nobody has said what it is, and a
 result that reads it has no value. The same goes for what ``unclear`` lists, a field of the unit for each of its members:
 
-    unclear: [{any: [fields], scope: S, reason}]     one of the fields says something other than 0 and no
-        when: false | {not: value}       it says no, or anything but the value
-        above: amount                    only above it, for something that the unit has and not gets, such as savings
+    unclear: [{any: [fields], scope: S, reason}]     one of the fields says something other than 0 and no. The reason is a
+                                         whole sentence and what to send, and where; {field} stands for the fields
+        when: false | {not: value}       it says no, or anything but the value. With ``of: [values]`` one of these, and
+                                         another text can't be read
+        above: amount                    only above it, for something that the unit has and not gets, such as savings.
+                                         together: true: what the fields and the members have together
         from: age, under: age            only from the one age on and under the other. Without an age it's 40
         with_others: true                only in a unit with more than one member
         beside: [fields], ages           only beside a yes of another field
+        beside_no: [fields]              only beside a no of the unit to one of these
         unless: {field: yes or no}       not where one of these says this
         unless_stated: [fields]          not where one of these is stated, as 0 too: it says what counts
-        unless_income: [inputs]          not where one of these inputs of the map has an amount above 0
+        unless_yes: [fields]             not where one of these says yes
+        unless_income: [inputs]          not where one of these inputs of the map has an amount above 0, or each has one
         unless_sent: [totals]            not where all of these totals are sent
         inside: [fields]                 not where one of these is stated and at least as much: it's in there
         about: [fields]                  the fields whose inputs it leaves open, where the keys above don't say it, or a
                                          variable of the map: what the variable itself comes from
         former: true                     names that PolicyEngine doesn't have, and callers send: of earlier versions, or their own
+
+An answer counts only where the calculation reads its field. An amount or a yes that stands somewhere else, and nowhere
+right, leaves open what would read it.
 
 ``remarks: [{jurisdiction, any, scope, about: [inputs], says}]`` are sentences that axiom-api adds where one of the fields
 says yes, for a result that reads one of the inputs.
@@ -113,7 +127,7 @@ def _names(value: Any) -> bool:
 
 
 def _is_sum(src: Any) -> bool:
-    return isinstance(src, dict) and set(src) <= {"sum", "scope", "parts", "where"} and _names(src.get("sum"))
+    return isinstance(src, dict) and set(src) <= {"sum", "scope", "parts", "or", "where"} and _names(src.get("sum"))
 
 
 def _is_place(src: Any) -> bool:
@@ -148,6 +162,8 @@ def _source_errors(src: dict[str, Any], where: str) -> list[str]:
             else:
                 if unreached := sorted(set(parts) - reached):
                     out.append(f"{where}: `parts` of {unreached}, which the sum doesn't read")
+    if "or" in src and (not isinstance(src["or"], dict) or not src["or"] or not set(src["or"]) <= set(src["sum"]) or not all(isinstance(v, str) for v in src["or"].values())):
+        out.append(f"{where}: `or` gives a field for one that the sum adds")
     if "where" in src:
         if not _is_any(src["where"]) or set(src["where"]) - {"any", "ages", "amounts"}:
             out.append(f"{where}: `where` has `any`, and can have `ages` and `amounts`")
@@ -159,7 +175,10 @@ def _source_errors(src: dict[str, Any], where: str) -> list[str]:
         out.append(f"{where}: `amounts` lists some of the `any` fields")
     if "not_enough" in src:
         more = src["not_enough"]
-        if not isinstance(more, dict) or set(more) != {"any", "asks", "says"} or not _names(more["any"]) or not _names(more["asks"]) or not isinstance(more["says"], str):
+        instead = more.get("answered_by", {"": [""]}) if isinstance(more, dict) else None
+        if not isinstance(instead, dict) or not instead or not all(_names(names) for names in instead.values()):
+            out.append(f"{where}: `answered_by` lists fields for a field")
+        if not isinstance(more, dict) or set(more) - {"answered_by"} != {"any", "asks", "says"} or not _names(more["any"]) or not _names(more["asks"]) or not isinstance(more["says"], str):
             out.append(f"{where}: `not_enough` lists fields in `any` and `asks`, and gives the text `says`")
     if "agree" in src and src["agree"] is not True and (
             not isinstance(src["agree"], list) or not src["agree"] or not all(_agreeing(one, src["any"]) for one in src["agree"])):
@@ -173,7 +192,7 @@ def _source_errors(src: dict[str, Any], where: str) -> list[str]:
 
 
 UNCLEAR_KEYS = {"any", "scope", "reason", "when", "above", "from", "under", "beside", "ages", "unless", "unless_stated", "unless_income",
-                "unless_sent", "inside", "about", "with_others", "former"}
+                "unless_sent", "inside", "about", "with_others", "former", "together", "beside_no", "unless_yes"}
 
 
 def unclear_errors(fact: Any, where: str) -> list[str]:
@@ -184,21 +203,23 @@ def unclear_errors(fact: Any, where: str) -> list[str]:
         out.append(f"{where}: unknown keys {sorted(unknown)}")
     out += [f"{where}: `{key}` is a number" for key in ("above", "from", "under") if key in fact and _number(fact[key]) is None]
     when, unless = fact.get("when", False), fact.get("unless", {"": True})
-    if when is not False and not (isinstance(when, dict) and set(when) == {"not"} and isinstance(when["not"], str)):
-        out.append(f"{where}: `when` is false or {{not: a text}}")
-    out += [f"{where}: `{key}` is true" for key in ("with_others", "former") if fact.get(key, True) is not True]
+    if when is not False and not (isinstance(when, dict) and set(when) - {"of"} == {"not"} and isinstance(when["not"], str) and _names(when.get("of", ["one"]))):
+        out.append(f"{where}: `when` is false or {{not: a text}}, and can list the other texts in `of`")
+    if "together" in fact and "above" not in fact:
+        out.append(f"{where}: `together` without `above`")
+    out += [f"{where}: `{key}` is true" for key in ("with_others", "former", "together") if fact.get(key, True) is not True]
     if not isinstance(unless, dict) or not unless or not all(isinstance(v, bool) for v in unless.values()):
         out.append(f"{where}: `unless` gives true or false for a field")
     if "ages" in fact and "beside" not in fact:
         out.append(f"{where}: `ages` without `beside`")
-    return out + [f"{where}: `{key}` lists fields" for key in ("beside", "unless_stated", "unless_income", "unless_sent", "inside", "about") if key in fact and not _names(fact[key])]
+    return out + [f"{where}: `{key}` lists fields" for key in ("beside", "beside_no", "unless_stated", "unless_yes", "unless_income", "unless_sent", "inside", "about") if key in fact and not _names(fact[key])]
 
 
 def grammar_errors(spec: Any, where: str) -> list[str]:
     if not isinstance(spec, dict) or "from" not in spec:
         return [f"{where}: a facts input is an object with `from`"]
     out = []
-    unknown = set(spec) - {"from", "period", "round", "map", "map_default", "notes", "unless_sent", "if_needed", "above_0", "stated_as", "with"}
+    unknown = set(spec) - {"from", "period", "round", "map", "map_default", "notes", "unless_sent", "if_needed", "above_0", "stated_as", "with", "between"}
     if unknown:
         out.append(f"{where}: unknown keys {sorted(unknown)}")
     if not isinstance(spec.get("notes", ""), str):
@@ -253,6 +274,12 @@ def grammar_errors(spec: Any, where: str) -> list[str]:
         out.append(f"{where}: `stated_as` is a field beside `above_0`")
     if spec.get("period") == "stock" and (not isinstance(src, str) or "map" in spec):
         out.append(f"{where}: a `stock` is one field")
+    if "between" in spec:
+        table = spec["between"] if isinstance(spec["between"], dict) else {}
+        states = table.get("states") if isinstance(table.get("states"), dict) else {}
+        if spec.get("period") != "monthly-from-annual" or set(table) != {"reason", "states"} or not isinstance(table["reason"], str) or not states or not all(
+                isinstance(one, dict) and set(one) == {"name", "above", "below", "amount", "law"} and one["above"] + one["amount"] == one["below"] for one in states.values()):
+            out.append(f"{where}: `between` gives a `reason` and by State `name`, `law`, `amount` and its edges: from `above` + `amount` on the costs are more")
     if "with" in spec and not _names(spec["with"]):
         out.append(f"{where}: `with` lists inputs")
     if spec.get("if_needed", True) is not True:
@@ -270,7 +297,7 @@ def field_scopes(src: Any) -> list[tuple[str, str | None]]:
         return []
     if "sum" in src:
         parts = [name for names in (src.get("parts") or {}).values() for name in names]
-        return [(name, src.get("scope", "people")) for name in (*src["sum"], *parts, *(src.get("where") or {}).get("any", []))]
+        return [(name, src.get("scope", "people")) for name in (*src["sum"], *parts, *(src.get("or") or {}).values(), *(src.get("where") or {}).get("any", []))]
     if "any" in src:
         more = src.get("not_enough") or {}
         return [(name, src.get("scope", "people")) for name in dict.fromkeys((*src["any"], *more.get("any", []), *more.get("asks", [])))]
@@ -377,23 +404,12 @@ def short_texts(record: Any) -> Any:
     return out
 
 
-def _one_age(record: Any) -> Any:
-    """PolicyEngine has the age under two names. Two different values for one period are refused (oneAge)."""
-    if not isinstance(record, dict) or not isinstance(record.get("monthly_age"), dict):
-        return record
-    more, age = {k: v for k, v in record["monthly_age"].items() if v is not None}, record["age"] if isinstance(record.get("age"), dict) else {}
-    for period, value in more.items():
-        if age.get(period) is not None and not same(age[period], value):
-            raise ValueError(f"`age` and `monthly_age` say different things for {period}. Send one of them.")
-    return {**record, "age": {**age, **more}} if more else record
-
-
 def short_household(household: dict) -> dict:
     for group, records in household.items():
         for i, record in _in_order(records).items():
             if isinstance(record, dict) and isinstance(record.get("members"), list) and any(not isinstance(one, str) for one in record["members"]):
                 raise ValueError(f"`{group}.{i}.members` has a name that isn't a text. Write each as the request names the person, such as \"1\".")
-    return {group: {i: _one_age(short_texts(record)) if group == "people" else short_texts(record) for i, record in _in_order(records).items()} for group, records in household.items()}
+    return {group: {i: short_texts(record) for i, record in _in_order(records).items()} for group, records in household.items()}
 
 
 def _first(group: Any) -> Any:
@@ -487,6 +503,7 @@ class Said(NamedTuple):
     others: list[Any]  # without a value for the month: those for the other months of the year, or of no period
     value: Any  # the first, also one for another period, for what is taken as it stands
     ages: tuple[float, float] | None = None  # of an age: the youngest and the oldest that somebody can be in the month
+    open: str | None = None  # why it stays open where the two differ, if not for another month
 
 
 class Record(NamedTuple):
@@ -504,10 +521,11 @@ def _is_near(one: float, other: float, times: int = 1) -> bool:
     return abs(one - other) < 6 * times
 
 
-def _cents(value: Any, times: int) -> float | str | None:
-    """The amount in whole cents, None for a no, and "unreadable" for what is no amount."""
+def _cents(value: Any, times: int, money: bool) -> float | str | None:
+    """The amount in whole cents, None for a no, and "unreadable" for what is no amount. A yes is one where the field takes
+    an amount alone, and elsewhere an answer."""
     amount = _amount(value)
-    return None if value is None or _is_no(value) else "unreadable" if amount is None else float(_js_round(amount * times))
+    return None if value is None or _is_no(value) or not money and amount is None and _plain_boolean(value) is not None else "unreadable" if amount is None else float(_js_round(amount * times))
 
 
 def _added(numbers: list[float]) -> float:
@@ -539,7 +557,7 @@ def _say(periods: Any, asked: Asked, money: bool = False) -> Said | None:
     own = None if asked.yearly else stated.get(asked.month)
     sent = year if own is None else own
     others = [*months, *without] if sent is None else []
-    mine, of_year, whole = _cents(own, 1200), _cents(year, 100), _amount(year)
+    mine, of_year, whole = _cents(own, 1200, money), _cents(year, 100, money), _amount(year)
     numbers = [number for number in map(_amount, months) if number is not None]
     if mine is None:
         amount = of_year if of_year is not None else "elsewhere" if any((money or _amount(one) is not None) and _amount(one) != 0 for one in others) else None
@@ -556,18 +574,42 @@ def _months_of(period: str) -> tuple[int, int]:
     return first, first + (1 if len(period) > 4 else 12)
 
 
-def _ages_of(periods: Any, asked: Asked, said: Said) -> tuple[float, float] | None:
-    """The ages that somebody can have in the asked month: the stated one, or what the ages for other periods leave. 5 in
-    January is no 60 in March, and a text that nobody can read leaves every age (agesOf)."""
-    ages = {k: age for k, v in (periods if isinstance(periods, dict) else {}).items() if PERIOD.fullmatch(k) and (age := _amount(v)) is not None}
+AGE_NAMES = ("age", "monthly_age")  # PolicyEngine has the age under two names
+
+
+def _ages_of(stated: list[Any], asked: Asked) -> tuple[float, float]:
+    """The ages that somebody can have in the asked month by what is stated for other periods. 5 in January is no 60 in
+    March, and a text that nobody can read leaves every age (agesOf)."""
+    ages = [(k, age) for one in stated if isinstance(one, dict) for k, v in one.items() if PERIOD.fullmatch(k) and (age := _amount(v)) is not None]
     if not ages:
-        return (-math.inf, math.inf) if said.sent is None and isinstance(periods, dict) and not asked.yearly else None
-    if (own := ages.get(asked.month, ages.get(asked.year))) is not None:
-        return own, own
+        return -math.inf, math.inf
     begin, after = _months_of(asked.month)
-    low = max(age + (begin - _months_of(k)[1]) // 12 for k, age in ages.items())
-    high = min(age - (_months_of(k)[0] - after) // 12 for k, age in ages.items())
+    low = max(age + (begin - _months_of(k)[1]) // 12 for k, age in ages)
+    high = min(age - (_months_of(k)[0] - after) // 12 for k, age in ages)
     return (-math.inf, math.inf) if low > high else (low, high)
+
+
+def _age_of(own: Any, unit: Any, asked: Asked) -> Said | None:
+    """Somebody's age for the questions of SNAP: what is stated for the month goes before what is stated for the year, and
+    the person's own before what a unit says of its only member. Two different ages for the same time leave both. The year
+    of birth alone leaves every age (ageOf)."""
+    records = [one for one in (own, unit) if isinstance(one, dict)]
+    said = [[(one, record[name]) for name in AGE_NAMES if name in record and (one := _say(record[name], asked)) is not None] for record in records]
+    for period in (asked.month, asked.year):
+        for each in said:
+            stated = [(one, periods[period]) for one, periods in each if isinstance(periods, dict) and periods.get(period) is not None and not _is_blank(periods[period])]
+            readable = [(one, value, age) for one, value in stated if (age := _amount(value)) is not None]
+            if not stated:
+                continue
+            (one, value), ages = (readable or stated)[0][:2], [age for *_, age in readable]
+            return one._replace(sent=value, value=value, ages=(min(ages), max(ages)) if ages else None, open="two ages" if len(set(ages)) > 1 else None)
+    for each in said:
+        for one, periods in each:
+            if isinstance(periods, dict):
+                return one._replace(ages=_ages_of([periods for _, periods in each], asked))
+    if any((born := _say(record.get("birth_year"), asked)) is not None and (born.sent is not None or isinstance(record["birth_year"], dict)) for record in records):
+        return Said(None, None, None, [], None, (-math.inf, math.inf), "birth year")
+    return None
 
 
 def at_door(household: dict, doc: dict[str, Any], asked: Asked) -> Plain:
@@ -595,11 +637,21 @@ def at_door(household: dict, doc: dict[str, Any], asked: Asked) -> Plain:
                 if name == "members" or (doc.get("reviewed") and name not in named and (name in checked or group not in ("people", "spm_units"))):
                     continue
                 if (said := _say(periods, asked, name in money)) is not None:
-                    says[name] = said._replace(ages=_ages_of(periods, asked, said)) if name == "age" else said
+                    says[name] = said
             plain[group][i] = Record(members, says)
+    if asked.yearly:
+        return plain
     # A unit of one person is that person.
     unit, members = _first(plain.get("spm_units")), _spm_unit_members(plain)
-    if unit and len(members) == 1 and (unit.members is None or len(unit.members) == 1):
+    only = members[0] if unit and len(members) == 1 and (unit.members is None or len(unit.members) == 1) else None
+    for i, person in (plain.get("people") or {}).items():
+        age = _age_of(household["people"][i], _first(household["spm_units"]) if person is only else None, asked)
+        for one in [person, *([unit] if person is only else [])]:
+            for name in (*AGE_NAMES, "birth_year"):
+                one.says.pop(name, None)
+        if age:
+            person.says["age"] = age
+    if only:
         for name in _shared(doc):
             if name in unit.says and name not in members[0].says:
                 members[0].says[name] = unit.says.pop(name)
@@ -631,11 +683,11 @@ def _is_unread(said: Said | None) -> bool:
 def _age_in(said: Said | None, lowest: float = 0, below: float = math.inf) -> bool | str | None:
     """Whether somebody is from the one age on and under the other. None without an age (ageIn)."""
     if said is None or said.ages is None:
-        return None
+        return "unreadable" if _is_unread(said) else None
     low, high = said.ages
     if low >= lowest and high < below:
         return True
-    return False if high < lowest or low >= below else "elsewhere"
+    return False if high < lowest or low >= below else said.open or "elsewhere"
 
 
 Amount = tuple[float | None, list[dict[str, Any]]]  # by the year, None where nothing is stated; and what stays open
@@ -677,7 +729,17 @@ def _sum_of(household: Plain, source: dict[str, Any]) -> Amount:
     state one, a 0 included, nobody has said which counts (sumOf)."""
     if source.get("where"):
         return _sum_where(household, source)
-    amounts = [[_amount_of(record, name, source.get("parts")) for name in source["sum"]] for record in _sum_records(household, source)]
+    records, other = _sum_records(household, source), source.get("or", {})
+    unit = records[0] if source.get("scope") == "spm_unit+members" else None
+
+    def states(record: Record | None, name: str) -> bool:
+        return (said := _at(record, name)) is not None and said.amount is not None
+
+    def instead(record: Record | None, name: str) -> str:
+        # Another field stands in for a member who doesn't state this one, where another member does.
+        return other[name] if name in other and record is not unit and not states(record, name) and not states(unit, name) and any(states(one, name) for one in records) else name
+
+    amounts = [[_amount_of(record, instead(record, name), source.get("parts")) for name in source["sum"]] for record in records]
     twice = []
     if source.get("scope") == "spm_unit+members":
         for i, name in enumerate(source["sum"]):
@@ -693,6 +755,12 @@ def _sum_where(household: Plain, source: dict[str, Any]) -> Amount:
     the unit is, nobody has said (sumWhere)."""
     everybody, records, amounts = list((household.get("people") or {}).values()), _sum_records(household, source), []
     says = {id(r): _any_of([r], source["where"]) for r in records if any(r is person for person in everybody)}
+
+    def its_names(record: Record, field: str) -> list[str]:
+        # The field, or its parts where the record states those alone.
+        parts, said = [one for part in source.get("parts", {}).get(field, []) for one in its_names(record, part)], _at(record, field)
+        return parts if parts and (said is None or said.amount is None) else [field] if said else []
+
     for record in records:
         each = [(name, _amount_of(record, name, source.get("parts"))) for name in source["sum"]]
         stated, (yes, left) = [name for name, (value, found) in each if value or found], says.get(id(record), (None, None))
@@ -701,7 +769,7 @@ def _sum_where(household: Plain, source: dict[str, Any]) -> Amount:
         elif left is not None:
             amounts.append((None, left))
         else:
-            amounts.append((None, [_open(name, "of the unit") for name in stated] if any(y or o for y, o in says.values()) else []))
+            amounts.append((None, [_open(one, "of the unit") for name in stated for one in its_names(record, name)] if any(y or o for y, o in says.values()) else []))
     return _together(amounts)
 
 
@@ -769,7 +837,7 @@ def _is_above_0(household: Plain, spec: dict[str, Any], amount: Amount) -> tuple
             records = [_first_record_with(household, one)] if isinstance(one, str) else _sum_records(household, one)
             names += [name for name in _read_by({"from": one}) if any(isinstance(own.amount, float) and (own.amount > 0) is yes for record in records if (own := _at(record, name)))]
     before = _read_by({"from": every[0]})[0]
-    return None, [*found, _open(field, f"`{names[0]}` says otherwise about the same cost" + ("" if names[0] == before else f". State `{before}` instead"))]
+    return None, [*found, _open(field, f"`{names[0]}` says otherwise about the same cost" + (". State one of them" if names[0] == before else f". State `{before}` instead"))]
 
 
 def is_not_enough(person: dict, spec: dict[str, Any], asked: Asked | str) -> bool:
@@ -777,7 +845,10 @@ def is_not_enough(person: dict, spec: dict[str, Any], asked: Asked | str) -> boo
     or no. An amount of $0 is no such answer (isNotEnough)."""
     source, person = spec["from"], at_door({"people": {"one": person}}, {}, _month(asked))["people"]["one"]
     more = source.get("not_enough") if isinstance(source, dict) else None
-    return more is not None and not _any_of([person], source)[0] and _any_of([person], {"any": more["any"]})[0] is True \
+    if more is None:
+        return False
+    told = [name for name in more["any"] if any((said := _at(person, one)) is not None and isinstance(said.amount, (int, float)) for one in more.get("answered_by", {}).get(name, []))]
+    return not _any_of([person], source)[0] and _any_of([person], {"any": [name for name in more["any"] if name not in told]})[0] is True \
         and all(isinstance(_answer_of(said := _at(person, name)), (str, type(None))) or _amount(said.sent) is not None for name in more["asks"])
 
 
@@ -796,14 +867,14 @@ def _any_of(records: list[Record | None], source: dict[str, Any]) -> tuple[bool 
                 stated = "two" if source.get("agree") and money == "two" else _answer_of(own)
             if stated is None and bounds:
                 field, age = "age", _at(record, "age")
-                stated = "unreadable" if _is_unread(age) else _age_in(age, bounds.get("from", 0), bounds.get("below", math.inf))
+                stated = _age_in(age, bounds.get("from", 0), bounds.get("below", math.inf))
             if isinstance(stated, str):
                 found.append(_open(field, stated))
             elif stated is not None:
                 answers.append((field, stated))
     yes, agree = any(said for _, said in answers) if answers else None, source.get("agree")
     if yes:
-        found = [one for one in found if agree and one["why"] == "two"]
+        found = [one for one in found if agree and one["why"] in ("two", "elsewhere")]
     return yes, found + ([one for names in agree for one in _agreed(answers, names)[1]] if isinstance(agree, list) else [])
 
 
@@ -814,11 +885,12 @@ def _agreed(answers: list[tuple[str, bool]], names: list[Any]) -> tuple[tuple[st
     parts = [_agreed(answers, part) for part in names if not isinstance(part, str)]
     yes, no = next((one for one in own if one[1]), None), next((one for one in own if not one[1]), None)
     part = next((said for said, _ in parts if said and said[1]), None)
-    none = parts[0][0] if parts and all(said and not said[1] for said, _ in parts) else None
+    # One part alone is never said to be the whole.
+    none = parts[0][0] if len(parts) > 1 and all(said and not said[1] for said, _ in parts) else None
     found = [one for _, more in parts for one in more]
     against = (no, yes or part) if no and (yes or part) else (none, yes) if yes and none else None
     if against:
-        found.append(_open(against[0][0], f"`{against[1][0]}` says otherwise about the same cost"))
+        found.append(_open(against[0][0], f"`{against[1][0]}` says otherwise about the same cost. State one of them"))
     return yes or no or part or none, found
 
 
@@ -869,7 +941,7 @@ def _of_nobody(household: Plain, source: dict[str, Any]) -> list[dict[str, Any]]
         for name in source["any"]:
             yes, left = _any_of([person], {**source, "any": [name]})
             own = _answer_of(_at(person, name)) is not None
-            found += [_open(name if own else "age", "its SPM unit doesn't name its `members`")] if yes else left
+            found += [_open(name if own else "age", "the SPM unit doesn't name its `members`, and it's about one of them. List them in the `members` of the SPM unit")] if yes else left
     return found
 
 
@@ -881,19 +953,99 @@ def _sends_all(household: Plain, names: list[str] | None) -> bool:
 AGE_WITHOUT_ONE = 40  # PolicyEngine's age of a person whose age the request doesn't have
 
 
-def _unclear_fields(household: Plain, doc: dict[str, Any], fact: dict[str, Any]) -> list[dict[str, Any]]:
+class Place(NamedTuple):
+    """Where the calculation reads a field: an answer counts there alone. ``total``: the unit's own, else that of the one
+    other group that states it."""
+    records: list[Record]
+    kinds: set[str]
+    total: bool
+
+
+def _places_of(household: Plain, doc: dict[str, Any]) -> dict[str, Place]:
+    """Of every field, the records in which the calculation reads it. The age and the place in the State have readers of
+    their own (placesOf)."""
+    places: dict[str, Place] = {}
+    unit = _first(household.get("spm_units"))
+
+    def add(names: Any, kinds: set[str], records: list[Record | None], total: bool = False) -> None:
+        for name in names:
+            known = places.get(name, Place([], set(), False))
+            places[name] = Place([*known.records, *(one for one in records if one is not None and not any(one is other for other in known.records))], known.kinds | kinds, known.total or total)
+
+    def in_scope(names: Any, source: dict[str, Any]) -> None:
+        scope = source.get("scope")
+        add(names, {"spm_unit": {"unit"}, "tax_unit": {"tax unit"}, "household": {"home"}, "spm_unit+members": {"unit", "person"}}.get(scope, {"person"}),
+            list((household.get("tax_units") or {}).values()) if scope == "tax_unit" else _sum_records(household, source))
+
+    groups = [unit, *(one for group in UNIT_GROUPS[1:] for one in (household.get(group) or {}).values())]
+    for spec in (doc.get("inputs") or {}).values():
+        for source in spec["from"]["first"] if isinstance(spec["from"], dict) and "first" in spec["from"] else [spec["from"]]:
+            if isinstance(source, str):
+                if spec.get("period") == "stock":
+                    add([source], {"unit"}, [unit])
+                elif _is_monthly(spec):
+                    add([source], {"unit"}, groups, True)
+            elif "sum" in source or "any" in source:
+                more = source.get("not_enough") or {}
+                in_scope([*_read_by({"from": source}), *more.get("any", []), *more.get("asks", [])], source)
+        if "stated_as" in spec:
+            add([spec["stated_as"]], {"unit"}, [unit])
+    add(doc.get("overrides") or {}, {"unit"}, groups, True)
+    for fact in [*(doc.get("unclear") or []), *(doc.get("remarks") or [])]:
+        in_scope(fact["any"], fact)
+    for name in (*AGE_NAMES, "birth_year"):
+        places[name] = Place(_spm_unit_members(household), {"person"}, False)
+    return places
+
+
+def _is_said(said: Said | None) -> bool:
+    """Whether a field has an answer or an amount for the month, 0 and no among them (isSaid)."""
+    return said is not None and (isinstance(said.amount, (int, float)) or said.amount == "two" or isinstance(_answer_of(said), bool))
+
+
+def _is_stated_at(places: dict[str, Place], name: str) -> bool:
+    return name in places and any(_is_said(_at(one, name)) for one in places[name].records)
+
+
+def _misplaced(household: Plain, doc: dict[str, Any], places: dict[str, Place]) -> list[dict[str, Any]]:
+    """The amounts and the yeses that stand where nothing reads them, and nowhere else (misplaced)."""
+    if not doc.get("reviewed"):
+        return []
+    # A status is no amount, and what the household owns matters above a limit.
+    other = {name for fact in doc.get("unclear") or [] if fact.get("when", True) is not True or "above" in fact for name in fact["any"]}
+    found, unit = [], _first(household.get("spm_units"))
+    groups = [one for group, records in household.items() if group not in ("people", "spm_units") for one in records.values()]
+    for record in [unit, *_spm_unit_members(household), *groups]:
+        for name, said in (record.says if record else {}).items():
+            place = places.get(name)
+            if place is None or name in other or any(record is one for one in place.records) or _is_stated_at(places, name):
+                continue
+            limit = next((fact["above"] for fact in doc.get("unclear") or [] if "above" in fact and name in fact.get("unless_stated", [])), 0)
+            if abs(said.amount) <= limit * 1200 if isinstance(said.amount, (int, float)) else said.amount is None and _answer_of(said) not in (True, "elsewhere"):
+                continue
+            kinds = place.kinds
+            found.append(_open(name, "place: " + (("either" if "person" in kinds else "unit") if "unit" in kinds else "person" if "person" in kinds else "home" if "home" in kinds else "tax unit")))
+    return found
+
+
+def _unclear_fields(household: Plain, doc: dict[str, Any], fact: dict[str, Any], places: dict[str, Place]) -> list[dict[str, Any]]:
     """What the request states and nothing can be calculated with (unclearFields)."""
     incomes = [doc["inputs"][name] for name in fact.get("unless_income", [])]
-    if _sends_all(household, fact.get("unless_sent")) or any((_total_of(household, name)[0] or 0) > 0 for spec in incomes for name in spec.get("unless_sent", [])):
+
+    def are_told(kinds: list[list[float | None]]) -> bool:
+        # One amount above 0 says what counts, and so does a 0 of each kind.
+        numbers = [[value for value in values if value is not None] for values in kinds]
+        return bool(numbers) and (any(value > 0 for values in numbers for value in values) or all(numbers))
+
+    if _sends_all(household, fact.get("unless_sent")) or are_told([[_total_of(household, name)[0] for name in spec.get("unless_sent", [])] for spec in incomes]):
         return []
     when, lowest, below = fact.get("when", True), fact.get("from", 0), fact.get("under", math.inf)
 
     def marks(value: Any) -> bool | None:
+        if isinstance(when, dict):
+            return False if same(value, when["not"]) else True if "of" not in when or value in when["of"] else None
         plain = _plain_boolean(value)
-        return not same(value, when["not"]) if isinstance(when, dict) else None if plain is None else plain is when
-
-    def is_said(said: Said | None) -> bool:
-        return said is not None and (said.ages is not None or isinstance(said.amount, float) or said.amount == "two" or isinstance(_answer_of(said), bool))
+        return None if plain is None else plain is when
 
     def is_stated(said: Said | None) -> bool:
         # A value that can't be read could be one that counts.
@@ -906,26 +1058,45 @@ def _unclear_fields(household: Plain, doc: dict[str, Any], fact: dict[str, Any])
         return marked is True or isinstance(marked, str)
 
     def cannot_be_read(said: Said | None) -> bool:
-        return _is_unread(said) if "above" in fact else not isinstance(when, dict) and _answer_of(said) == "unreadable"
+        return _is_unread(said) if "above" in fact else (_read_as(said, marks, bool) if isinstance(when, dict) else _answer_of(said)) == "unreadable"
 
     def is_inside(part: Said | None, whole: Said | None) -> bool:
+        # The whole of March has March's part in it, also where the part is stated for another month.
+        if part is not None and whole is not None and part.amount == "elsewhere" and isinstance(whole.amount, (int, float)):
+            return whole.amount > 0
         return part is not None and whole is not None and isinstance(part.amount, (int, float)) and isinstance(whole.amount, (int, float)) \
             and (whole.amount > part.amount or _is_near(whole.amount, part.amount))
 
     def has_income(one: Record | None) -> bool:
-        return any((_amount_of(one, name, spec["from"].get("parts"))[0] or 0) > 0 for spec in incomes for name in spec["from"]["sum"])
+        return are_told([[_amount_of(one, name, spec["from"].get("parts"))[0] for name in spec["from"]["sum"]] for spec in incomes])
+
+    def counts(one: Record | None, name: str) -> bool:
+        return one is not None and (name not in places or any(one is other for other in places[name].records))
 
     unit, members, found = _first(household.get("spm_units")), _spm_unit_members(household), []
     if "with_others" in fact and len(unit.members if unit and unit.members is not None else members) < 2:
         return []
+    if "beside_no" in fact and not any(_answer_of(_at(unit, name)) is False for name in fact["beside_no"]):
+        return []
+    settled = fact.get("unless_stated", [])
+    if "together" in fact:
+        # What stands on the unit is all of it, or its members' together is.
+        def worth(one: Record | None, name: str) -> float:
+            return max(0, (_amount(said.sent) if (said := _at(one, name)) else None) or 0)
+
+        most = max(sum(worth(one, name) for one in records for name in fact["any"]) for records in ([unit], members))
+        return [] if any(_is_stated_at(places, name) for name in settled) or most <= fact["above"] else \
+            [_open(name, fact["reason"]) for name in fact["any"] if any(worth(one, name) > 0 for one in (unit, *members))]
     for record in list((household.get("tax_units") or {}).values()) if fact.get("scope") == "tax_unit" else _sum_records(household, fact):
         # What stands on the unit can be any member's, and a member's amount can stand on the unit.
         own = any(record is person for person in members)
         near = [record, unit] if own else [record, unit, *members]
-        if any(is_said(_at(one, name)) for one in near for name in fact.get("unless_stated", [])) or any(map(has_income, near)):
+        if any(_total_of(household, name)[0] is not None if name in places and places[name].total else any(counts(one, name) and _is_said(_at(one, name)) for one in near) for name in settled):
+            continue
+        if any(counts(one, name) and _any_of([one], {"any": [name]})[0] for one in near for name in fact.get("unless_yes", [])) or any(map(has_income, near)):
             continue
         stated = [name for name in fact["any"] if is_stated(_at(record, name))
-                  and not any(is_inside(_at(record, name), _at(one, whole)) for one in near for whole in fact.get("inside", []))]
+                  and not any(counts(one, whole) and is_inside(_at(record, name), _at(one, whole)) for one in near for whole in fact.get("inside", []))]
         for person in ([record] if own else members or [record]) if stated else []:
             in_range = _age_in(_at(person, "age"), lowest, below) if "from" in fact or "under" in fact else True
             in_range = lowest <= AGE_WITHOUT_ONE < below if in_range is None else in_range
@@ -963,16 +1134,16 @@ def _amounts(doc: dict[str, Any]) -> set[str]:
             found |= set(source.get("amounts") or []) if isinstance(source, dict) and "any" in source else set()
             continue
         for one in source["first"] if isinstance(source, dict) and "first" in source else [source]:
-            found |= {one} if isinstance(one, str) else {*one["sum"], *(name for names in (one.get("parts") or {}).values() for name in names),
+            found |= {one} if isinstance(one, str) else {*one["sum"], *(name for names in (one.get("parts") or {}).values() for name in names), *(one.get("or") or {}).values(),
                                                          *((one.get("where") or {}).get("amounts") or [])} if "sum" in one else set()
     return found
 
 
 def _named(doc: dict[str, Any]) -> set[str]:
     """Every field that a map names, but for those in ``reviewed`` (namesIn)."""
-    return {"age", "monthly_age", *(doc.get("overrides") or {}), *(name for remark in doc.get("remarks") or [] for name in remark["any"]),
+    return {*AGE_NAMES, "birth_year", *(doc.get("overrides") or {}), *(name for remark in doc.get("remarks") or [] for name in remark["any"]),
             *(name for spec in (doc.get("inputs") or {}).values() for name in (*reads(spec), *fields(spec), *spec.get("unless_sent", []))),
-            *(name for fact in doc.get("unclear") or [] for key in ("any", "beside", "unless", "unless_stated", "unless_sent", "inside") for name in fact.get(key, []))}
+            *(name for fact in doc.get("unclear") or [] for key in ("any", "beside", "beside_no", "unless", "unless_stated", "unless_yes", "unless_sent", "inside") for name in fact.get(key, []))}
 
 
 def _known(doc: dict[str, Any]) -> set[str]:
@@ -983,37 +1154,41 @@ def _known(doc: dict[str, Any]) -> set[str]:
 
 
 def _unknown_fields(household: Plain, doc: dict[str, Any]) -> list[dict[str, Any]]:
-    """The amounts that the request states and that nobody has looked at. One of the unit's totals on a person is such an
-    amount, also where it can't be read (unknownFields)."""
-    if not doc.get("reviewed"):
-        return []
-    named, unit, found = _named(doc), _first(household.get("spm_units")), []
-    for record in _sum_records(household, {"scope": "spm_unit+members"}):
-        for name, said in (record.says if record else {}).items():
-            total = record is not unit and name in (doc.get("overrides") or {})
-            if (name not in named or total) and said.amount not in (None, 0) and (total or said.amount != "unreadable"):
-                found.append(_open(name, "unreadable" if said.amount == "unreadable" else "unknown"))
-    return found
+    """The amounts that the request states and that nobody has looked at (unknownFields)."""
+    named = _named(doc) if doc.get("reviewed") else None
+    return [] if named is None else [_open(name, "unknown") for record in _sum_records(household, {"scope": "spm_unit+members"})
+                                     for name, said in (record.says if record else {}).items() if name not in named and said.amount not in (None, 0, "unreadable")]
 
 
 def _names_apart(household: Plain) -> tuple[list[str], list[str]]:
     """The members of the calculated unit that ``people`` doesn't have, and the people whom no unit names. Where there are
     both, one can be the other under another spelling (namesApart)."""
     people, units = household.get("people") or {}, [unit.members for unit in (household.get("spm_units") or {}).values()]
-    alone = [one for one in people if not any(one in members for members in units)] if all(members is not None for members in units) else []
+    alone = [one for one in people if not any(one in (members or []) for members in units)]
     return [one for one in (units[0] if units else None) or [] if one not in people], alone
 
 
-def open_fields(household: dict, doc: dict[str, Any], asked: Asked | str) -> list[dict[str, Any]]:
+def _between(household: Plain, spec: dict[str, Any], value: float | None, jurisdiction: str | None) -> list[dict[str, Any]]:
+    """An amount that the State's package can't take off as the State does."""
+    state = spec.get("between", {}).get("states", {}).get(jurisdiction)
+    if state is None or value is None or not state["above"] * 1200 < value < state["below"] * 1200:
+        return []
+    records, why = [_first(household.get("spm_units")), *_spm_unit_members(household)], spec["between"]["reason"].replace("{state}", state["name"]).replace("{law}", state["law"])
+    return [_open(name, why) for name in _fields_of_sum(spec["from"]) if any((said := _at(one, name)) is not None and isinstance(said.amount, (int, float)) and said.amount > 0 for one in records)]
+
+
+def open_fields(household: dict, doc: dict[str, Any], asked: Asked | str, jurisdiction: str | None = None) -> list[dict[str, Any]]:
     """The fields that leave open what a binding's variables are in the asked month, and why (openFields; axiom-api also works
-    out which results each one is about)."""
+    out which results each one is about). ``jurisdiction``: whose package calculates."""
     asked, found = asked_for(asked, doc=doc)[0] if isinstance(asked, str) else asked, []
     plain = at_door(household, doc, asked)
+    places = _places_of(plain, doc)
     for spec in (doc.get("inputs") or {}).values():
         if _sends_all(plain, spec.get("unless_sent")):
             continue
         if (amount := _amount_for(plain, spec)) is not None:
             found += _is_above_0(plain, spec, amount)[1] if spec.get("above_0") else amount[1]
+            found += _between(plain, spec, amount[0], jurisdiction)
         elif isinstance(spec["from"], dict) and "any" in spec["from"]:
             found += _any_of(_any_records(plain, spec["from"]), spec["from"])[1]
             found += _of_nobody(plain, spec["from"])
@@ -1021,7 +1196,8 @@ def open_fields(household: dict, doc: dict[str, Any], asked: Asked | str) -> lis
         if override.get("period") == "monthly-from-annual":
             found += _total_of(plain, name)[1]
     for fact in doc.get("unclear") or []:
-        found += _unclear_fields(plain, doc, fact)
+        found += _unclear_fields(plain, doc, fact, places)
+    found += _misplaced(plain, doc, places)
     found += _unknown_fields(plain, doc)
     units = list((plain.get("spm_units") or {}).values())
     if doc.get("reviewed") and len(units) > 1 and units[0].members is None:
@@ -1029,6 +1205,11 @@ def open_fields(household: dict, doc: dict[str, Any], asked: Asked | str) -> lis
     if doc.get("reviewed") and all(_names_apart(plain)):
         found.append(_open("members", "other names"))
     return [one for i, one in enumerate(found) if one not in found[:i]]
+
+
+def _fields_of_sum(source: dict[str, Any]) -> list[str]:
+    """Every amount a sum can read: its own fields, the parts of a total, and what stands in for one (fieldsOfSum)."""
+    return [*source["sum"], *(name for names in (source.get("parts") or {}).values() for name in names), *(source.get("or") or {}).values()]
 
 
 def _read_by(spec: dict[str, Any]) -> list[str]:
@@ -1044,7 +1225,7 @@ def _read_by(spec: dict[str, Any]) -> list[str]:
         return [*own, *(name for one in source["first"] for name in _read_by({"from": one}))]
     if "sum" not in source:
         return own
-    return [*own, *source["sum"], *(name for names in (source.get("parts") or {}).values() for name in names), *(_read_by({"from": source["where"]}) if source.get("where") else [])]
+    return [*own, *_fields_of_sum(source), *(_read_by({"from": source["where"]}) if source.get("where") else [])]
 
 
 def _round2(value: float) -> float:
@@ -1262,7 +1443,7 @@ def run_case(case: dict[str, Any]) -> Any:
 
 def _run_for(case: dict[str, Any], asked: Asked) -> Any:
     if case["kind"] == "open":
-        return open_fields(case["household"], case, asked)
+        return open_fields(case["household"], case, asked, case.get("jurisdiction"))
     if case["kind"] == "unit":
         return extract_facts(case["household"], case["inputs"], asked)
     if case["kind"] == "remark":
@@ -1340,6 +1521,8 @@ def checks(m, bs, *, system=None, corpus=None) -> list[tuple[str, str, str, str]
         for name in fact.get("unless_income") or []:
             if name not in inputs or not _is_monthly(inputs[name]):
                 out.append(("error", "unknown-input", f"{base} unclear[{i}]", f"`unless_income` names {name}, which is no monthly input here"))
+        if unread := sorted(set(fact.get("beside_no") or []) - {name for slot, spec in inputs.items() if not grammar_errors(spec, slot) for name in fields(spec)}):
+            out.append(("error", "unknown-field", f"{base} unclear[{i}]", f"`beside_no` names {unread}, which no input here reads"))
     reviewed = doc.get("reviewed") or {}
     checked = [name for group in reviewed.values() for name in group["names"]]
     elsewhere = _known({**doc, "reviewed": {}}) if not out else set()
@@ -1377,7 +1560,7 @@ def checks(m, bs, *, system=None, corpus=None) -> list[tuple[str, str, str, str]
             if unclear_errors(fact, ""):
                 continue
             scope, at = fact.get("scope", "people"), f"{base} unclear[{i}]"
-            for name in (*fact["any"], *(name for key in ("beside", "unless", "unless_stated", "inside", "about") for name in fact.get(key, []))):
+            for name in (*fact["any"], *(name for key in ("beside", "unless", "unless_stated", "unless_yes", "inside", "about") for name in fact.get(key, []))):
                 if "former" in fact and name in fact["any"]:
                     if name in variables:
                         out.append(("error", "pe-variable-not-former", at, f"PolicyEngine has {name}"))

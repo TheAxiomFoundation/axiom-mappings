@@ -202,6 +202,7 @@
         "any": [
           "is_usda_elderly",
           "is_usda_disabled",
+          "is_fully_disabled_service_connected_veteran",
           "receives_ssi",
           "ssi",
           "ssi_reported",
@@ -232,7 +233,6 @@
             "social_security",
             "months_receiving_social_security_disability",
             "is_permanently_disabled_veteran",
-            "is_fully_disabled_service_connected_veteran",
             "is_surviving_spouse_of_disabled_veteran",
             "is_surviving_child_of_disabled_veteran",
             "ca_state_supplement",
@@ -248,17 +248,24 @@
           "asks": [
             "is_usda_disabled"
           ],
+          "answered_by": {
+            "social_security": [
+              "social_security_disability",
+              "social_security_disability_reported"
+            ]
+          },
           "says": "The request states a disability, or a benefit that can be for one, and not whether it meets SNAP's definition (7 USC 2012(j)). The calculation takes it as not meeting it. `is_usda_disabled` as true or false says whether it does. For somebody who is 60 or older or has such a disability, SNAP can count more of the housing and medical costs, and another income limit can apply."
         }
       },
       "if_needed": true,
-      "notes": "A member of 60 or older, or with a disability under 7 USC 2012(j). A sent is_usda_elderly goes before the age."
+      "notes": "A member of 60 or older, or with a disability under 7 USC 2012(j), such as a veteran's that is rated total. A sent is_usda_elderly goes before the age."
     },
     "household_entitled_to_excess_medical_deduction": {
       "from": {
         "any": [
           "is_usda_elderly",
           "is_usda_disabled",
+          "is_fully_disabled_service_connected_veteran",
           "receives_ssi",
           "ssi",
           "ssi_reported",
@@ -298,6 +305,7 @@
           "any": [
             "is_usda_elderly",
             "is_usda_disabled",
+            "is_fully_disabled_service_connected_veteran",
             "receives_ssi",
             "ssi",
             "ssi_reported",
@@ -321,6 +329,25 @@
       "period": "monthly-from-annual",
       "round": "cents",
       "if_needed": true,
+      "between": {
+        "reason": "{state} takes off a standard amount for medical costs of this size ({law}), and this address can't calculate it yet",
+        "states": {
+          "us-co": {
+            "name": "Colorado",
+            "above": 35,
+            "below": 200,
+            "amount": 165,
+            "law": "10 CCR 2506-1 section 4.407.61"
+          },
+          "us-ca": {
+            "name": "California",
+            "above": 35,
+            "below": 185,
+            "amount": 150,
+            "law": "CDSS ACL 26-04"
+          }
+        }
+      },
       "notes": "The bills of senior and disabled members. The packages take off the $35 a month that the law leaves out."
     },
     "total_medical_expenses": {
@@ -340,6 +367,7 @@
           "any": [
             "is_usda_elderly",
             "is_usda_disabled",
+            "is_fully_disabled_service_connected_veteran",
             "receives_ssi",
             "ssi",
             "ssi_reported",
@@ -363,6 +391,25 @@
       "period": "monthly-from-annual",
       "round": "cents",
       "if_needed": true,
+      "between": {
+        "reason": "{state} takes off a standard amount for medical costs of this size ({law}), and this address can't calculate it yet",
+        "states": {
+          "us-co": {
+            "name": "Colorado",
+            "above": 35,
+            "below": 200,
+            "amount": 165,
+            "law": "10 CCR 2506-1 section 4.407.61"
+          },
+          "us-ca": {
+            "name": "California",
+            "above": 35,
+            "below": 185,
+            "amount": 150,
+            "law": "CDSS ACL 26-04"
+          }
+        }
+      },
       "notes": "The bills of senior and disabled members. The packages take off the $35 a month that the law leaves out."
     },
     "snap_allowable_monthly_child_support_payments": {
@@ -396,6 +443,9 @@
             "sum": [
               "childcare_expenses"
             ],
+            "or": {
+              "childcare_expenses": "pre_subsidy_childcare_expenses"
+            },
             "scope": "spm_unit+members"
           },
           {
@@ -414,7 +464,7 @@
       },
       "period": "monthly-from-annual",
       "round": "cents",
-      "notes": "PolicyEngine's childcare_expenses is what is left of the bill after subsidies, and only what nobody else has paid can be deducted (7 CFR 273.9(d)(4)). The bill before subsidies stands in where it isn't sent. The packages take one of dependent_care_deduction, snap_allowable_monthly_dependent_care_expenses and dependent_care_expenses_paid."
+      "notes": "PolicyEngine's childcare_expenses is what is left of the bill after subsidies, and only what nobody else has paid can be deducted (7 CFR 273.9(d)(4)). The bill before subsidies stands in where it isn't sent, child by child. The packages take one of dependent_care_deduction, snap_allowable_monthly_dependent_care_expenses and dependent_care_expenses_paid."
     },
     "snap_allowable_monthly_dependent_care_expenses": {
       "from": {
@@ -423,6 +473,9 @@
             "sum": [
               "childcare_expenses"
             ],
+            "or": {
+              "childcare_expenses": "pre_subsidy_childcare_expenses"
+            },
             "scope": "spm_unit+members"
           },
           {
@@ -441,7 +494,7 @@
       },
       "period": "monthly-from-annual",
       "round": "cents",
-      "notes": "PolicyEngine's childcare_expenses is what is left of the bill after subsidies, and only what nobody else has paid can be deducted (7 CFR 273.9(d)(4)). The bill before subsidies stands in where it isn't sent. The packages take one of dependent_care_deduction, snap_allowable_monthly_dependent_care_expenses and dependent_care_expenses_paid."
+      "notes": "PolicyEngine's childcare_expenses is what is left of the bill after subsidies, and only what nobody else has paid can be deducted (7 CFR 273.9(d)(4)). The bill before subsidies stands in where it isn't sent, child by child. The packages take one of dependent_care_deduction, snap_allowable_monthly_dependent_care_expenses and dependent_care_expenses_paid."
     },
     "dependent_care_expenses_paid": {
       "from": {
@@ -450,6 +503,9 @@
             "sum": [
               "childcare_expenses"
             ],
+            "or": {
+              "childcare_expenses": "pre_subsidy_childcare_expenses"
+            },
             "scope": "spm_unit+members"
           },
           {
@@ -468,7 +524,7 @@
       },
       "period": "monthly-from-annual",
       "round": "cents",
-      "notes": "PolicyEngine's childcare_expenses is what is left of the bill after subsidies, and only what nobody else has paid can be deducted (7 CFR 273.9(d)(4)). The bill before subsidies stands in where it isn't sent. The packages take one of dependent_care_deduction, snap_allowable_monthly_dependent_care_expenses and dependent_care_expenses_paid."
+      "notes": "PolicyEngine's childcare_expenses is what is left of the bill after subsidies, and only what nobody else has paid can be deducted (7 CFR 273.9(d)(4)). The bill before subsidies stands in where it isn't sent, child by child. The packages take one of dependent_care_deduction, snap_allowable_monthly_dependent_care_expenses and dependent_care_expenses_paid."
     },
     "household_has_out_of_pocket_dependent_care_expenses": {
       "from": {
@@ -477,6 +533,9 @@
             "sum": [
               "childcare_expenses"
             ],
+            "or": {
+              "childcare_expenses": "pre_subsidy_childcare_expenses"
+            },
             "scope": "spm_unit+members"
           },
           {
@@ -516,7 +575,9 @@
             [
               "has_heating_expense",
               "heating_expense",
-              "heating_expense_person"
+              [
+                "heating_expense_person"
+              ]
             ],
             [
               "has_cooling_expense"
@@ -548,7 +609,9 @@
             [
               "has_heating_expense",
               "heating_expense",
-              "heating_expense_person"
+              [
+                "heating_expense_person"
+              ]
             ],
             [
               "has_cooling_expense"
@@ -1033,7 +1096,7 @@
         "snap_earned_income",
         "snap_unearned_income"
       ],
-      "reason": "how rent counts for SNAP depends on its costs and on whether a member manages the property for at least 20 hours a week (7 CFR 273.9(b)(1)(ii)). `snap_earned_income` and `snap_unearned_income` take what counts"
+      "reason": "how rent counts for SNAP depends on its costs and on whether a member manages the property for at least 20 hours a week (7 CFR 273.9(b)(1)(ii)). Send `snap_earned_income` and `snap_unearned_income` on the SPM unit with the unit's whole countable totals, 0 where there is none"
     },
     {
       "any": [
@@ -1071,7 +1134,7 @@
         "snap_earned_income",
         "snap_unearned_income"
       ],
-      "reason": "whether and how it counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)). `snap_earned_income` and `snap_unearned_income` take what counts"
+      "reason": "whether and how income of this kind counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)). Send `snap_earned_income` and `snap_unearned_income` on the SPM unit with the unit's whole countable totals, 0 where there is none"
     },
     {
       "any": [
@@ -1091,7 +1154,7 @@
         "snap_earned_income",
         "snap_unearned_income"
       ],
-      "reason": "whether and how it counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)). `snap_earned_income` and `snap_unearned_income` take what counts"
+      "reason": "whether and how income of this kind counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)). Send `snap_earned_income` and `snap_unearned_income` on the SPM unit with the unit's whole countable totals, 0 where there is none"
     },
     {
       "any": [
@@ -1102,7 +1165,7 @@
         "snap_earned_income",
         "snap_unearned_income"
       ],
-      "reason": "whether and how it counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)). `snap_earned_income` and `snap_unearned_income` take what counts"
+      "reason": "whether and how income of this kind counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)). Send `snap_earned_income` and `snap_unearned_income` on the SPM unit with the unit's whole countable totals, 0 where there is none"
     },
     {
       "any": [
@@ -1125,7 +1188,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "a regular payment counts for SNAP and a single one doesn't (7 CFR 273.9(b)(2)(ii) and (c)(8)). `snap_unearned_income` takes what counts"
+      "reason": "a regular payment counts for SNAP and a single one doesn't (7 CFR 273.9(b)(2)(ii) and (c)(8)). Send `snap_unearned_income` on the SPM unit with the unit's whole countable total"
     },
     {
       "any": [
@@ -1142,7 +1205,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "this address reads pensions from `pension_income`, or from its taxable and its tax-exempt part"
+      "reason": "this address reads pensions from `pension_income`. State `pension_income` for that person instead, and leave {field} out"
     },
     {
       "any": [
@@ -1153,7 +1216,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "this address reads pensions from `pension_income`, or from its taxable and its tax-exempt part"
+      "reason": "this address reads pensions from `pension_income`. State `pension_income` for that person instead, and leave {field} out"
     },
     {
       "any": [
@@ -1164,7 +1227,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "this address reads a State's supplement to SSI from its own field, such as `ny_ssp`"
+      "reason": "this address reads a State's supplement to SSI from the State's own field, `ny_ssp`, `co_state_supplement` or `ca_state_supplement`. State the one of the State, such as `ny_ssp`, on the SPM unit instead, and leave {field} out"
     },
     {
       "any": [
@@ -1176,7 +1239,7 @@
       "unless_sent": [
         "snap_earned_income"
       ],
-      "reason": "it doesn't say whether the pay is in `employment_income`, too. `snap_earned_income` takes what counts"
+      "reason": "the request doesn't say whether this pay is in `employment_income`, too. Send `snap_earned_income` on the SPM unit with the unit's whole countable total"
     },
     {
       "any": [
@@ -1193,7 +1256,7 @@
       "unless_sent": [
         "snap_earned_income"
       ],
-      "reason": "this address takes the income from self-employment as what is left after the costs. `snap_earned_income` takes what counts"
+      "reason": "this address takes the income from self-employment as what is left after the costs. Send `snap_earned_income` on the SPM unit with the unit's whole countable total"
     },
     {
       "any": [
@@ -1210,7 +1273,7 @@
       "unless_sent": [
         "snap_earned_income"
       ],
-      "reason": "it doesn't say whether the tips are in the wages or in the income from self-employment. `snap_earned_income` takes what counts"
+      "reason": "the request doesn't say whether the tips are in the wages or in the income from self-employment. Send `snap_earned_income` on the SPM unit with the unit's whole countable total"
     },
     {
       "any": [
@@ -1225,7 +1288,7 @@
       "unless_sent": [
         "snap_earned_income"
       ],
-      "reason": "earnings from federal work study don't count for SNAP (7 CFR 273.9(b)(1)(vi)), and it doesn't say which earnings those are. `snap_earned_income` takes what counts"
+      "reason": "earnings from federal work study don't count for SNAP (7 CFR 273.9(b)(1)(vi)), and the request doesn't say which earnings those are. Send `snap_earned_income` on the SPM unit with the unit's whole countable total"
     },
     {
       "any": [
@@ -1253,7 +1316,7 @@
       "unless_sent": [
         "snap_earned_income"
       ],
-      "reason": "earnings of a member under 18 who goes to school don't count for SNAP if a parent or another member has parental control (7 CFR 273.9(c)(7)), which it doesn't say. Members from 5 to 17 are taken as going to school. `is_in_k12_school` as false counts their earnings, and `snap_earned_income` takes what counts"
+      "reason": "earnings of a member under 18 who goes to school don't count for SNAP if a parent or another member has parental control (7 CFR 273.9(c)(7)), which the request doesn't say. Members from 5 to 17 are taken as going to school. State `is_in_k12_school` as false for that person if that isn't so. Else send `snap_earned_income` on the SPM unit with the unit's whole countable total"
     },
     {
       "any": [
@@ -1267,7 +1330,7 @@
       "unless_stated": [
         "childcare_expenses"
       ],
-      "reason": "SNAP counts the childcare that the household pays itself (7 CFR 273.9(d)(4)), not the bill before subsidies. `childcare_expenses` takes what is left"
+      "reason": "SNAP counts the childcare that the household pays itself, not the bill before subsidies (7 CFR 273.9(d)(4)). State `childcare_expenses` on the SPM unit with what is left to pay"
     },
     {
       "any": [
@@ -1281,7 +1344,7 @@
       "unless_sent": [
         "snap_earned_income"
       ],
-      "reason": "the extra pay for overtime is in the wages already (7 CFR 273.9(b)(1)(i)). State `employment_income` as well"
+      "reason": "the extra pay for overtime is in the wages already (7 CFR 273.9(b)(1)(i)). State `employment_income` for that person as well"
     },
     {
       "any": [
@@ -1295,7 +1358,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "it is in the disability benefits already (7 CFR 273.9(b)(2)(ii)). State `disability_benefits` as well"
+      "reason": "it is in the disability benefits already (7 CFR 273.9(b)(2)(ii)). State `disability_benefits` for that person as well"
     },
     {
       "any": [
@@ -1309,7 +1372,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "it is in the interest already (7 CFR 273.9(b)(2)(v)). State `interest_income` as well"
+      "reason": "it is in the interest already (7 CFR 273.9(b)(2)(v)). State `interest_income` for that person as well"
     },
     {
       "any": [
@@ -1323,7 +1386,7 @@
         "snap_earned_income",
         "snap_unearned_income"
       ],
-      "reason": "it is in the partnership income already (7 CFR 273.9(b)(1)(ii)). State `partnership_s_corp_income` as well"
+      "reason": "whether and how income of this kind counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)). Send `snap_earned_income` and `snap_unearned_income` on the SPM unit with the unit's whole countable totals, 0 where there is none"
     },
     {
       "any": [
@@ -1338,7 +1401,7 @@
         "snap_earned_income",
         "snap_unearned_income"
       ],
-      "reason": "it is in the partnership income already (7 CFR 273.9(b)(1)(ii)). State `partnership_income` as well"
+      "reason": "whether and how income of this kind counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)). Send `snap_earned_income` and `snap_unearned_income` on the SPM unit with the unit's whole countable totals, 0 where there is none"
     },
     {
       "any": [
@@ -1351,7 +1414,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "it is in the income from the estate already (7 CFR 273.9(b)(2)(vi)). State `estate_income` as well"
+      "reason": "whether and how income of this kind counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b)(2)(vi)). Send `snap_unearned_income` on the SPM unit with the unit's whole countable total"
     },
     {
       "any": [
@@ -1371,7 +1434,7 @@
         "snap_earned_income",
         "snap_unearned_income"
       ],
-      "reason": "it is in the long-term gains already (7 CFR 273.9(b)). State `long_term_capital_gains` as well"
+      "reason": "whether and how income of this kind counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)). Send `snap_earned_income` and `snap_unearned_income` on the SPM unit with the unit's whole countable totals, 0 where there is none"
     },
     {
       "any": [
@@ -1385,7 +1448,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "it is in the unemployment compensation already (7 CFR 273.9(b)(2)(ii)). State `unemployment_compensation` as well"
+      "reason": "it is in the unemployment compensation already (7 CFR 273.9(b)(2)(ii)). State `unemployment_compensation` for that person as well"
     },
     {
       "any": [
@@ -1400,7 +1463,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "a tax choice for gains and dividends that are stated in their own fields (7 CFR 273.9(b)(2)(v)). State `dividend_income` as well"
+      "reason": "it is a tax choice for gains and dividends that have their own fields (7 CFR 273.9(b)(2)(v)). State `dividend_income` for that person as well"
     },
     {
       "any": [
@@ -1417,7 +1480,7 @@
       "unless_sent": [
         "snap_earned_income"
       ],
-      "reason": "another program's own count of income (7 CFR 273.9(b)(1)). SNAP has a count of its own, from the income itself. State the income itself, such as `employment_income`"
+      "reason": "another program's own count of income isn't what SNAP counts from, which is the income itself (7 CFR 273.9(b)(1)). State the income itself, such as `employment_income`, for that person"
     },
     {
       "any": [
@@ -1434,7 +1497,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "another program's own count of income (7 CFR 273.9(b)(2)). SNAP has a count of its own, from the income itself. State the income itself, such as `social_security`"
+      "reason": "another program's own count of income isn't what SNAP counts from, which is the income itself (7 CFR 273.9(b)(2)). State the income itself, such as `social_security`, for that person"
     },
     {
       "any": [
@@ -1451,20 +1514,21 @@
         "snap_earned_income",
         "snap_unearned_income"
       ],
-      "reason": "another program's own count of income (7 CFR 273.9(b)). SNAP has a count of its own, from the income itself. State the income itself, such as `employment_income`"
+      "reason": "another program's own count of income isn't what SNAP counts from, which is the income itself (7 CFR 273.9(b)). State the income itself, such as `employment_income`, for that person"
     },
     {
       "any": [
         "hourly_wage"
       ],
       "scope": "spm_unit+members",
-      "unless_income": [
-        "snap_gross_monthly_income"
+      "unless_stated": [
+        "employment_income",
+        "employment_income_before_lsr"
       ],
       "unless_sent": [
         "snap_earned_income"
       ],
-      "reason": "a rate of pay and no amount (7 CFR 273.9(b)(1)(i)). The wages say what counts. State `employment_income`"
+      "reason": "a rate of pay doesn't say how much the wages are (7 CFR 273.9(b)(1)(i)). State `employment_income` for that person, 0 too"
     },
     {
       "any": [
@@ -1478,7 +1542,7 @@
       "unless_sent": [
         "snap_excess_shelter_expense_deduction"
       ],
-      "reason": "the rent before help (7 CFR 273.9(d)(6)(ii)(A)). SNAP counts what the household pays. State `rent`"
+      "reason": "it is the rent before help, and SNAP counts what the household pays (7 CFR 273.9(d)(6)(ii)(A)). State `rent` for that person"
     },
     {
       "any": [
@@ -1495,7 +1559,7 @@
       "unless_sent": [
         "snap_excess_shelter_expense_deduction"
       ],
-      "reason": "a part of what the household pays on its home loan (7 CFR 273.9(d)(6)(ii)(A)). The whole payment counts. State `mortgage_payments`"
+      "reason": "interest is a part of what the household pays on its home loan, and the whole payment counts (7 CFR 273.9(d)(6)(ii)(A)). State `mortgage_payments` on the SPM unit"
     },
     {
       "any": [
@@ -1510,7 +1574,7 @@
       "unless_sent": [
         "snap_excess_shelter_expense_deduction"
       ],
-      "reason": "a part of what the household pays on its home loan (7 CFR 273.9(d)(6)(ii)(A)). The whole payment counts. State `mortgage_payments`"
+      "reason": "interest is a part of what the household pays on its home loan, and the whole payment counts (7 CFR 273.9(d)(6)(ii)(A)). State `mortgage_payments` on the SPM unit"
     },
     {
       "any": [
@@ -1525,7 +1589,7 @@
       "unless_sent": [
         "snap_excess_shelter_expense_deduction"
       ],
-      "reason": "this address reads the taxes on the home from `real_estate_taxes` (7 CFR 273.9(d)(6)(ii)(B))"
+      "reason": "this address reads the taxes on the home from `real_estate_taxes` (7 CFR 273.9(d)(6)(ii)(B)). State `real_estate_taxes` on the SPM unit"
     },
     {
       "any": [
@@ -1537,7 +1601,7 @@
         "spm_unit_pre_subsidy_childcare_expenses",
         "pre_subsidy_childcare_expenses"
       ],
-      "reason": "it doesn't say whether it is in the childcare costs already (7 CFR 273.9(d)(4)). State `childcare_expenses`"
+      "reason": "the request doesn't say whether these costs are in the childcare costs already (7 CFR 273.9(d)(4)). State `childcare_expenses` on the SPM unit"
     },
     {
       "any": [
@@ -1551,7 +1615,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))"
+      "reason": "this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii)). State `social_security_retirement` for that person"
     },
     {
       "any": [
@@ -1565,7 +1629,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))"
+      "reason": "this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii)). State `social_security_disability` for that person"
     },
     {
       "any": [
@@ -1579,7 +1643,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))"
+      "reason": "this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii)). State `social_security_survivors` for that person"
     },
     {
       "any": [
@@ -1593,7 +1657,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))"
+      "reason": "this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii)). State `social_security_dependents` for that person"
     },
     {
       "any": [
@@ -1611,7 +1675,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "this address reads TANF from `tanf` (7 CFR 273.9(b)(2)(i))"
+      "reason": "this address reads TANF from `tanf` (7 CFR 273.9(b)(2)(i)). State `tanf` on the SPM unit"
     },
     {
       "any": [
@@ -1629,7 +1693,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "TANF counts as income, and the request doesn't say how much it is (7 CFR 273.9(b)(2)(i)). State `tanf`"
+      "reason": "TANF counts as income, and the request doesn't say how much it is (7 CFR 273.9(b)(2)(i)). State `tanf` on the SPM unit"
     },
     {
       "any": [
@@ -1643,7 +1707,7 @@
       "unless_sent": [
         "snap_unearned_income"
       ],
-      "reason": "SSI counts as income, and the request doesn't say how much it is (7 CFR 273.9(b)(2)(i)). State `ssi`"
+      "reason": "SSI counts as income, and the request doesn't say how much it is (7 CFR 273.9(b)(2)(i)). State `ssi` for that person"
     },
     {
       "any": [
@@ -1655,7 +1719,7 @@
         "snap_earned_income",
         "snap_unearned_income"
       ],
-      "reason": "it doesn't say whether it is in `disability_benefits`, too, or in the wages (7 CFR 273.9(b)(2)(ii))"
+      "reason": "the request doesn't say whether this benefit is in `disability_benefits`, too, or in the wages (7 CFR 273.9(b)(2)(ii)). Send `snap_earned_income` and `snap_unearned_income` on the SPM unit with the unit's whole countable totals, 0 where there is none"
     },
     {
       "any": [
@@ -1666,7 +1730,7 @@
       "about": [
         "childcare_expenses"
       ],
-      "reason": "the care of an adult counts where a member needs it for work or training, and this address reads the care of children only (7 CFR 273.9(d)(4))"
+      "reason": "the care of an adult counts where a member needs it for work or training, and this address reads the care of children only (7 CFR 273.9(d)(4)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
@@ -1684,17 +1748,7 @@
         "snap_earned_income",
         "snap_unearned_income"
       ],
-      "reason": "it adds up income that SNAP counts in different ways (7 CFR 273.9(b)). The fields for each kind say what counts"
-    },
-    {
-      "any": [
-        "birth_year"
-      ],
-      "scope": "spm_unit+members",
-      "unless_stated": [
-        "age"
-      ],
-      "reason": "this address reads the age from `age` (7 U.S.C. 2012(j)). State `age`"
+      "reason": "a sum of incomes that SNAP counts in different ways doesn't say what counts (7 CFR 273.9(b)). Send `snap_earned_income` and `snap_unearned_income` on the SPM unit with the unit's whole countable totals, 0 where there is none"
     },
     {
       "any": [
@@ -1703,12 +1757,27 @@
       ],
       "scope": "spm_unit+members",
       "when": {
-        "not": "CITIZEN"
+        "not": "CITIZEN",
+        "of": [
+          "LEGAL_PERMANENT_RESIDENT",
+          "REFUGEE",
+          "ASYLEE",
+          "DEPORTATION_WITHHELD",
+          "CUBAN_HAITIAN_ENTRANT",
+          "CONDITIONAL_ENTRANT",
+          "PAROLED_ONE_YEAR",
+          "UNDOCUMENTED",
+          "DACA",
+          "TPS",
+          "COFA_RESIDENT",
+          "T_STATUS_OR_PRIMA_FACIE_APPLICATION",
+          "QUALIFIED_BATTERED_NONCITIZEN"
+        ]
       },
       "unless": {
         "is_snap_immigration_status_eligible": true
       },
-      "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.4 and 273.11(c)(3)). `is_snap_immigration_status_eligible` as true says that this one isn't"
+      "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.4 and 273.11(c)(3)). State `is_snap_immigration_status_eligible` as true for that person if the person counts as an eligible member"
     },
     {
       "any": [
@@ -1716,9 +1785,14 @@
       ],
       "scope": "spm_unit+members",
       "when": {
-        "not": "CITIZEN"
+        "not": "CITIZEN",
+        "of": [
+          "NON_CITIZEN_VALID_EAD",
+          "OTHER_NON_CITIZEN",
+          "NONE"
+        ]
       },
-      "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.4 and 273.6)"
+      "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.4 and 273.6). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
@@ -1727,7 +1801,7 @@
       ],
       "scope": "spm_unit+members",
       "when": false,
-      "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.4 and 273.11(c)(3))"
+      "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.4 and 273.11(c)(3)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
@@ -1738,7 +1812,7 @@
       "unless": {
         "is_snap_immigration_status_eligible": true
       },
-      "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.4(a)(6))"
+      "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.4(a)(6)). State `is_snap_immigration_status_eligible` as true for that person if the person counts as an eligible member"
     },
     {
       "any": [
@@ -1746,28 +1820,28 @@
         "is_snap_gross_test_full_income_count_alien"
       ],
       "scope": "spm_unit+members",
-      "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.11(c)(3))"
+      "reason": "a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all the same (7 CFR 273.11(c)(3)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
         "is_snap_prorated_income_member"
       ],
       "scope": "spm_unit+members",
-      "reason": "a person who is left out of the SNAP household, with a part of the income counting (7 CFR 273.11(c)(2) and (3))"
+      "reason": "the person is left out of the SNAP household, with a part of the income counting (7 CFR 273.11(c)(2) and (3)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
         "is_snap_excluded_member"
       ],
       "scope": "spm_unit+members",
-      "reason": "a person who is left out of the SNAP household (7 CFR 273.1(b)(7) and 273.11(c))"
+      "reason": "the person is left out of the SNAP household (7 CFR 273.1(b)(7) and 273.11(c)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
         "is_snap_ineligible_student"
       ],
       "scope": "spm_unit+members",
-      "reason": "the request says that this student is left out of the SNAP household (7 CFR 273.5(a))"
+      "reason": "the student is left out of the SNAP household (7 CFR 273.5(a)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
@@ -1787,7 +1861,7 @@
         "meets_snap_work_exception": true,
         "is_snap_employment_training_or_work_incentive_student": true
       },
-      "reason": "a student in higher education is left out of the SNAP household unless an exemption applies (7 CFR 273.5(a) and (b)). `is_snap_ineligible_student` as false says that one does. So does one of these as true: `meets_snap_work_exception`, `meets_snap_parent_exception`, `meets_snap_non_parent_student_exception`, `is_snap_employment_training_or_work_incentive_student`"
+      "reason": "a student who is enrolled at least half time in higher education is left out of the SNAP household unless an exemption applies (7 CFR 273.5(a) and (b)). State `is_snap_ineligible_student` as false for that person if the student is enrolled for less or an exemption applies. One of these as true says that one does: `meets_snap_work_exception`, `meets_snap_parent_exception`, `meets_snap_non_parent_student_exception`, `is_snap_employment_training_or_work_incentive_student`"
     },
     {
       "any": [
@@ -1805,7 +1879,7 @@
         "meets_snap_work_exception": true,
         "is_snap_employment_training_or_work_incentive_student": true
       },
-      "reason": "a student in higher education is left out of the SNAP household unless an exemption applies (7 CFR 273.5(a) and (b)). `is_snap_ineligible_student` as false says that one does. So does one of these as true: `meets_snap_work_exception`, `meets_snap_parent_exception`, `meets_snap_non_parent_student_exception`, `is_snap_employment_training_or_work_incentive_student`. `is_in_secondary_school` as true says that it is a school"
+      "reason": "a student who is enrolled at least half time in higher education is left out of the SNAP household unless an exemption applies (7 CFR 273.5(a) and (b)). State `is_snap_ineligible_student` as false for that person if the student is enrolled for less or an exemption applies. One of these as true says that one does: `meets_snap_work_exception`, `meets_snap_parent_exception`, `meets_snap_non_parent_student_exception`, `is_snap_employment_training_or_work_incentive_student`. `is_in_secondary_school` or `is_in_k12_school` as true says that it isn't higher education"
     },
     {
       "any": [
@@ -1816,14 +1890,14 @@
       ],
       "scope": "spm_unit+members",
       "when": false,
-      "reason": "who doesn't meet the work rules is left out of the SNAP household (7 CFR 273.7(f), 273.24(b) and 273.11(c)(1) and (2))"
+      "reason": "somebody who doesn't meet the work rules is left out of the SNAP household (7 CFR 273.7(f), 273.24(b) and 273.11(c)(1) and (2)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
         "is_snap_work_registration_noncompliant"
       ],
       "scope": "spm_unit+members",
-      "reason": "who doesn't meet the work rules is left out of the SNAP household (7 CFR 273.7(f) and 273.11(c)(1))"
+      "reason": "somebody who doesn't meet the work rules is left out of the SNAP household (7 CFR 273.7(f) and 273.11(c)(1)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
@@ -1835,21 +1909,21 @@
         "is_in_foster_care_group_home"
       ],
       "scope": "spm_unit+members",
-      "reason": "a person who lives in an institution can't be a member of a SNAP household (7 CFR 273.1(b)(7)(vi))"
+      "reason": "a person who lives in an institution can't be a member of a SNAP household (7 CFR 273.1(b)(7)(vi)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
         "is_in_foster_care"
       ],
       "scope": "spm_unit+members",
-      "reason": "a person in foster care is a boarder and a member only if the household asks for it (7 CFR 273.1(b)(4))"
+      "reason": "a person in foster care is a boarder and a member only if the household asks for it (7 CFR 273.1(b)(4)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
         "is_deceased"
       ],
       "scope": "spm_unit+members",
-      "reason": "a person who has died is no member (7 CFR 273.1(a))"
+      "reason": "a person who has died is no member (7 CFR 273.1(a)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
@@ -1860,7 +1934,7 @@
       "about": [
         "snap"
       ],
-      "reason": "the request says that the household fails a test that the amount rests on (7 CFR 273.9(a) and 273.8)"
+      "reason": "the amount rests on a test that the household fails by this (7 CFR 273.9(a) and 273.8). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
@@ -1871,7 +1945,7 @@
       "about": [
         "snap"
       ],
-      "reason": "the request says that the household fails a test that the amount rests on (7 CFR 273.8)"
+      "reason": "the amount rests on a test that the household fails by this (7 CFR 273.8). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
@@ -1882,7 +1956,7 @@
       "about": [
         "snap"
       ],
-      "reason": "the request says that the household fails a test that the amount rests on (7 CFR 273.9(a)(1))"
+      "reason": "the amount rests on a test that the household fails by this (7 CFR 273.9(a)(1)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
@@ -1893,7 +1967,7 @@
       "about": [
         "snap"
       ],
-      "reason": "the request says that the household fails a test that the amount rests on (7 CFR 273.9(a)(2))"
+      "reason": "the amount rests on a test that the household fails by this (7 CFR 273.9(a)(2)). This address can't calculate SNAP with {field}"
     },
     {
       "any": [
@@ -1906,7 +1980,7 @@
       "unless_sent": [
         "snap_excess_shelter_expense_deduction"
       ],
-      "reason": "a household without a home of its own can take a fixed deduction instead of its housing costs (7 CFR 273.9(d)(6)(i)). `snap_excess_shelter_expense_deduction` takes what counts"
+      "reason": "a household without a home of its own can take a fixed deduction instead of its housing costs (7 CFR 273.9(d)(6)(i)). Send `snap_excess_shelter_expense_deduction` on the SPM unit with what counts"
     },
     {
       "any": [
@@ -1918,7 +1992,7 @@
         "spm_unit_pre_subsidy_childcare_expenses",
         "pre_subsidy_childcare_expenses"
       ],
-      "reason": "childcare costs stand on the unit for SNAP (7 CFR 273.9(d)(4)). This field is for a tax credit. State `childcare_expenses`"
+      "reason": "it is for a tax credit, and SNAP counts what the SPM unit pays for childcare (7 CFR 273.9(d)(4)). State `childcare_expenses` on the SPM unit"
     },
     {
       "any": [
@@ -1937,6 +2011,7 @@
       "beside": [
         "is_usda_elderly",
         "is_usda_disabled",
+        "is_fully_disabled_service_connected_veteran",
         "receives_ssi",
         "ssi",
         "ssi_reported",
@@ -1951,7 +2026,7 @@
       "unless_stated": [
         "other_medical_expenses"
       ],
-      "reason": "this address reads medical costs from `other_medical_expenses` (7 CFR 273.9(d)(3))"
+      "reason": "this address reads medical costs from `other_medical_expenses` (7 CFR 273.9(d)(3)). State `other_medical_expenses` for that person"
     },
     {
       "any": [
@@ -1962,6 +2037,7 @@
       "beside": [
         "is_usda_elderly",
         "is_usda_disabled",
+        "is_fully_disabled_service_connected_veteran",
         "receives_ssi",
         "ssi",
         "ssi_reported",
@@ -1974,9 +2050,11 @@
         }
       },
       "unless_stated": [
-        "other_medical_expenses"
+        "other_medical_expenses",
+        "health_insurance_premiums",
+        "pre_tax_health_insurance_premiums"
       ],
-      "reason": "this address reads medical costs from `health_insurance_premiums` and `other_medical_expenses` (7 CFR 273.9(d)(3))"
+      "reason": "this address reads medical costs from `health_insurance_premiums` and `other_medical_expenses` (7 CFR 273.9(d)(3)). State `other_medical_expenses` for that person, without the premiums, which have their own field"
     },
     {
       "any": [
@@ -1987,6 +2065,7 @@
       "beside": [
         "is_usda_elderly",
         "is_usda_disabled",
+        "is_fully_disabled_service_connected_veteran",
         "receives_ssi",
         "ssi",
         "ssi_reported",
@@ -1999,9 +2078,10 @@
         }
       },
       "unless_stated": [
-        "health_insurance_premiums"
+        "health_insurance_premiums",
+        "pre_tax_health_insurance_premiums"
       ],
-      "reason": "this address reads premiums from `health_insurance_premiums` (7 CFR 273.9(d)(3)(iv))"
+      "reason": "this address reads premiums from `health_insurance_premiums` (7 CFR 273.9(d)(3)(iv)). State `health_insurance_premiums` for that person"
     },
     {
       "any": [
@@ -2016,14 +2096,17 @@
       "unless_stated": [
         "has_heating_cooling_expense",
         "has_heating_expense",
-        "has_cooling_expense",
         "heating_cooling_expense",
         "heating_expense"
+      ],
+      "unless_yes": [
+        "has_cooling_expense",
+        "heating_expense_person"
       ],
       "unless_sent": [
         "snap_excess_shelter_expense_deduction"
       ],
-      "reason": "it doesn't say whether the fuel heats the home, and that decides the allowance (7 CFR 273.9(d)(6)(iii)). State `has_heating_expense` as true or false"
+      "reason": "the request doesn't say whether the fuel heats the home, and that decides the allowance (7 CFR 273.9(d)(6)(iii)). State `has_heating_expense` as true or false on the SPM unit"
     },
     {
       "any": [
@@ -2039,7 +2122,7 @@
       "unless_sent": [
         "snap_excess_shelter_expense_deduction"
       ],
-      "reason": "this address works out the State's allowance from the bills that the household has, and doesn't take its amount (7 CFR 273.9(d)(6)(iii))"
+      "reason": "this address works out the State's allowance from the bills that the household has, and doesn't take its amount (7 CFR 273.9(d)(6)(iii)). Send `snap_excess_shelter_expense_deduction` on the SPM unit with what counts, or state the bills and leave {field} out"
     },
     {
       "any": [
@@ -2056,7 +2139,25 @@
       "unless_stated": [
         "snap_assets"
       ],
-      "reason": "what the household owns counts toward a limit (7 CFR 273.8(a) and (b)). SNAP's own count is `snap_assets`. State `snap_assets`"
+      "reason": "what the household owns counts toward a limit (7 CFR 273.8(a) and (b)). State `snap_assets` on the SPM unit with the countable total"
+    },
+    {
+      "any": [
+        "bank_account_assets",
+        "stock_assets",
+        "bond_assets"
+      ],
+      "scope": "spm_unit+members",
+      "above": 3000,
+      "together": true,
+      "beside_no": [
+        "snap_categorically_eligible_for_resource_exemption",
+        "snap_expanded_categorical_eligible"
+      ],
+      "unless_stated": [
+        "snap_assets"
+      ],
+      "reason": "what the household owns counts toward a limit (7 CFR 273.8(a) and (b)). State `snap_assets` on the SPM unit with the countable total"
     }
   ],
   "reviewed": {
