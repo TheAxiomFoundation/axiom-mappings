@@ -6369,7 +6369,7 @@
    "note": "nobody said what b pays in January"
   },
   {
-   "name": "open-the-next-alternative-is-stated",
+   "name": "open-a-cost-for-another-month-beside-the-next",
    "kind": "unit",
    "year": "2026",
    "asked": [
@@ -6410,9 +6410,7 @@
      "round": "cents"
     }
    },
-   "expected": {
-    "housing": 800
-   },
+   "expected": {},
    "note": "the total has no amount for March"
   },
   {
@@ -6770,7 +6768,7 @@
    "note": "never both"
   },
   {
-   "name": "sum-a-total-null-or-for-another-time-leaves-its-parts",
+   "name": "sum-a-null-total-leaves-its-parts-and-one-for-another-month-stays-open",
    "kind": "unit",
    "year": "2026",
    "asked": [
@@ -6815,9 +6813,7 @@
      "round": "cents"
     }
    },
-   "expected": {
-    "unearned": 150
-   },
+   "expected": {},
    "note": "100 + 50 in March"
   },
   {
@@ -10178,7 +10174,7 @@
    ]
   },
   {
-   "name": "unclear-not-by-a-word-that-says-neither",
+   "name": "unclear-by-a-word-that-says-neither",
    "kind": "open",
    "year": "2026",
    "household": {
@@ -10228,7 +10224,12 @@
      "reason": "r"
     }
    ],
-   "expected": []
+   "expected": [
+    {
+     "field": "x",
+     "why": "unreadable"
+    }
+   ]
   },
   {
    "name": "unclear-any-other-text",
@@ -16928,7 +16929,7 @@
    "expected": [
     {
      "field": "pays_for_care",
-     "why": "the amount that it states says otherwise"
+     "why": "`care` says otherwise about the same cost"
     }
    ]
   },
@@ -16970,7 +16971,7 @@
    "expected": [
     {
      "field": "pays_for_care",
-     "why": "the amount that it states says otherwise"
+     "why": "`care` says otherwise about the same cost"
     }
    ]
   },
@@ -19089,7 +19090,7 @@
    ]
   },
   {
-   "name": "amounts-only-there-an-empty-text-is-nothing",
+   "name": "amounts-a-blank-fact-is-nothing-either",
    "kind": "open",
    "year": "2026",
    "household": {
@@ -19131,12 +19132,7 @@
      }
     }
    },
-   "expected": [
-    {
-     "field": "is_usda_disabled",
-     "why": "unreadable"
-    }
-   ]
+   "expected": []
   },
   {
    "name": "door-a-strangers-group-is-not-there",
@@ -20500,6 +20496,1592 @@
     {
      "field": "ssi",
      "why": "twice"
+    }
+   ]
+  },
+  {
+   "name": "door-a-fact-that-cannot-be-read-stops-like-its-no",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "eligible": {
+       "2026-03": "abc"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "eligible"
+     ],
+     "scope": "spm_unit+members",
+     "when": false,
+     "reason": "why"
+    }
+   ],
+   "note": "somebody meant something, and a no would count",
+   "expected": [
+    {
+     "field": "eligible",
+     "why": "unreadable"
+    }
+   ]
+  },
+  {
+   "name": "door-an-empty-fact-is-no-answer",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "eligible": {
+       "2026-03": " "
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "eligible"
+     ],
+     "scope": "spm_unit+members",
+     "when": false,
+     "reason": "why"
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "door-a-field-that-only-stops-and-cannot-be-read",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "rental": {
+       "2026-03": "abc"
+      },
+      "royalty": {
+       "2026-03": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "rental",
+      "royalty"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "why"
+    }
+   ],
+   "note": "the reason is that nobody can read it",
+   "expected": [
+    {
+     "field": "rental",
+     "why": "unreadable"
+    },
+    {
+     "field": "royalty",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "door-what-the-household-owns-and-nobody-can-read",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "stocks": {
+       "2026-03": "abc"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "bonds": {
+       "2026-03": ""
+      },
+      "cash": {
+       "2026-03": 3000
+      }
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "stocks",
+      "bonds",
+      "cash"
+     ],
+     "scope": "spm_unit+members",
+     "above": 3000,
+     "reason": "why"
+    }
+   ],
+   "note": "above a limit it would count",
+   "expected": [
+    {
+     "field": "stocks",
+     "why": "unreadable"
+    }
+   ]
+  },
+  {
+   "name": "door-a-total-on-a-person-that-cannot-be-read",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "earned": {
+       "2026-03": "abc"
+      }
+     },
+     "b": {
+      "earned": {
+       "2026-03": 300
+      },
+      "new": {
+       "2026-03": "abc"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "income": {
+     "from": {
+      "sum": [
+       "wages",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "only the unit has totals, and a good one stops as well",
+   "overrides": {
+    "earned": {
+     "pin": "x",
+     "period": "monthly-from-annual"
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "reason": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "earned",
+     "why": "unreadable"
+    },
+    {
+     "field": "earned",
+     "why": "unknown"
+    }
+   ]
+  },
+  {
+   "name": "door-a-total-for-another-month-beside-a-part",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-02": 2000
+      },
+      "tips": {
+       "2026": 0
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "income": {
+     "from": {
+      "sum": [
+       "wages"
+      ],
+      "parts": {
+       "wages": [
+        "tips"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "a part of 0 doesn't say what the total is",
+   "expected": [
+    {
+     "field": "wages",
+     "why": "elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "door-a-cost-for-another-month-beside-the-next-one",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026-03": 0
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "housing_cost": {
+       "2026-02": 1200
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": [
+    {
+     "field": "housing_cost",
+     "why": "elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "door-a-blank-beside-another-months-amount",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-03": "",
+       "2026-04": 900
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "income": {
+     "from": {
+      "sum": [
+       "wages",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "March has no value, and April's says nothing of it",
+   "expected": [
+    {
+     "field": "wages",
+     "why": "elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "door-a-blank-beside-the-years-amount",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-03": "",
+       "2026": 10800
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "income": {
+     "from": {
+      "sum": [
+       "wages",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "door-a-blank-for-the-year-beside-the-month",
+   "kind": "unit",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-03": 900,
+       "2026": ""
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "income": {
+     "from": {
+      "sum": [
+       "wages",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "income": 900.0
+   }
+  },
+  {
+   "name": "door-a-no-in-a-field-that-only-stops",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "rental": {
+       "2026-03": false
+      },
+      "royalty": {
+       "2026-03": false,
+       "2026": 1200
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "rental",
+      "royalty"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "why"
+    }
+   ],
+   "note": "there a no is an answer, but not beside an amount for the year",
+   "expected": [
+    {
+     "field": "royalty",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "door-a-no-beside-another-months-amount",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-03": false,
+       "2026-04": 900
+      }
+     },
+     "b": {
+      "wages": {
+       "2026-03": "no",
+       "2026": 10800
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "income": {
+     "from": {
+      "sum": [
+       "wages",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "there a no is no amount, as if it were left out",
+   "expected": [
+    {
+     "field": "wages",
+     "why": "elsewhere"
+    }
+   ]
+  },
+  {
+   "name": "door-a-no-of-a-fact-beside-another-months-amount",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "rental": {
+       "2026-03": false,
+       "2026-04": 900
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "rental"
+     ],
+     "scope": "spm_unit+members",
+     "reason": "why"
+    }
+   ],
+   "note": "here a no is an answer for March",
+   "expected": []
+  },
+  {
+   "name": "door-a-blank-fact-beside-the-years",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "eligible": {
+       "2026-03": "",
+       "2026": false
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "eligible"
+     ],
+     "scope": "spm_unit+members",
+     "when": false,
+     "reason": "why"
+    }
+   ],
+   "expected": [
+    {
+     "field": "eligible",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "door-a-blank-in-a-field-that-takes-any-text",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "status": {
+       "2026-03": ""
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 40
+      },
+      "status": {
+       "2026-03": "DACA"
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "status"
+     ],
+     "scope": "spm_unit+members",
+     "when": {
+      "not": "CITIZEN"
+     },
+     "reason": "why"
+    }
+   ],
+   "note": "nobody has said which status it is",
+   "expected": [
+    {
+     "field": "status",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "door-what-the-household-owns-in-another-month",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "stocks": {
+       "2026-03": false,
+       "2026-02": 5000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {},
+   "unclear": [
+    {
+     "any": [
+      "stocks"
+     ],
+     "scope": "spm_unit+members",
+     "above": 3000,
+     "reason": "why"
+    }
+   ],
+   "note": "a no is no amount there either",
+   "expected": [
+    {
+     "field": "stocks",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "door-a-total-of-a-tax-unit-beside-a-no-of-the-unit",
+   "kind": "unit",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 30
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "housing_cost": {
+       "2026-03": false
+      }
+     }
+    },
+    "tax_units": {
+     "x": {
+      "members": [
+       "a"
+      ]
+     },
+     "y": {
+      "members": [
+       "b"
+      ],
+      "housing_cost": {
+       "2026-03": 900
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "costs": 900.0
+   }
+  },
+  {
+   "name": "door-a-no-of-the-person-beside-the-units-amount",
+   "kind": "unit",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      },
+      "ssi": {
+       "2026-03": false
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "ssi": {
+       "2026-03": 900
+      }
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    },
+    "income": {
+     "from": {
+      "sum": [
+       "wages",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "the unit's is that member's",
+   "expected": {
+    "senior": true,
+    "income": 900.0
+   }
+  },
+  {
+   "name": "door-a-no-settles-no-question-on-an-amount",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026-03": 300
+      },
+      "bill": {
+       "2026-03": 900
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "housing_cost": {
+       "2026-03": false
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "unclear": [
+    {
+     "any": [
+      "bill"
+     ],
+     "scope": "spm_unit+members",
+     "unless_stated": [
+      "housing_cost"
+     ],
+     "reason": "why"
+    }
+   ],
+   "note": "as if the housing cost were left out",
+   "expected": [
+    {
+     "field": "bill",
+     "why": "why"
+    }
+   ]
+  },
+  {
+   "name": "door-a-no-beside-the-second-field-for-a-cost",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026-03": 300
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "pays": {
+       "2026-03": false
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents",
+     "above_0": true,
+     "stated_as": "pays"
+    }
+   },
+   "note": "the answer names the field that has the amount, and the one before it",
+   "expected": [
+    {
+     "field": "pays",
+     "why": "`rent` says otherwise about the same cost. State `housing_cost` instead"
+    }
+   ]
+  },
+  {
+   "name": "door-an-answer-that-cannot-be-read-beside-a-cost",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026-03": 300
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "pays": {
+       "2026-03": "abc"
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents",
+     "above_0": true,
+     "stated_as": "pays"
+    }
+   },
+   "note": "it could say otherwise",
+   "expected": [
+    {
+     "field": "pays",
+     "why": "unreadable"
+    }
+   ]
+  },
+  {
+   "name": "door-a-total-on-the-second-tax-unit",
+   "kind": "unit",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 30
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "x": {
+      "members": [
+       "a"
+      ]
+     },
+     "y": {
+      "members": [
+       "b"
+      ],
+      "housing_cost": {
+       "2026-03": 900
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "it is read wherever it stands",
+   "expected": {
+    "costs": 900.0
+   }
+  },
+  {
+   "name": "door-a-total-on-two-tax-units",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 30
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "x": {
+      "members": [
+       "a"
+      ],
+      "housing_cost": {
+       "2026-03": 900
+      }
+     },
+     "y": {
+      "members": [
+       "b"
+      ],
+      "housing_cost": {
+       "2026-03": 900
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "nobody says whether they are to be added up",
+   "expected": [
+    {
+     "field": "housing_cost",
+     "why": "of several groups"
+    }
+   ]
+  },
+  {
+   "name": "door-no-cost-on-two-tax-units",
+   "kind": "unit",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 30
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "x": {
+      "members": [
+       "a"
+      ],
+      "housing_cost": {
+       "2026-03": 0
+      }
+     },
+     "y": {
+      "members": [
+       "b"
+      ],
+      "housing_cost": {
+       "2026-03": 0
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "costs": 0.0
+   }
+  },
+  {
+   "name": "door-the-units-own-total-beside-two-others",
+   "kind": "unit",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026-03": 30
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "housing_cost": {
+       "2026-03": 700
+      }
+     }
+    },
+    "tax_units": {
+     "x": {
+      "members": [
+       "a"
+      ],
+      "housing_cost": {
+       "2026-03": 900
+      }
+     },
+     "y": {
+      "members": [
+       "b"
+      ],
+      "housing_cost": {
+       "2026-03": 900
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "costs": 700.0
+   }
+  },
+  {
+   "name": "door-a-member-under-another-spelling",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-03": 900
+      }
+     },
+     "b": {
+      "wages": {
+       "2026-03": 2000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "B"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "income": {
+     "from": {
+      "sum": [
+       "wages",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "b could be B",
+   "reviewed": {
+    "rest": {
+     "reason": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "members",
+     "why": "other names"
+    }
+   ]
+  },
+  {
+   "name": "door-a-member-without-a-record",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-03": 900
+      }
+     },
+     "b": {
+      "wages": {
+       "2026-03": 2000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b",
+       "c"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "income": {
+     "from": {
+      "sum": [
+       "wages",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "nobody else is there who could be meant",
+   "reviewed": {
+    "rest": {
+     "reason": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "door-somebody-of-another-unit",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-03": 900
+      }
+     },
+     "b": {
+      "wages": {
+       "2026-03": 2000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "c"
+      ]
+     },
+     "t": {
+      "members": [
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "income": {
+     "from": {
+      "sum": [
+       "wages",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "reason": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "door-a-group-that-names-the-member-under-another-spelling",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-03": 900
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "x": {
+      "members": [
+       "A"
+      ],
+      "housing_cost": {
+       "2026-03": 900
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "nobody says that it is a stranger's",
+   "expected": [
+    {
+     "field": "housing_cost",
+     "why": "of others"
     }
    ]
   },

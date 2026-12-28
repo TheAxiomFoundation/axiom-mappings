@@ -271,6 +271,7 @@ def test_snap_gives_no_amount_where_a_fact_beside_an_income_leaves_it_open(m):
     def left(fields_, unit=None, age=40, members=("a", "b")):
         household = one(fields_, unit, age)
         household["spm_units"]["s"]["members"] = list(members)
+        household["people"]["b"] = {}
         return [found["field"] for found in open_fields(household, doc, "2026")]
     assert left({"employment_income": 6000, "is_federal_work_study_participant": True}) == ["is_federal_work_study_participant"]
     assert left({"social_security": 6000, "is_federal_work_study_participant": True}) == []
