@@ -468,10 +468,10 @@ class Asked(NamedTuple):
 
 def asked_for(year: str, periods: list[str] | None = None, doc: dict[str, Any] | None = None) -> list[Asked]:
     """Every month that is asked for, each once (askedFor). A question for the year is one for January: axiom-api answers
-    it with January's amount times twelve."""
+    it with January's amount times twelve. A map by the year has one answer for all of them."""
     variables = (doc or {}).get("variables")
     yearly = variables is not None and not any(v.get("period") == "annualize-monthly" for v in variables.values())
-    months = [p if PERIOD.fullmatch(p) and len(p) > 4 else f"{year}-01" for p in periods or [year]]
+    months = [p if not yearly and PERIOD.fullmatch(p) and len(p) > 4 else f"{year}-01" for p in periods or [year]]
     return [Asked(year, month, yearly) for month in dict.fromkeys(months)]
 
 
