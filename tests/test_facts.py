@@ -144,10 +144,10 @@ def test_unclear_grammar():
                   {"beside": ["b"]}, {"unless_sent": []}, {"until": 3}):
         assert unclear_errors({**school, **wrong}, "x"), wrong
     assert unclear_errors({"any": ["a"], "ages": {"a": {"from": 5}}, "reason": "why"}, "x")  # an age stands in for `beside` alone
-    for more in ({"when": False}, {"when": {"not": "CITIZEN"}}, {"above": 3000}, {"from": 18, "under": 50}, {"unless": {"b": False}}, {"unless_stated": ["b"]},
+    for more in ({"when": False}, {"when": {"not": "CITIZEN"}}, {"above": 3000}, {"from": 18, "under": 50}, {"with_others": True}, {"unless": {"b": False}}, {"unless_stated": ["b"]},
                  {"unless_income": ["b"]}, {"inside": ["b"]}, {"about": ["b"]}):
         assert unclear_errors({"any": ["a"], "reason": "why", **more}, "x") == [], more
-    for wrong in ({"when": True}, {"when": {"not": 1}}, {"when": {}}, {"above": "3000"}, {"from": "18"}, {"unless": {}}, {"unless": {"b": "no"}}, {"unless_stated": "b"}, {"inside": []}):
+    for wrong in ({"when": True}, {"when": {"not": 1}}, {"when": {}}, {"above": "3000"}, {"from": "18"}, {"with_others": False}, {"unless": {}}, {"unless": {"b": "no"}}, {"unless_stated": "b"}, {"inside": []}):
         assert unclear_errors({"any": ["a"], "reason": "why", **wrong}, "x"), wrong
 
 
@@ -233,8 +233,10 @@ def test_snap_takes_every_income_as_what_the_law_calls_it(m):
 def test_snap_gives_no_amount_where_a_fact_beside_an_income_leaves_it_open(m):
     doc = m.binding_set("us/snap", "facts").doc
 
-    def left(fields_, unit=None, age=40):
-        return [found["field"] for found in open_fields(one(fields_, unit, age), doc, "2026")]
+    def left(fields_, unit=None, age=40, members=("a", "b")):
+        household = one(fields_, unit, age)
+        household["spm_units"]["s"]["members"] = list(members)
+        return [found["field"] for found in open_fields(household, doc, "2026")]
     assert left({"employment_income": 6000, "is_federal_work_study_participant": True}) == ["is_federal_work_study_participant"]
     assert left({"social_security": 6000, "is_federal_work_study_participant": True}) == []
     assert left({"self_employment_income": 6000}, {"snap_self_employment_income_expense": 900}) == ["snap_self_employment_income_expense"]
@@ -245,6 +247,7 @@ def test_snap_gives_no_amount_where_a_fact_beside_an_income_leaves_it_open(m):
         assert left({name: 6000, "is_in_k12_school": False}, age=17) == []
         assert left({name: 6000, "is_in_k12_school": True}, age=4) == [name]
         assert left({name: 6000}, {"snap_earned_income": 6000}, age=17) == []
+        assert left({name: 6000}, age=17, members=["a"]) == []  # nobody else in the household has control
 
 
 def test_snap_is_closed(m):

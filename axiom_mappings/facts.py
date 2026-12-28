@@ -38,13 +38,15 @@ result that reads it has no value. The same goes for what ``unclear`` lists, a f
         when: false | {not: value}       it says no, or anything but the value
         above: amount                    only above it, for something that the unit has and not gets, such as savings
         from: age, under: age            only from the one age on and under the other. Without an age it's 40
+        with_others: true                only in a unit with more than one member
         beside: [fields], ages           only beside a yes of another field
         unless: {field: yes or no}       not where one of these says this
         unless_stated: [fields]          not where one of these is stated, as 0 too: it says what counts
         unless_income: [inputs]          not where one of these inputs of the map has an amount above 0
         unless_sent: [totals]            not where all of these totals are sent
         inside: [fields]                 not where one of these is stated and at least as much: it's in there
-        about: [fields]                  the fields whose inputs it leaves open, where the keys above don't say it
+        about: [fields]                  the fields whose inputs it leaves open, where the keys above don't say it, or a
+                                         variable of the map: what the variable itself comes from
 
 A map with ``reviewed`` is closed: an amount in any other field of a member or of the unit leaves its results without a
 value. ``reviewed`` is a list of what somebody has checked and that changes nothing:
@@ -126,7 +128,7 @@ def _source_errors(src: dict[str, Any], where: str) -> list[str]:
 
 
 UNCLEAR_KEYS = {"any", "scope", "reason", "when", "above", "from", "under", "beside", "ages", "unless", "unless_stated", "unless_income",
-                "unless_sent", "inside", "about"}
+                "unless_sent", "inside", "about", "with_others"}
 
 
 def unclear_errors(fact: Any, where: str) -> list[str]:
@@ -139,6 +141,8 @@ def unclear_errors(fact: Any, where: str) -> list[str]:
     when, unless = fact.get("when", False), fact.get("unless", {"": True})
     if when is not False and not (isinstance(when, dict) and set(when) == {"not"} and isinstance(when["not"], str)):
         out.append(f"{where}: `when` is false or {{not: a text}}")
+    if fact.get("with_others", True) is not True:
+        out.append(f"{where}: `with_others` is true")
     if not isinstance(unless, dict) or not unless or not all(isinstance(v, bool) for v in unless.values()):
         out.append(f"{where}: `unless` gives true or false for a field")
     if "ages" in fact and "beside" not in fact:
@@ -436,6 +440,32 @@ def stated_for(periods: Any, asked: Asked, how: Reading) -> Any:
     return "elsewhere" if any(v is not None and how.leaves_open(v) for v in others) else None
 
 
+def _months_of(period: str) -> tuple[int, int]:
+    """A period's first month and the one after its last, counted from the year 0."""
+    first = int(period[:4]) * 12 + (int(period[5:7]) - 1 if len(period) > 4 else 0)
+    return first, first + (1 if len(period) > 4 else 12)
+
+
+def _age_in(periods: Any, asked: Asked, lowest: float, below: float) -> Any:
+    """Whether somebody is from the one age on and under the other in the asked month. None without an age. An age for
+    another period says it, too, where every age that it leaves for the month gives the same answer (ageIn)."""
+    age = stated_for(periods, asked, AGE)
+    if age != "elsewhere":
+        return age if age is None or isinstance(age, str) else lowest <= age < below
+    first, after = _months_of(asked.month)
+    low, high = -math.inf, math.inf
+    for period, value in periods.items():
+        stated = _amount(value) if PERIOD.fullmatch(period) else None
+        if stated is not None:
+            start, end = _months_of(period)
+            low, high = max(low, stated + (first - end) // 12), min(high, stated - (start - after) // 12)
+    if low > high:
+        return age
+    if lowest <= low and high < below:
+        return True
+    return False if high < lowest or low >= below else age
+
+
 Amount = tuple[float | None, list[dict[str, Any]]]  # by the year, None where nothing is stated; and what stays open
 
 
@@ -525,9 +555,8 @@ def _any_of(records: list[dict | None], source: dict[str, Any], asked: Asked) ->
             stated, field = stated_for((record or {}).get(name), asked, ANSWER), name
             bounds = (source.get("ages") or {}).get(name)
             if stated is None and bounds:
-                stated, field = stated_for((record or {}).get("age"), asked, AGE), "age"
-                if stated is not None and not isinstance(stated, str):
-                    stated = bounds.get("from", 0) <= stated < bounds.get("below", math.inf)
+                ages, field = (record or {}).get("age"), "age"
+                stated = _age_in(ages, asked, bounds.get("from", 0), bounds.get("below", math.inf))
             if isinstance(stated, str):
                 found.append(_open(field, stated))
             elif stated is not None:
@@ -607,6 +636,8 @@ def _unclear_fields(household: dict, doc: dict[str, Any], fact: dict[str, Any], 
         return isinstance(part, (int, float)) and isinstance(all_of_it, (int, float)) and all_of_it >= part - ROUNDED
 
     unit, members, found = _first(household.get("spm_units")), _spm_unit_members(household), []
+    if "with_others" in fact and len(_members_of(household, "spm_units") or members) < 2:
+        return []
     for record in _sum_records(household, fact):
         # What stands on the unit can be any member's, and a member's amount can stand on the unit.
         own = any(record is person for person in members)
@@ -618,11 +649,11 @@ def _unclear_fields(household: dict, doc: dict[str, Any], fact: dict[str, Any], 
         for person in ([record] if own else members or [record]) if stated else []:
             person = person or {}
             if "from" in fact or "under" in fact:
-                age = stated_for(person.get("age"), asked, AGE)
-                if isinstance(age, str):
-                    found.append(_open("age", age))
+                inside = _age_in(person.get("age"), asked, lowest, below)
+                if isinstance(inside, str):
+                    found.append(_open("age", inside))
                     continue
-                if not lowest <= (AGE_WITHOUT_ONE if age is None else age) < below:
+                if not (lowest <= AGE_WITHOUT_ONE < below if inside is None else inside):
                     continue
             if any(stated_for(person.get(name), asked, ANSWER) is value for name, value in fact.get("unless", {}).items()):
                 continue
