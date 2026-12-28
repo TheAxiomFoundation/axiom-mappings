@@ -205,7 +205,8 @@
           "receives_ssi",
           "ssi",
           "ssi_reported",
-          "social_security_disability"
+          "social_security_disability",
+          "social_security_disability_reported"
         ],
         "ages": {
           "is_usda_elderly": {
@@ -215,7 +216,8 @@
         "amounts": [
           "ssi",
           "ssi_reported",
-          "social_security_disability"
+          "social_security_disability",
+          "social_security_disability_reported"
         ],
         "not_enough": {
           "any": [
@@ -238,7 +240,10 @@
             "co_state_supplement",
             "ny_ssp",
             "railroad_benefits",
-            "general_assistance"
+            "general_assistance",
+            "is_ssi_disabled",
+            "total_disability_payments",
+            "ca_state_disability_insurance"
           ],
           "asks": [
             "is_usda_disabled"
@@ -257,7 +262,8 @@
           "receives_ssi",
           "ssi",
           "ssi_reported",
-          "social_security_disability"
+          "social_security_disability",
+          "social_security_disability_reported"
         ],
         "ages": {
           "is_usda_elderly": {
@@ -267,7 +273,8 @@
         "amounts": [
           "ssi",
           "ssi_reported",
-          "social_security_disability"
+          "social_security_disability",
+          "social_security_disability_reported"
         ],
         "scope": "spm_unit+members"
       },
@@ -294,7 +301,8 @@
             "receives_ssi",
             "ssi",
             "ssi_reported",
-            "social_security_disability"
+            "social_security_disability",
+            "social_security_disability_reported"
           ],
           "ages": {
             "is_usda_elderly": {
@@ -304,7 +312,8 @@
           "amounts": [
             "ssi",
             "ssi_reported",
-            "social_security_disability"
+            "social_security_disability",
+            "social_security_disability_reported"
           ]
         },
         "scope": "spm_unit+members"
@@ -334,7 +343,8 @@
             "receives_ssi",
             "ssi",
             "ssi_reported",
-            "social_security_disability"
+            "social_security_disability",
+            "social_security_disability_reported"
           ],
           "ages": {
             "is_usda_elderly": {
@@ -344,7 +354,8 @@
           "amounts": [
             "ssi",
             "ssi_reported",
-            "social_security_disability"
+            "social_security_disability",
+            "social_security_disability_reported"
           ]
         },
         "scope": "spm_unit+members"
@@ -1064,6 +1075,37 @@
     },
     {
       "any": [
+        "lottery_income",
+        "gambling_income",
+        "prize_income",
+        "trust_income",
+        "education_grants",
+        "scholarship_income",
+        "paid_family_leave",
+        "paid_family_medical_leave",
+        "ma_pfml"
+      ],
+      "former": true,
+      "scope": "spm_unit+members",
+      "unless_sent": [
+        "snap_earned_income",
+        "snap_unearned_income"
+      ],
+      "reason": "whether and how it counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)). `snap_earned_income` and `snap_unearned_income` take what counts"
+    },
+    {
+      "any": [
+        "unrecaptured_section_1250_gain"
+      ],
+      "scope": "tax_unit",
+      "unless_sent": [
+        "snap_earned_income",
+        "snap_unearned_income"
+      ],
+      "reason": "whether and how it counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)). `snap_earned_income` and `snap_unearned_income` take what counts"
+    },
+    {
+      "any": [
         "retirement_distributions",
         "taxable_retirement_distributions",
         "tax_exempt_retirement_distributions",
@@ -1101,6 +1143,28 @@
         "snap_unearned_income"
       ],
       "reason": "this address reads pensions from `pension_income`, or from its taxable and its tax-exempt part"
+    },
+    {
+      "any": [
+        "pension"
+      ],
+      "former": true,
+      "scope": "spm_unit+members",
+      "unless_sent": [
+        "snap_unearned_income"
+      ],
+      "reason": "this address reads pensions from `pension_income`, or from its taxable and its tax-exempt part"
+    },
+    {
+      "any": [
+        "state_supplement"
+      ],
+      "former": true,
+      "scope": "spm_unit+members",
+      "unless_sent": [
+        "snap_unearned_income"
+      ],
+      "reason": "this address reads a State's supplement to SSI from its own field, such as `ny_ssp`"
     },
     {
       "any": [
@@ -1435,6 +1499,35 @@
     },
     {
       "any": [
+        "first_home_mortgage_interest"
+      ],
+      "scope": "tax_unit",
+      "unless_stated": [
+        "housing_cost",
+        "mortgage_payments"
+      ],
+      "unless_sent": [
+        "snap_excess_shelter_expense_deduction"
+      ],
+      "reason": "a part of what the household pays on its home loan (7 CFR 273.9(d)(6)(ii)(A)). The whole payment counts. State `mortgage_payments`"
+    },
+    {
+      "any": [
+        "property_tax"
+      ],
+      "former": true,
+      "scope": "spm_unit+members",
+      "unless_stated": [
+        "housing_cost",
+        "real_estate_taxes"
+      ],
+      "unless_sent": [
+        "snap_excess_shelter_expense_deduction"
+      ],
+      "reason": "this address reads the taxes on the home from `real_estate_taxes` (7 CFR 273.9(d)(6)(ii)(B))"
+    },
+    {
+      "any": [
         "after_school_expenses"
       ],
       "scope": "spm_unit+members",
@@ -1447,23 +1540,76 @@
     },
     {
       "any": [
-        "social_security_retirement_reported",
-        "social_security_disability_reported",
-        "social_security_survivors_reported",
+        "social_security_retirement_reported"
+      ],
+      "scope": "spm_unit+members",
+      "unless_stated": [
+        "social_security",
+        "social_security_retirement"
+      ],
+      "unless_sent": [
+        "snap_unearned_income"
+      ],
+      "reason": "this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))"
+    },
+    {
+      "any": [
+        "social_security_disability_reported"
+      ],
+      "scope": "spm_unit+members",
+      "unless_stated": [
+        "social_security",
+        "social_security_disability"
+      ],
+      "unless_sent": [
+        "snap_unearned_income"
+      ],
+      "reason": "this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))"
+    },
+    {
+      "any": [
+        "social_security_survivors_reported"
+      ],
+      "scope": "spm_unit+members",
+      "unless_stated": [
+        "social_security",
+        "social_security_survivors"
+      ],
+      "unless_sent": [
+        "snap_unearned_income"
+      ],
+      "reason": "this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))"
+    },
+    {
+      "any": [
         "social_security_dependents_reported"
       ],
       "scope": "spm_unit+members",
       "unless_stated": [
         "social_security",
-        "social_security_retirement",
-        "social_security_disability",
-        "social_security_survivors",
         "social_security_dependents"
       ],
       "unless_sent": [
         "snap_unearned_income"
       ],
       "reason": "this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))"
+    },
+    {
+      "any": [
+        "tanf_reported"
+      ],
+      "scope": "spm_unit+members",
+      "unless_stated": [
+        "tanf",
+        "az_tanf",
+        "ca_tanf",
+        "co_tanf",
+        "ny_tanf"
+      ],
+      "unless_sent": [
+        "snap_unearned_income"
+      ],
+      "reason": "this address reads TANF from `tanf` (7 CFR 273.9(b)(2)(i))"
     },
     {
       "any": [
@@ -1537,6 +1683,16 @@
         "snap_unearned_income"
       ],
       "reason": "it adds up income that SNAP counts in different ways (7 CFR 273.9(b)). The fields for each kind say what counts"
+    },
+    {
+      "any": [
+        "birth_year"
+      ],
+      "scope": "spm_unit+members",
+      "unless_stated": [
+        "age"
+      ],
+      "reason": "this address reads the age from `age` (7 U.S.C. 2012(j)). State `age`"
     },
     {
       "any": [
@@ -1782,7 +1938,8 @@
         "receives_ssi",
         "ssi",
         "ssi_reported",
-        "social_security_disability"
+        "social_security_disability",
+        "social_security_disability_reported"
       ],
       "ages": {
         "is_usda_elderly": {
@@ -1806,7 +1963,8 @@
         "receives_ssi",
         "ssi",
         "ssi_reported",
-        "social_security_disability"
+        "social_security_disability",
+        "social_security_disability_reported"
       ],
       "ages": {
         "is_usda_elderly": {
@@ -1830,7 +1988,8 @@
         "receives_ssi",
         "ssi",
         "ssi_reported",
-        "social_security_disability"
+        "social_security_disability",
+        "social_security_disability_reported"
       ],
       "ages": {
         "is_usda_elderly": {
@@ -1987,6 +2146,8 @@
         "alimony_expense",
         "charitable_cash_donations",
         "charitable_non_cash_donations",
+        "domestic_production_ald",
+        "health_savings_account_ald",
         "charitable_cash_donations_50_pct_orgs",
         "charitable_cash_donations_non_50_pct_orgs",
         "charitable_non_cash_donations_50_pct_orgs",
@@ -2034,7 +2195,8 @@
       "names": [
         "federal_student_loan_balance",
         "federal_ffel_loan_balance",
-        "federal_parent_plus_loan_balance"
+        "federal_parent_plus_loan_balance",
+        "first_home_mortgage_balance"
       ]
     },
     "figures_of_a_business": {
@@ -2166,8 +2328,7 @@
         "year_of_retirement",
         "years_in_military",
         "years_since_us_entry",
-        "birth_year",
-        "monthly_age"
+        "first_home_mortgage_origination_year"
       ]
     },
     "numbers_of_people_and_children": {
@@ -2188,7 +2349,8 @@
       "why": "A plain number, and no money.",
       "names": [
         "federal_student_loan_graduate_share",
-        "federal_student_loan_interest_rate"
+        "federal_student_loan_interest_rate",
+        "selected_marketplace_plan_benchmark_ratio"
       ]
     },
     "codes_and_row_numbers": {

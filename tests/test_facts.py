@@ -94,6 +94,9 @@ def test_grammar_of_whose_amounts_count_and_of_what_is_not_enough():
         assert grammar_errors({"from": {"sum": ["a"], "where": where}, **MONTHLY}, "x"), where
     # An amount by the month alone, and no alternative of a `first`
     assert grammar_errors({"from": {"sum": ["a"], "where": {"any": ["b"]}}}, "x") and grammar_errors({"from": {"first": ["b", {"sum": ["a"], "where": {"any": ["b"]}}]}, **MONTHLY}, "x")
+    # Of people alone
+    for scope, right in (("people", True), ("spm_unit+members", True), ("spm_unit", False), ("household", False)):
+        assert (grammar_errors({"from": {"sum": ["a"], "scope": scope, "where": {"any": ["b"]}}, **MONTHLY}, "x") == []) is right, scope
     assert grammar_errors({"from": "a", "above_0": True, **MONTHLY}, "x") == []
     for wrong in ({"from": "a", "above_0": True}, {"from": "a", "above_0": False, **MONTHLY}, {"from": {"any": ["a"], "amounts": ["b"]}}):
         assert grammar_errors(wrong, "x"), wrong
@@ -249,7 +252,7 @@ def test_snap_takes_every_income_as_what_the_law_calls_it(m):
     """Only earned income has the 20 percent deduction (7 CFR 273.9(d)(2)), and nothing is counted unasked."""
     doc = m.binding_set("us/snap", "facts").doc
     slots = {"snap_gross_monthly_income": listed(EARNED), "monthly_unearned_income": listed(UNEARNED)}
-    alone = {name for fact in doc["unclear"] if set(fact) == {"any", "scope", "unless_sent", "reason"} for name in fact["any"]}
+    alone = {name for fact in doc["unclear"] if set(fact) == {"any", "scope", "unless_sent", "reason"} and fact["scope"] != "tax_unit" for name in fact["any"]}
     assert {slot: set(fields(doc["inputs"][slot])) for slot in slots} == slots and alone == listed(OPEN)
     assert not listed(EARNED) & listed(UNEARNED) and not alone & (listed(EARNED) | listed(UNEARNED))
     for name in listed(EARNED) | listed(UNEARNED) | listed(OPEN):
@@ -315,10 +318,10 @@ def test_snap_member_is_senior_or_disabled(m):
     assert says(age=60) is True and says(age=59) is False and says() is None
     assert says(age=70, is_usda_elderly=False) is False and says(age=70, is_usda_disabled=False) is True
     assert says(age=40, is_usda_disabled=True) is True and says(age=40, receives_ssi=True) is True
-    for amount in ("ssi", "ssi_reported", "social_security_disability"):
+    for amount in ("ssi", "ssi_reported", "social_security_disability", "social_security_disability_reported"):
         assert says(age=40, **{amount: 100}) is True and says(age=40, **{amount: 0}) is False
         assert says(age=40, **{amount: True}) is False  # no amount, so it's no yes, and open_fields names it
-        assert [found["field"] for found in open_fields(one({amount: True}), m.binding_set("us/snap", "facts").doc, "2026")] == [amount]
+        assert {found["field"] for found in open_fields(one({amount: True}), m.binding_set("us/snap", "facts").doc, "2026")} == {amount}
     # A disability, or a benefit that can be for one, asks for the answer and is none.
     more = lambda **facts: is_not_enough({name: {"2026": value} for name, value in facts.items()}, spec, "2026")
     for name in spec["from"]["not_enough"]["any"]:
@@ -369,7 +372,7 @@ def test_snap_takes_no_contradiction_about_a_utility(m):
     assert left(has_heating_cooling_expense=False, heating_expense=600) == ["has_heating_cooling_expense"]
     assert left(has_heating_expense=False, has_cooling_expense=True, has_heating_cooling_expense=True) == []
     unit = {"people": {"a": {}}, "spm_units": {"s": {"members": ["a"], "water_expense": {"2026": 0, "2026-01": 50}, "trash_expense": {"2026": 600}}}}
-    assert [(found["field"], found["why"]) for found in open_fields(unit, doc, asked_for("2026", ["2026-01"]))] == [("water_expense", "two")]
+    assert [(found["field"], found["why"]) for found in open_fields(unit, doc, asked_for("2026", ["2026-01"])[0])] == [("water_expense", "two")]
 
 
 def test_snap_reads_what_the_unit_owns_as_it_is(m):
@@ -393,11 +396,32 @@ def test_snap_facts_that_the_caller_states_under_the_rules_own_name(m):
 def test_a_remark_is_said_of_a_cost_that_the_unit_has(m):
     remark, = m.binding_set("us/snap", "facts").doc["remarks"]
     unit = lambda **values: {"people": {"a": {}}, "spm_units": {"s": {"members": ["a"], **{k: {"2026": v} for k, v in values.items()}}}}
-    months = asked_for("2026")
+    month, = asked_for("2026")
     assert remark["jurisdiction"] == "us-ca"
     for name in remark["any"]:
-        assert is_remarked(unit(**{name: 1}), remark, months) and not is_remarked(unit(**{name: 0}), remark, months), name
-    assert not is_remarked(unit(heating_cooling_expense=600), remark, months)
+        assert is_remarked(unit(**{name: 1}), remark, month) and not is_remarked(unit(**{name: 0}), remark, month), name
+    assert not is_remarked(unit(heating_cooling_expense=600), remark, month)
+
+
+def test_snap_reads_the_tax_unit_and_other_names_of_an_income(m):
+    doc = m.binding_set("us/snap", "facts").doc
+    def left(unit=None, group="tax_units", **values):
+        household = one({}, unit)
+        household[group] = {"t": {"members": ["a"], **{name: {"2026": value} for name, value in values.items()}}}
+        return [found["field"] for found in open_fields(household, doc, "2026")]
+    totals = {"snap_earned_income": 0, "snap_unearned_income": 0}
+    assert left(unrecaptured_section_1250_gain=900) == ["unrecaptured_section_1250_gain"] and left(totals, unrecaptured_section_1250_gain=900) == []
+    assert left(first_home_mortgage_interest=900) == ["first_home_mortgage_interest"] and left({"housing_cost": 900}, first_home_mortgage_interest=900) == []
+    assert left(domestic_production_ald=900, first_home_mortgage_balance=90000) == []
+    other = {name for fact in doc["unclear"] if fact.get("former") for name in fact["any"]} - {"medical_out_of_pocket_expenses", "property_tax"}
+    assert {"lottery_income", "paid_family_leave", "pension"} <= other
+    for name in other:
+        assert [found["field"] for found in open_fields(one({name: 900}), doc, "2026")] == [name], name
+        assert open_fields(one({name: 900}, totals), doc, "2026") == [], name
+    for part in ("retirement", "disability", "survivors", "dependents"):
+        name, field = f"social_security_{part}_reported", f"social_security_{part}"
+        for stated, open_ in (({}, [name]), ({field: 900}, []), ({"social_security": 900}, []), ({"tanf": 900}, [name])):
+            assert [found["field"] for found in open_fields(one({name: 900, **stated}), doc, "2026")] == open_, (name, stated)
 
 
 def test_snap_is_closed(m):

@@ -105,16 +105,18 @@ inputs:
   snap_member_is_elderly_or_disabled:
     from:
       scope: spm_unit+members
-      any: &senior_or_disabled [is_usda_elderly, is_usda_disabled, receives_ssi, ssi, ssi_reported, social_security_disability]
+      any: &senior_or_disabled [is_usda_elderly, is_usda_disabled, receives_ssi, ssi, ssi_reported, social_security_disability,
+        social_security_disability_reported]
       ages: &senior_age {is_usda_elderly: {from: 60}}
-      amounts: &disability_amounts [ssi, ssi_reported, social_security_disability]
+      amounts: &disability_amounts [ssi, ssi_reported, social_security_disability, social_security_disability_reported]
       not_enough:
         any: [is_disabled, is_blind, is_permanently_and_totally_disabled, meets_ssi_disability_criteria,
           disability_benefits, taxable_disability_benefits, tax_exempt_disability_benefits, veterans_benefits,
           social_security, months_receiving_social_security_disability, is_permanently_disabled_veteran,
           is_fully_disabled_service_connected_veteran, is_surviving_spouse_of_disabled_veteran,
           is_surviving_child_of_disabled_veteran, ca_state_supplement, ca_state_supplement_person,
-          co_state_supplement, ny_ssp, railroad_benefits, general_assistance]
+          co_state_supplement, ny_ssp, railroad_benefits, general_assistance, is_ssi_disabled, total_disability_payments,
+          ca_state_disability_insurance]
         asks: [is_usda_disabled]
         says: The request states a disability, or a benefit that can be for one, and not whether it meets SNAP's definition
           (7 USC 2012(j)). The calculation takes it as not meeting it. `is_usda_disabled` as true or false says whether it
@@ -338,6 +340,18 @@ unclear:
   unless_sent: [snap_earned_income, snap_unearned_income]
   reason: whether and how it counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)).
     `snap_earned_income` and `snap_unearned_income` take what counts
+- any: [lottery_income, gambling_income, prize_income, trust_income, education_grants, scholarship_income,
+    paid_family_leave, paid_family_medical_leave, ma_pfml]
+  former: true
+  scope: spm_unit+members
+  unless_sent: [snap_earned_income, snap_unearned_income]
+  reason: whether and how it counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)).
+    `snap_earned_income` and `snap_unearned_income` take what counts
+- any: [unrecaptured_section_1250_gain]
+  scope: tax_unit
+  unless_sent: [snap_earned_income, snap_unearned_income]
+  reason: whether and how it counts for SNAP depends on facts that this address has no field for (7 CFR 273.9(b) and (c)).
+    `snap_earned_income` and `snap_unearned_income` take what counts
 - any: [retirement_distributions, taxable_retirement_distributions, tax_exempt_retirement_distributions,
     taxable_ira_distributions, taxable_401k_distributions, taxable_403b_distributions, taxable_sep_distributions,
     tax_exempt_ira_distributions, tax_exempt_401k_distributions, tax_exempt_403b_distributions,
@@ -352,6 +366,16 @@ unclear:
   scope: spm_unit+members
   unless_sent: [snap_unearned_income]
   reason: this address reads pensions from `pension_income`, or from its taxable and its tax-exempt part
+- any: [pension]
+  former: true
+  scope: spm_unit+members
+  unless_sent: [snap_unearned_income]
+  reason: this address reads pensions from `pension_income`, or from its taxable and its tax-exempt part
+- any: [state_supplement]
+  former: true
+  scope: spm_unit+members
+  unless_sent: [snap_unearned_income]
+  reason: this address reads a State's supplement to SSI from its own field, such as `ny_ssp`
 - any: [military_service_income, military_basic_pay, state_or_federal_salary]
   scope: spm_unit+members
   unless_sent: [snap_earned_income]
@@ -494,20 +518,56 @@ unclear:
   reason: >-
     a part of what the household pays on its home loan (7 CFR 273.9(d)(6)(ii)(A)). The whole payment counts.
     State `mortgage_payments`
+- any: [first_home_mortgage_interest]
+  scope: tax_unit
+  unless_stated: [housing_cost, mortgage_payments]
+  unless_sent: [snap_excess_shelter_expense_deduction]
+  reason: >-
+    a part of what the household pays on its home loan (7 CFR 273.9(d)(6)(ii)(A)). The whole payment counts.
+    State `mortgage_payments`
+- any: [property_tax]
+  former: true
+  scope: spm_unit+members
+  unless_stated: [housing_cost, real_estate_taxes]
+  unless_sent: [snap_excess_shelter_expense_deduction]
+  reason: >-
+    this address reads the taxes on the home from `real_estate_taxes` (7 CFR 273.9(d)(6)(ii)(B))
 - any: [after_school_expenses]
   scope: spm_unit+members
   unless_stated: [childcare_expenses, spm_unit_pre_subsidy_childcare_expenses, pre_subsidy_childcare_expenses]
   reason: >-
     it doesn't say whether it is in the childcare costs already (7 CFR 273.9(d)(4)). State
     `childcare_expenses`
-- any: [social_security_retirement_reported, social_security_disability_reported,
-    social_security_survivors_reported, social_security_dependents_reported]
+- any: [social_security_retirement_reported]
   scope: spm_unit+members
-  unless_stated: [social_security, social_security_retirement, social_security_disability,
-    social_security_survivors, social_security_dependents]
+  unless_stated: [social_security, social_security_retirement]
   unless_sent: [snap_unearned_income]
   reason: >-
     this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))
+- any: [social_security_disability_reported]
+  scope: spm_unit+members
+  unless_stated: [social_security, social_security_disability]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))
+- any: [social_security_survivors_reported]
+  scope: spm_unit+members
+  unless_stated: [social_security, social_security_survivors]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))
+- any: [social_security_dependents_reported]
+  scope: spm_unit+members
+  unless_stated: [social_security, social_security_dependents]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    this address reads Social Security from `social_security` or its four parts (7 CFR 273.9(b)(2)(ii))
+- any: [tanf_reported]
+  scope: spm_unit+members
+  unless_stated: [tanf, az_tanf, ca_tanf, co_tanf, ny_tanf]
+  unless_sent: [snap_unearned_income]
+  reason: >-
+    this address reads TANF from `tanf` (7 CFR 273.9(b)(2)(i))
 - any: [receives_tanf, is_tanf_enrolled]
   scope: spm_unit+members
   unless_stated: [tanf, az_tanf, ca_tanf, co_tanf, ny_tanf]
@@ -538,6 +598,11 @@ unclear:
   reason: >-
     it adds up income that SNAP counts in different ways (7 CFR 273.9(b)). The fields for each kind say what
     counts
+- any: [birth_year]
+  scope: spm_unit+members
+  unless_stated: [age]
+  reason: >-
+    this address reads the age from `age` (7 U.S.C. 2012(j)). State `age`
 - any: [immigration_status_str, immigration_status]
   scope: spm_unit+members
   when: {not: CITIZEN}
@@ -672,7 +737,8 @@ unclear:
 - any: [ambulance_expense, er_visit_expense, imaging_expense, inpatient_expense, lab_expense, outpatient_expense,
     physician_services_expense, prescription_expense, urgent_care_expense, over_the_counter_health_expenses]
   scope: spm_unit+members
-  beside: [is_usda_elderly, is_usda_disabled, receives_ssi, ssi, ssi_reported, social_security_disability]
+  beside: [is_usda_elderly, is_usda_disabled, receives_ssi, ssi, ssi_reported, social_security_disability,
+    social_security_disability_reported]
   ages: {is_usda_elderly: {from: 60}}
   unless_stated: [other_medical_expenses]
   reason: >-
@@ -680,7 +746,8 @@ unclear:
 - any: [medical_out_of_pocket_expenses]
   former: true
   scope: spm_unit+members
-  beside: [is_usda_elderly, is_usda_disabled, receives_ssi, ssi, ssi_reported, social_security_disability]
+  beside: [is_usda_elderly, is_usda_disabled, receives_ssi, ssi, ssi_reported, social_security_disability,
+    social_security_disability_reported]
   ages: {is_usda_elderly: {from: 60}}
   unless_stated: [other_medical_expenses]
   reason: >-
@@ -688,7 +755,8 @@ unclear:
     273.9(d)(3))
 - any: [other_health_insurance_premiums, long_term_health_insurance_premiums]
   scope: spm_unit+members
-  beside: [is_usda_elderly, is_usda_disabled, receives_ssi, ssi, ssi_reported, social_security_disability]
+  beside: [is_usda_elderly, is_usda_disabled, receives_ssi, ssi, ssi_reported, social_security_disability,
+    social_security_disability_reported]
   ages: {is_usda_elderly: {from: 60}}
   unless_stated: [health_insurance_premiums]
   reason: >-
@@ -774,7 +842,8 @@ reviewed:
     why: >-
       SNAP takes off only the costs that the rule lists, and this is none of them.
     law: 7 CFR 273.9(d)
-    names: [alimony_expense, charitable_cash_donations, charitable_non_cash_donations,
+    names: [alimony_expense, charitable_cash_donations, charitable_non_cash_donations, domestic_production_ald,
+      health_savings_account_ald,
       charitable_cash_donations_50_pct_orgs, charitable_cash_donations_non_50_pct_orgs,
       charitable_non_cash_donations_50_pct_orgs, charitable_non_cash_donations_non_50_pct_orgs,
       charitable_capital_gain_donations_50_pct_orgs, charitable_capital_gain_donations_non_50_pct_orgs,
@@ -798,7 +867,8 @@ reviewed:
     why: >-
       A debt is neither income nor a cost of the month.
     law: 7 CFR 273.9(b) and (d)
-    names: [federal_student_loan_balance, federal_ffel_loan_balance, federal_parent_plus_loan_balance]
+    names: [federal_student_loan_balance, federal_ffel_loan_balance, federal_parent_plus_loan_balance,
+      first_home_mortgage_balance]
   figures_of_a_business:
     why: >-
       A figure for a tax deduction of a business and nobody's income.
@@ -860,7 +930,8 @@ reviewed:
       A plain number, and no money.
     names: [american_opportunity_credit_claimed_prior_years, current_pregnancy_month, divorce_year,
       long_term_capital_gains_years_held, medicare_quarters_of_coverage, months_since_calworks_exit,
-      year_of_retirement, years_in_military, years_since_us_entry, birth_year, monthly_age]
+      year_of_retirement, years_in_military, years_since_us_entry,
+      first_home_mortgage_origination_year]
   numbers_of_people_and_children:
     why: >-
       A plain number, and no money.
@@ -870,7 +941,8 @@ reviewed:
   rates_and_shares:
     why: >-
       A plain number, and no money.
-    names: [federal_student_loan_graduate_share, federal_student_loan_interest_rate]
+    names: [federal_student_loan_graduate_share, federal_student_loan_interest_rate,
+      selected_marketplace_plan_benchmark_ratio]
   codes_and_row_numbers:
     why: >-
       A plain number, and no money.
