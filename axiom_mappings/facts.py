@@ -55,13 +55,16 @@ result that reads it has no value. The same goes for what ``unclear`` lists, a f
         when: false | {not: value}       it says no, or anything but the value
         above: amount                    only above it, for something that the unit has and not gets, such as savings
         from: age, under: age            only from the one age on and under the other. Without an age it's 40
+        with_others: true                only in a unit with more than one member
         beside: [fields], ages           only beside a yes of another field
         unless: {field: yes or no}       not where one of these says this
         unless_stated: [fields]          not where one of these is stated, as 0 too: it says what counts
         unless_income: [inputs]          not where one of these inputs of the map has an amount above 0
         unless_sent: [totals]            not where all of these totals are sent
         inside: [fields]                 not where one of these is stated and at least as much: it's in there
-        about: [fields]                  the fields whose inputs it leaves open, where the keys above don't say it
+        about: [fields]                  the fields whose inputs it leaves open, where the keys above don't say it, or a
+                                         variable of the map: what the variable itself comes from
+        former: true                     PolicyEngine had these fields under earlier versions, and callers still send them
 
 ``remarks: [{jurisdiction, any, scope, about: [inputs], says}]`` are sentences that axiom-api adds where one of the fields
 says yes, for a result that reads one of the inputs.
@@ -168,7 +171,7 @@ def _source_errors(src: dict[str, Any], where: str) -> list[str]:
 
 
 UNCLEAR_KEYS = {"any", "scope", "reason", "when", "above", "from", "under", "beside", "ages", "unless", "unless_stated", "unless_income",
-                "unless_sent", "inside", "about"}
+                "unless_sent", "inside", "about", "with_others", "former"}
 
 
 def unclear_errors(fact: Any, where: str) -> list[str]:
@@ -181,6 +184,7 @@ def unclear_errors(fact: Any, where: str) -> list[str]:
     when, unless = fact.get("when", False), fact.get("unless", {"": True})
     if when is not False and not (isinstance(when, dict) and set(when) == {"not"} and isinstance(when["not"], str)):
         out.append(f"{where}: `when` is false or {{not: a text}}")
+    out += [f"{where}: `{key}` is true" for key in ("with_others", "former") if fact.get(key, True) is not True]
     if not isinstance(unless, dict) or not unless or not all(isinstance(v, bool) for v in unless.values()):
         out.append(f"{where}: `unless` gives true or false for a field")
     if "ages" in fact and "beside" not in fact:
@@ -429,6 +433,11 @@ def _only_amount(value: Any) -> bool | None:
     return None if isinstance(value, bool) or (isinstance(value, str) and value.lower() in BOOLEAN_WORDS) else _yes_or_amount(value)
 
 
+def _amount_or_no(value: Any) -> bool | None:
+    """Of a field in ``amounts``: a no or an empty text is no amount, as 0 is (amountOrNo)."""
+    return False if value == "" or _yes_or_amount(value) is False else _only_amount(value)
+
+
 # An amount that is added up reads as a text what JavaScript's Number does, as in every map before: blanks around it,
 # a sign, an exponent, and a whole number behind 0x, 0o or 0b.
 NUMBER_TEXT = re.compile(r"[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?")
@@ -503,6 +512,32 @@ def stated_for(periods: Any, asked: Asked, how: Reading) -> Any:
         return whole
     others = [how.of(v) for k, v in values.items() if PERIOD.fullmatch(k) and (how.any_period or k.startswith(f"{asked.year}-"))]
     return "elsewhere" if any(v is not None and how.leaves_open(v) for v in others) else None
+
+
+def _months_of(period: str) -> tuple[int, int]:
+    """A period's first month and the one after its last, counted from the year 0."""
+    first = int(period[:4]) * 12 + (int(period[5:7]) - 1 if len(period) > 4 else 0)
+    return first, first + (1 if len(period) > 4 else 12)
+
+
+def _age_in(periods: Any, asked: Asked, lowest: float, below: float) -> Any:
+    """Whether somebody is from the one age on and under the other in the asked month. None without an age. An age for
+    another period says it, too, where every age that it leaves for the month gives the same answer (ageIn)."""
+    age = stated_for(periods, asked, AGE)
+    if age != "elsewhere":
+        return age if age is None or isinstance(age, str) else lowest <= age < below
+    first, after = _months_of(asked.month)
+    low, high = -math.inf, math.inf
+    for period, value in periods.items():
+        stated = _amount(value) if PERIOD.fullmatch(period) else None
+        if stated is not None:
+            start, end = _months_of(period)
+            low, high = max(low, stated + (first - end) // 12), min(high, stated - (start - after) // 12)
+    if low > high:
+        return age
+    if lowest <= low and high < below:
+        return True
+    return False if high < lowest or low >= below else age
 
 
 Amount = tuple[float | None, list[dict[str, Any]]]  # by the year, None where nothing is stated; and what stays open
@@ -648,12 +683,11 @@ def _any_of(records: list[dict | None], source: dict[str, Any], asked: Asked) ->
     answers, found = [], []
     for record in records:
         for name in source["any"]:
-            stated, field = _said((record or {}).get(name), asked, ANSWER._replace(of=_only_amount) if name in source.get("amounts", []) else ANSWER), name
+            stated, field = _said((record or {}).get(name), asked, ANSWER._replace(of=_amount_or_no) if name in source.get("amounts", []) else ANSWER), name
             bounds = (source.get("ages") or {}).get(name)
             if stated is None and bounds:
-                stated, field = _said((record or {}).get("age"), asked, AGE), "age"
-                if stated is not None and not isinstance(stated, str):
-                    stated = bounds.get("from", 0) <= stated < bounds.get("below", math.inf)
+                ages, field = (record or {}).get("age"), "age"
+                stated = "unreadable" if _is_unreadable(ages, asked, AGE) else _age_in(ages, asked, bounds.get("from", 0), bounds.get("below", math.inf))
             if isinstance(stated, str):
                 found.append(_open(field, stated))
             elif stated is not None:
@@ -781,6 +815,8 @@ def _unclear_fields(household: dict, doc: dict[str, Any], fact: dict[str, Any], 
         return isinstance(part, (int, float)) and isinstance(all_of_it, (int, float)) and all_of_it >= part - ROUNDED
 
     unit, members, found = _first(household.get("spm_units")), _spm_unit_members(household), []
+    if "with_others" in fact and len(_members_of(household, "spm_units") or members) < 2:
+        return []
     for record in _sum_records(household, fact):
         # What stands on the unit can be any member's, and a member's amount can stand on the unit.
         own = any(record is person for person in members)
@@ -792,11 +828,11 @@ def _unclear_fields(household: dict, doc: dict[str, Any], fact: dict[str, Any], 
         for person in ([record] if own else members or [record]) if stated else []:
             person = person or {}
             if "from" in fact or "under" in fact:
-                age = stated_for(person.get("age"), asked, AGE)
-                if isinstance(age, str):
-                    found.append(_open("age", age))
+                inside = _age_in(person.get("age"), asked, lowest, below)
+                if isinstance(inside, str):
+                    found.append(_open("age", inside))
                     continue
-                if not lowest <= (AGE_WITHOUT_ONE if age is None else age) < below:
+                if not (lowest <= AGE_WITHOUT_ONE < below if inside is None else inside):
                     continue
             if any(stated_for(person.get(name), asked, ANSWER) is value for name, value in fact.get("unless", {}).items()):
                 continue
@@ -1275,7 +1311,10 @@ def checks(m, bs, *, system=None, corpus=None) -> list[tuple[str, str, str, str]
                 continue
             scope, at = fact.get("scope", "people"), f"{base} unclear[{i}]"
             for name in (*fact["any"], *(name for key in ("beside", "unless", "unless_stated", "inside", "about") for name in fact.get(key, []))):
-                if name not in variables:
+                if "former" in fact and name in fact["any"]:
+                    if name in variables:
+                        out.append(("error", "pe-variable-not-former", at, f"PolicyEngine still has {name}"))
+                elif name not in variables:
                     out.append(("error", "unknown-pe-variable", at, f"no PolicyEngine variable {name}"))
                 elif name in fact["any"] and variables[name].entity.key not in SCOPE_ENTITIES[scope]:
                     out.append(("error", "pe-entity", at, f"reads {name} of {scope}, but it is on {variables[name].entity.key}"))

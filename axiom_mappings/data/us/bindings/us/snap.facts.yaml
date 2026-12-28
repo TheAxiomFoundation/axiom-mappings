@@ -95,6 +95,7 @@ inputs:
       - housing_cost
       - sum: [rent, real_estate_taxes, homeowners_association_fees, mortgage_payments, homeowners_insurance]
         scope: spm_unit+members
+    unless_sent: [snap_excess_shelter_expense_deduction]
     period: monthly-from-annual
     round: cents
     notes: PolicyEngine's housing_cost adds these components (rent and real_estate_taxes per person, the rest per
@@ -112,11 +113,13 @@ inputs:
           disability_benefits, taxable_disability_benefits, tax_exempt_disability_benefits, veterans_benefits,
           social_security, months_receiving_social_security_disability, is_permanently_disabled_veteran,
           is_fully_disabled_service_connected_veteran, is_surviving_spouse_of_disabled_veteran,
-          is_surviving_child_of_disabled_veteran]
+          is_surviving_child_of_disabled_veteran, ca_state_supplement, ca_state_supplement_person,
+          co_state_supplement, ny_ssp, railroad_benefits, general_assistance]
         asks: [is_usda_disabled]
         says: The request states a disability, or a benefit that can be for one, and not whether it meets SNAP's definition
           (7 USC 2012(j)). The calculation takes it as not meeting it. `is_usda_disabled` as true or false says whether it
-          does. If it does, SNAP counts more of the housing costs, and medical costs.
+          does. For somebody who is 60 or older or has such a disability, SNAP can count more of the housing and medical
+          costs, and another income limit can apply.
     if_needed: true
     notes: A member of 60 or older, or with a disability under 7 USC 2012(j). A sent is_usda_elderly goes before the age.
   household_entitled_to_excess_medical_deduction:
@@ -145,7 +148,7 @@ inputs:
   dependent_care_deduction: &care
     from: &care_costs
       first:
-      - {sum: [childcare_expenses], scope: spm_unit}
+      - {sum: [childcare_expenses], scope: spm_unit+members}
       - {sum: [spm_unit_pre_subsidy_childcare_expenses], scope: spm_unit}
       - {sum: [pre_subsidy_childcare_expenses], scope: spm_unit+members}
     period: monthly-from-annual
@@ -169,18 +172,21 @@ inputs:
         heating_expense, heating_expense_person],
         agree: [[has_heating_cooling_expense, heating_cooling_expense, [has_heating_expense, heating_expense, heating_expense_person],
         [has_cooling_expense]]], scope: spm_unit+members}
+    unless_sent: [snap_excess_shelter_expense_deduction]
     if_needed: true
     notes: >-
       NY and CO. A State's fixed allowance stands for the cost (7 CFR 273.9(d)(6)(iii)), so the amount says
       only that there is one.
   household_has_heating_and_cooling_costs_separate_from_rent_or_mortgage:
     from: *heating
+    unless_sent: [snap_excess_shelter_expense_deduction]
     if_needed: true
     notes: >-
       The same for CA.
   household_billed_separately_for_non_telephone_standard_utility:
     from: {any: [pre_subsidy_electricity_expense, electricity_expense, gas_expense, cooking_fuel_expense,
         water_expense, sewage_expense, trash_expense], agree: true, scope: spm_unit}
+    unless_sent: [snap_excess_shelter_expense_deduction]
     if_needed: true
     notes: >-
       NY: one bill other than telephone is enough (18 NYCRR 387.12(f)(3)(v)(b)). A bill for electricity or gas
@@ -188,11 +194,13 @@ inputs:
   household_incurred_or_anticipated_basic_service_cost_for_one_telephone:
     from: &telephone {any: [has_phone_expense, phone_expense, phone_cost], agree: [[has_phone_expense, phone_expense, phone_cost]],
         scope: spm_unit}
+    unless_sent: [snap_excess_shelter_expense_deduction]
     if_needed: true
     notes: >-
       NY.
   household_resides_in_new_york_city:
     from: {place: [county_str, county, county_fips], flag: in_nyc}
+    unless_sent: [snap_excess_shelter_expense_deduction]
     with: &place_matters [household_incurred_or_anticipated_heating_or_cooling_costs_separate_from_rent_or_mortgage,
       household_billed_separately_for_non_telephone_standard_utility]
     map: {ALBANY_COUNTY_NY: false, ALLEGANY_COUNTY_NY: false, BRONX_COUNTY_NY: true, BROOME_COUNTY_NY: false,
@@ -228,6 +236,7 @@ inputs:
       telephone's doesn't. The county's name is PolicyEngine's, and its code the Census Bureau's.
   household_resides_in_nassau_or_suffolk_county:
     from: {place: [county_str, county, county_fips]}
+    unless_sent: [snap_excess_shelter_expense_deduction]
     with: *place_matters
     map: {ALBANY_COUNTY_NY: false, ALLEGANY_COUNTY_NY: false, BRONX_COUNTY_NY: false, BROOME_COUNTY_NY: false,
         CATTARAUGUS_COUNTY_NY: false, CAYUGA_COUNTY_NY: false, CHAUTAUQUA_COUNTY_NY: false,
@@ -260,23 +269,29 @@ inputs:
         "36123": false}
   household_pays_electricity_utility_cost:
     from: {any: [pre_subsidy_electricity_expense, electricity_expense], agree: true, scope: spm_unit}
+    unless_sent: [snap_excess_shelter_expense_deduction]
     if_needed: true
     notes: >-
       CO counts these bills (10 CCR 2506-1 section 4.407.31).
   household_pays_water_utility_cost:
     from: {any: [water_expense], agree: true, scope: spm_unit}
+    unless_sent: [snap_excess_shelter_expense_deduction]
     if_needed: true
   household_pays_sewer_utility_cost:
     from: {any: [sewage_expense], agree: true, scope: spm_unit}
+    unless_sent: [snap_excess_shelter_expense_deduction]
     if_needed: true
   household_pays_trash_utility_cost:
     from: {any: [trash_expense], agree: true, scope: spm_unit}
+    unless_sent: [snap_excess_shelter_expense_deduction]
     if_needed: true
   household_pays_cooking_fuel_utility_cost:
     from: {any: [gas_expense, cooking_fuel_expense], agree: true, scope: spm_unit}
+    unless_sent: [snap_excess_shelter_expense_deduction]
     if_needed: true
   household_pays_telephone_service_cost:
     from: *telephone
+    unless_sent: [snap_excess_shelter_expense_deduction]
     if_needed: true
   snap_categorically_eligible_for_resource_exemption:
     from: {any: [snap_categorically_eligible_for_resource_exemption], scope: spm_unit}
@@ -364,6 +379,7 @@ unclear:
 - any: [employment_income, employment_income_before_lsr, tip_income, total_self_employment_income, self_employment_income,
     self_employment_income_before_lsr, sstb_self_employment_income, sstb_self_employment_income_before_lsr]
   under: 18
+  with_others: true
   beside: [is_in_k12_school]
   ages: {is_in_k12_school: {from: 5, below: 18}}
   scope: spm_unit+members
@@ -468,11 +484,13 @@ unclear:
 - any: [pre_subsidy_rent]
   scope: spm_unit+members
   unless_stated: [housing_cost, rent]
+  unless_sent: [snap_excess_shelter_expense_deduction]
   reason: >-
     the rent before help (7 CFR 273.9(d)(6)(ii)(A)). SNAP counts what the household pays. State `rent`
 - any: [home_mortgage_interest, home_mortgage_points, deductible_mortgage_interest, mortgage_insurance_premiums]
   scope: spm_unit+members
   unless_stated: [housing_cost, mortgage_payments]
+  unless_sent: [snap_excess_shelter_expense_deduction]
   reason: >-
     a part of what the household pays on its home loan (7 CFR 273.9(d)(6)(ii)(A)). The whole payment counts.
     State `mortgage_payments`
@@ -523,9 +541,10 @@ unclear:
 - any: [immigration_status_str, immigration_status]
   scope: spm_unit+members
   when: {not: CITIZEN}
+  unless: {is_snap_immigration_status_eligible: true}
   reason: >-
     a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all
-    the same (7 CFR 273.4 and 273.11(c)(3))
+    the same (7 CFR 273.4 and 273.11(c)(3)). `is_snap_immigration_status_eligible` as true says that this one isn't
 - any: [ssn_card_type]
   scope: spm_unit+members
   when: {not: CITIZEN}
@@ -541,6 +560,7 @@ unclear:
 - any: [meets_snap_qualified_alien_waiting_period]
   scope: spm_unit+members
   when: false
+  unless: {is_snap_immigration_status_eligible: true}
   reason: >-
     a person who isn't a citizen can be left out of the SNAP household, with a part of the income counting all
     the same (7 CFR 273.4(a)(6))
@@ -615,29 +635,34 @@ unclear:
 - any: [is_snap_eligible]
   scope: spm_unit+members
   when: false
+  about: [snap]
   reason: >-
     the request says that the household fails a test that the amount rests on (7 CFR 273.9(a) and 273.8)
 - any: [meets_snap_asset_test]
   scope: spm_unit+members
   when: false
+  about: [snap]
   reason: >-
     the request says that the household fails a test that the amount rests on (7 CFR 273.8)
 - any: [meets_snap_gross_income_test]
   scope: spm_unit+members
   when: false
+  about: [snap]
   reason: >-
     the request says that the household fails a test that the amount rests on (7 CFR 273.9(a)(1))
 - any: [meets_snap_net_income_test]
   scope: spm_unit+members
   when: false
+  about: [snap]
   reason: >-
     the request says that the household fails a test that the amount rests on (7 CFR 273.9(a)(2))
 - any: [is_homeless]
   scope: household
   about: [housing_cost]
+  unless_sent: [snap_excess_shelter_expense_deduction]
   reason: >-
     a household without a home of its own can take a fixed deduction instead of its housing costs (7 CFR
-    273.9(d)(6)(i))
+    273.9(d)(6)(i)). `snap_excess_shelter_expense_deduction` takes what counts
 - any: [tax_unit_childcare_expenses]
   scope: tax_unit
   unless_stated: [childcare_expenses, spm_unit_pre_subsidy_childcare_expenses, pre_subsidy_childcare_expenses]
@@ -652,6 +677,15 @@ unclear:
   unless_stated: [other_medical_expenses]
   reason: >-
     this address reads medical costs from `other_medical_expenses` (7 CFR 273.9(d)(3))
+- any: [medical_out_of_pocket_expenses]
+  former: true
+  scope: spm_unit+members
+  beside: [is_usda_elderly, is_usda_disabled, receives_ssi, ssi, ssi_reported, social_security_disability]
+  ages: {is_usda_elderly: {from: 60}}
+  unless_stated: [other_medical_expenses]
+  reason: >-
+    this address reads medical costs from `health_insurance_premiums` and `other_medical_expenses` (7 CFR
+    273.9(d)(3))
 - any: [other_health_insurance_premiums, long_term_health_insurance_premiums]
   scope: spm_unit+members
   beside: [is_usda_elderly, is_usda_disabled, receives_ssi, ssi, ssi_reported, social_security_disability]
@@ -664,12 +698,14 @@ unclear:
   scope: spm_unit+members
   unless_stated: [has_heating_cooling_expense, has_heating_expense, has_cooling_expense, heating_cooling_expense,
     heating_expense]
+  unless_sent: [snap_excess_shelter_expense_deduction]
   reason: >-
     it doesn't say whether the fuel heats the home, and that decides the allowance (7 CFR 273.9(d)(6)(iii)).
     State `has_heating_expense` as true or false
 - any: [snap_utility_allowance, utility_expense]
   scope: spm_unit+members
   about: [has_heating_expense, phone_expense, electricity_expense]
+  unless_sent: [snap_excess_shelter_expense_deduction]
   reason: >-
     this address works out the State's allowance from the bills that the household has, and doesn't take its
     amount (7 CFR 273.9(d)(6)(iii))
