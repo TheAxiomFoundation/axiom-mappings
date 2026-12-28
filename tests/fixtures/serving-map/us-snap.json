@@ -373,6 +373,387 @@
       "period": "monthly-from-annual",
       "round": "cents",
       "notes": "PolicyEngine's childcare_expenses is what is left of the bill after subsidies, and only what nobody else has paid can be deducted (7 CFR 273.9(d)(4)). The bill before subsidies stands in where it isn't sent. The packages take one of dependent_care_deduction, snap_allowable_monthly_dependent_care_expenses and dependent_care_expenses_paid."
+    },
+    "household_incurred_or_anticipated_heating_or_cooling_costs_separate_from_rent_or_mortgage": {
+      "from": {
+        "any": [
+          "has_heating_cooling_expense",
+          "has_heating_expense",
+          "has_cooling_expense",
+          "heating_cooling_expense",
+          "heating_expense",
+          "heating_expense_person"
+        ],
+        "scope": "spm_unit+members"
+      },
+      "notes": "NY and CO. A State's fixed allowance stands for the cost (7 CFR 273.9(d)(6)(iii)), so the amount says only that there is one."
+    },
+    "household_has_heating_and_cooling_costs_separate_from_rent_or_mortgage": {
+      "from": {
+        "any": [
+          "has_heating_cooling_expense",
+          "has_heating_expense",
+          "has_cooling_expense",
+          "heating_cooling_expense",
+          "heating_expense",
+          "heating_expense_person"
+        ],
+        "scope": "spm_unit+members"
+      },
+      "notes": "The same for CA."
+    },
+    "household_billed_separately_for_non_telephone_standard_utility": {
+      "from": {
+        "any": [
+          "pre_subsidy_electricity_expense",
+          "electricity_expense",
+          "gas_expense",
+          "cooking_fuel_expense",
+          "water_expense",
+          "sewage_expense",
+          "trash_expense"
+        ],
+        "scope": "spm_unit"
+      },
+      "notes": "NY: one bill other than telephone is enough (18 NYCRR 387.12(f)(3)(v)(b)). A bill for electricity or gas doesn't say that it heats or cools."
+    },
+    "household_incurred_or_anticipated_basic_service_cost_for_one_telephone": {
+      "from": {
+        "any": [
+          "has_phone_expense",
+          "phone_expense",
+          "phone_cost"
+        ],
+        "scope": "spm_unit"
+      },
+      "notes": "NY."
+    },
+    "household_resides_in_new_york_city": {
+      "from": {
+        "first": [
+          "county_str",
+          "county",
+          "county_fips",
+          "in_nyc"
+        ]
+      },
+      "map": {
+        "ALBANY_COUNTY_NY": false,
+        "ALLEGANY_COUNTY_NY": false,
+        "BRONX_COUNTY_NY": true,
+        "BROOME_COUNTY_NY": false,
+        "CATTARAUGUS_COUNTY_NY": false,
+        "CAYUGA_COUNTY_NY": false,
+        "CHAUTAUQUA_COUNTY_NY": false,
+        "CHEMUNG_COUNTY_NY": false,
+        "CHENANGO_COUNTY_NY": false,
+        "CLINTON_COUNTY_NY": false,
+        "COLUMBIA_COUNTY_NY": false,
+        "CORTLAND_COUNTY_NY": false,
+        "DELAWARE_COUNTY_NY": false,
+        "DUTCHESS_COUNTY_NY": false,
+        "ERIE_COUNTY_NY": false,
+        "ESSEX_COUNTY_NY": false,
+        "FRANKLIN_COUNTY_NY": false,
+        "FULTON_COUNTY_NY": false,
+        "GENESEE_COUNTY_NY": false,
+        "GREENE_COUNTY_NY": false,
+        "HAMILTON_COUNTY_NY": false,
+        "HERKIMER_COUNTY_NY": false,
+        "JEFFERSON_COUNTY_NY": false,
+        "KINGS_COUNTY_NY": true,
+        "LEWIS_COUNTY_NY": false,
+        "LIVINGSTON_COUNTY_NY": false,
+        "MADISON_COUNTY_NY": false,
+        "MONROE_COUNTY_NY": false,
+        "MONTGOMERY_COUNTY_NY": false,
+        "NASSAU_COUNTY_NY": false,
+        "NEW_YORK_COUNTY_NY": true,
+        "NIAGARA_COUNTY_NY": false,
+        "ONEIDA_COUNTY_NY": false,
+        "ONONDAGA_COUNTY_NY": false,
+        "ONTARIO_COUNTY_NY": false,
+        "ORANGE_COUNTY_NY": false,
+        "ORLEANS_COUNTY_NY": false,
+        "OSWEGO_COUNTY_NY": false,
+        "OTSEGO_COUNTY_NY": false,
+        "PUTNAM_COUNTY_NY": false,
+        "QUEENS_COUNTY_NY": true,
+        "RENSSELAER_COUNTY_NY": false,
+        "RICHMOND_COUNTY_NY": true,
+        "ROCKLAND_COUNTY_NY": false,
+        "ST_LAWRENCE_COUNTY_NY": false,
+        "SARATOGA_COUNTY_NY": false,
+        "SCHENECTADY_COUNTY_NY": false,
+        "SCHOHARIE_COUNTY_NY": false,
+        "SCHUYLER_COUNTY_NY": false,
+        "SENECA_COUNTY_NY": false,
+        "STEUBEN_COUNTY_NY": false,
+        "SUFFOLK_COUNTY_NY": false,
+        "SULLIVAN_COUNTY_NY": false,
+        "TIOGA_COUNTY_NY": false,
+        "TOMPKINS_COUNTY_NY": false,
+        "ULSTER_COUNTY_NY": false,
+        "WARREN_COUNTY_NY": false,
+        "WASHINGTON_COUNTY_NY": false,
+        "WAYNE_COUNTY_NY": false,
+        "WESTCHESTER_COUNTY_NY": false,
+        "WYOMING_COUNTY_NY": false,
+        "YATES_COUNTY_NY": false,
+        "36001": false,
+        "36003": false,
+        "36005": true,
+        "36007": false,
+        "36009": false,
+        "36011": false,
+        "36013": false,
+        "36015": false,
+        "36017": false,
+        "36019": false,
+        "36021": false,
+        "36023": false,
+        "36025": false,
+        "36027": false,
+        "36029": false,
+        "36031": false,
+        "36033": false,
+        "36035": false,
+        "36037": false,
+        "36039": false,
+        "36041": false,
+        "36043": false,
+        "36045": false,
+        "36047": true,
+        "36049": false,
+        "36051": false,
+        "36053": false,
+        "36055": false,
+        "36057": false,
+        "36059": false,
+        "36061": true,
+        "36063": false,
+        "36065": false,
+        "36067": false,
+        "36069": false,
+        "36071": false,
+        "36073": false,
+        "36075": false,
+        "36077": false,
+        "36079": false,
+        "36081": true,
+        "36083": false,
+        "36085": true,
+        "36087": false,
+        "36089": false,
+        "36091": false,
+        "36093": false,
+        "36095": false,
+        "36097": false,
+        "36099": false,
+        "36101": false,
+        "36103": false,
+        "36105": false,
+        "36107": false,
+        "36109": false,
+        "36111": false,
+        "36113": false,
+        "36115": false,
+        "36117": false,
+        "36119": false,
+        "36121": false,
+        "36123": false,
+        "true": true,
+        "false": false
+      },
+      "notes": "NY's allowances differ between the city, Nassau and Suffolk Counties, and the rest of the State."
+    },
+    "household_resides_in_nassau_or_suffolk_county": {
+      "from": {
+        "first": [
+          "county_str",
+          "county",
+          "county_fips"
+        ]
+      },
+      "map": {
+        "ALBANY_COUNTY_NY": false,
+        "ALLEGANY_COUNTY_NY": false,
+        "BRONX_COUNTY_NY": false,
+        "BROOME_COUNTY_NY": false,
+        "CATTARAUGUS_COUNTY_NY": false,
+        "CAYUGA_COUNTY_NY": false,
+        "CHAUTAUQUA_COUNTY_NY": false,
+        "CHEMUNG_COUNTY_NY": false,
+        "CHENANGO_COUNTY_NY": false,
+        "CLINTON_COUNTY_NY": false,
+        "COLUMBIA_COUNTY_NY": false,
+        "CORTLAND_COUNTY_NY": false,
+        "DELAWARE_COUNTY_NY": false,
+        "DUTCHESS_COUNTY_NY": false,
+        "ERIE_COUNTY_NY": false,
+        "ESSEX_COUNTY_NY": false,
+        "FRANKLIN_COUNTY_NY": false,
+        "FULTON_COUNTY_NY": false,
+        "GENESEE_COUNTY_NY": false,
+        "GREENE_COUNTY_NY": false,
+        "HAMILTON_COUNTY_NY": false,
+        "HERKIMER_COUNTY_NY": false,
+        "JEFFERSON_COUNTY_NY": false,
+        "KINGS_COUNTY_NY": false,
+        "LEWIS_COUNTY_NY": false,
+        "LIVINGSTON_COUNTY_NY": false,
+        "MADISON_COUNTY_NY": false,
+        "MONROE_COUNTY_NY": false,
+        "MONTGOMERY_COUNTY_NY": false,
+        "NASSAU_COUNTY_NY": true,
+        "NEW_YORK_COUNTY_NY": false,
+        "NIAGARA_COUNTY_NY": false,
+        "ONEIDA_COUNTY_NY": false,
+        "ONONDAGA_COUNTY_NY": false,
+        "ONTARIO_COUNTY_NY": false,
+        "ORANGE_COUNTY_NY": false,
+        "ORLEANS_COUNTY_NY": false,
+        "OSWEGO_COUNTY_NY": false,
+        "OTSEGO_COUNTY_NY": false,
+        "PUTNAM_COUNTY_NY": false,
+        "QUEENS_COUNTY_NY": false,
+        "RENSSELAER_COUNTY_NY": false,
+        "RICHMOND_COUNTY_NY": false,
+        "ROCKLAND_COUNTY_NY": false,
+        "ST_LAWRENCE_COUNTY_NY": false,
+        "SARATOGA_COUNTY_NY": false,
+        "SCHENECTADY_COUNTY_NY": false,
+        "SCHOHARIE_COUNTY_NY": false,
+        "SCHUYLER_COUNTY_NY": false,
+        "SENECA_COUNTY_NY": false,
+        "STEUBEN_COUNTY_NY": false,
+        "SUFFOLK_COUNTY_NY": true,
+        "SULLIVAN_COUNTY_NY": false,
+        "TIOGA_COUNTY_NY": false,
+        "TOMPKINS_COUNTY_NY": false,
+        "ULSTER_COUNTY_NY": false,
+        "WARREN_COUNTY_NY": false,
+        "WASHINGTON_COUNTY_NY": false,
+        "WAYNE_COUNTY_NY": false,
+        "WESTCHESTER_COUNTY_NY": false,
+        "WYOMING_COUNTY_NY": false,
+        "YATES_COUNTY_NY": false,
+        "36001": false,
+        "36003": false,
+        "36005": false,
+        "36007": false,
+        "36009": false,
+        "36011": false,
+        "36013": false,
+        "36015": false,
+        "36017": false,
+        "36019": false,
+        "36021": false,
+        "36023": false,
+        "36025": false,
+        "36027": false,
+        "36029": false,
+        "36031": false,
+        "36033": false,
+        "36035": false,
+        "36037": false,
+        "36039": false,
+        "36041": false,
+        "36043": false,
+        "36045": false,
+        "36047": false,
+        "36049": false,
+        "36051": false,
+        "36053": false,
+        "36055": false,
+        "36057": false,
+        "36059": true,
+        "36061": false,
+        "36063": false,
+        "36065": false,
+        "36067": false,
+        "36069": false,
+        "36071": false,
+        "36073": false,
+        "36075": false,
+        "36077": false,
+        "36079": false,
+        "36081": false,
+        "36083": false,
+        "36085": false,
+        "36087": false,
+        "36089": false,
+        "36091": false,
+        "36093": false,
+        "36095": false,
+        "36097": false,
+        "36099": false,
+        "36101": false,
+        "36103": true,
+        "36105": false,
+        "36107": false,
+        "36109": false,
+        "36111": false,
+        "36113": false,
+        "36115": false,
+        "36117": false,
+        "36119": false,
+        "36121": false,
+        "36123": false
+      }
+    },
+    "household_pays_electricity_utility_cost": {
+      "from": {
+        "any": [
+          "pre_subsidy_electricity_expense",
+          "electricity_expense"
+        ],
+        "scope": "spm_unit"
+      },
+      "notes": "CO counts these bills (10 CCR 2506-1 section 4.407.31)."
+    },
+    "household_pays_water_utility_cost": {
+      "from": {
+        "any": [
+          "water_expense"
+        ],
+        "scope": "spm_unit"
+      }
+    },
+    "household_pays_sewer_utility_cost": {
+      "from": {
+        "any": [
+          "sewage_expense"
+        ],
+        "scope": "spm_unit"
+      }
+    },
+    "household_pays_trash_utility_cost": {
+      "from": {
+        "any": [
+          "trash_expense"
+        ],
+        "scope": "spm_unit"
+      }
+    },
+    "household_pays_cooking_fuel_utility_cost": {
+      "from": {
+        "any": [
+          "gas_expense",
+          "cooking_fuel_expense"
+        ],
+        "scope": "spm_unit"
+      }
+    },
+    "household_pays_telephone_service_cost": {
+      "from": {
+        "any": [
+          "has_phone_expense",
+          "phone_expense",
+          "phone_cost"
+        ],
+        "scope": "spm_unit"
+      }
     }
   },
   "unclear": [

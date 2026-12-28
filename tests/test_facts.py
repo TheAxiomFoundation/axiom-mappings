@@ -179,6 +179,35 @@ def test_snap_member_is_senior_or_disabled(m):
         assert says(age=40, **{not_enough: 1}) is False
 
 
+def test_snap_reads_utility_costs_as_a_yes_and_new_yorks_place_by_county(m):
+    inputs = m.binding_set("us/snap", "facts").doc["inputs"]
+    heating = inputs["household_incurred_or_anticipated_heating_or_cooling_costs_separate_from_rent_or_mortgage"]
+    assert heating["from"] == inputs["household_has_heating_and_cooling_costs_separate_from_rent_or_mortgage"]["from"]
+    unit = {"people": {"a": {}}, "spm_units": {"s": {"members": ["a"]}}, "households": {"h": {"members": ["a"]}}}
+    assert derive_unit_input(unit, heating, "2026") is None  # a request that says nothing sets nothing
+    unit["people"]["a"]["heating_expense_person"] = {"2026": 600}
+    assert derive_unit_input(unit, heating, "2026") is True
+    city = inputs["household_resides_in_new_york_city"]
+    island = inputs["household_resides_in_nassau_or_suffolk_county"]
+    names = [k for k in city["map"] if k.endswith("_COUNTY_NY")]
+    codes = [k for k in city["map"] if k.isdigit()]
+    assert len(names) == len(codes) == 62 and set(island["map"]) == {*names, *codes}
+    assert {k for k in names if city["map"][k]} == {f"{n}_COUNTY_NY" for n in ("BRONX", "KINGS", "NEW_YORK", "QUEENS", "RICHMOND")}
+    assert {k for k in codes if city["map"][k]} == {"36005", "36047", "36061", "36081", "36085"}
+    assert {k for k in island["map"] if island["map"][k]} == {"NASSAU_COUNTY_NY", "SUFFOLK_COUNTY_NY", "36059", "36103"}
+
+    def place(**home):
+        unit["households"]["h"] = {k: {"2026": v} for k, v in home.items()}
+        return [derive_unit_input(unit, spec, "2026") for spec in (city, island)]
+
+    assert place() == [None, None]
+    assert place(county_str="KINGS_COUNTY_NY") == place(county_fips=36047) == place(county_fips="36047") == [True, False]
+    assert place(county_str="SUFFOLK_COUNTY_NY") == [False, True]
+    assert place(county_str="ERIE_COUNTY_NY", in_nyc=True) == [False, False]
+    assert place(in_nyc=True) == [True, None]
+    assert place(county_str="DENVER_COUNTY_CO") == [None, None]
+
+
 def facts_root(tmp_path, edit):
     root = copy_root(tmp_path / "map")
     path = root / "data/us/bindings/us/snap.facts.yaml"
