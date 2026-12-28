@@ -154,7 +154,7 @@ def test_slot_proposals_reuse_reviewed_bindings_and_surface_disagreements(world,
     facts = slots.propose(m, world["system"], "us/snap-elderly-disabled-member", catalog, profile="facts",
                           root_entity="Household", entity_map={"Household": "spm_unit", "Person": "person"})
     specs = {p["slot"]: p["candidates"][0]["spec"] for p in facts["proposals"]}
-    assert specs["member_age"] == {"from": "age"}  # the reviewed axiom-api read, in its grammar
+    assert specs["member_age"] == {"from": "age", "period": "annual"}  # the reviewed axiom-api read, in its grammar
     assert specs["member_is_us_citizen"] == {"presumed": "procedural-eligibility", "value": True}  # axiom-api presumes
     assert not any("per_month_of" in json.dumps(c["spec"]) for p in facts["proposals"] for c in p["candidates"])
     evaluation = slots.evaluate(m, world["system"])

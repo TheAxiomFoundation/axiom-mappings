@@ -18,7 +18,7 @@ from .. import Mappings, load
 from ..facts import slug
 
 CONSUMER = "axiom-api"
-ORDER = ("format", "program", "description", "targets", "variables", "inputs", "unclear", "presumptions", "evidence", "overrides")
+ORDER = ("format", "program", "description", "targets", "variables", "inputs", "unclear", "reviewed", "remarks", "presumptions", "presumed_with", "evidence", "overrides")
 
 
 def serving_map(m: Mappings, doc: dict[str, Any]) -> dict[str, Any]:
@@ -29,6 +29,8 @@ def serving_map(m: Mappings, doc: dict[str, Any]) -> dict[str, Any]:
             out[key] = program
         elif key == "presumptions" and key in doc:
             out[key] = {slot: p["value"] for slot, p in doc[key].items()}
+        elif key == "presumed_with" and (only := {slot: p["with"] for slot, p in (doc.get("presumptions") or {}).items() if "with" in p}):
+            out[key] = only
         elif key in doc:
             out[key] = doc[key]
     return out

@@ -9,8 +9,8 @@ import yaml
 from axiom_mappings import load
 from axiom_mappings.bindings import findings
 from axiom_mappings.export.axiom_api import serving_maps, write
-from axiom_mappings.facts import (conformance_cases, derive_person_input, derive_unit_input, fields, grammar_errors, open_fields,
-                                  run_case, same, unclear_errors)
+from axiom_mappings.facts import (asked_for, conformance_cases, derive_person_input, derive_unit_input, extract_facts, fields, grammar_errors, is_not_enough,
+                                  is_remarked, open_fields, run_case, same, short_period, unclear_errors)
 from axiom_mappings.readiness import readiness
 
 from test_mappings import copy_root
@@ -56,11 +56,69 @@ def test_conformance_covers_the_known_gotchas():
             "any-an-amount-counts-against-a-no", "any-nothing-sent", "any-of-a-person-yes",
             "any-a-thirteenth-month", "any-a-number-too-large", "any-of-a-unit-without-members",
             "month-the-asked-one-counts", "open-stated-for-other-months-only", "open-below-zero", "open-a-total-less-than-its-parts",
-            "unclear-an-amount", "unclear-under-an-age", "unclear-not-where-the-totals-are-sent"} <= names
+            "unclear-an-amount", "unclear-under-an-age", "unclear-not-where-the-totals-are-sent",
+            "any-below-zero-as-a-text", "any-a-hexadecimal-text", "any-digits-of-another-script",
+            "any-a-whole-number-that-rounds-to-the-largest", "any-of-the-first-unit-by-its-number",
+            "map-an-any-and-a-size-that-is-a-number", "map-a-personal-any-for-one-fixed-person",
+            "open-a-unit-total-of-zero-for-one-of-two-months", "open-all-parts-stated-and-less-than-the-total",
+            "unclear-wages-of-the-unit-beside-a-pupil", "unknown-an-amount", "month-an-age-of-the-asked-month",
+            "where-the-bills-of-a-senior-alone", "amounts-a-yes-where-an-amount-belongs", "above-0-an-amount", "not-enough-a-disability",
+            "agree-a-no-and-an-amount", "place-of-the-units-own-household", "stock-as-it-is", "stated-as-no-beside-a-cost", "remark-a-cost",
+            "any-a-year-in-its-long-text", "two-values-for-one-period", "map-a-personal-any-for-a-fixed-person-beside-a-count",
+            "map-an-any-and-a-count-under-another-name", "map-a-personal-any-that-the-package-sets-too"} <= names
     # the monthly gotcha as a unit test: period monthly does not divide
     household = {"spm_units": {"s": {"x": {"2026": 1200}}}}
     assert derive_unit_input(household, {"from": "x", "period": "monthly"}, "2026") == 1200
     assert derive_unit_input(household, {"from": "x", "period": "monthly-from-annual", "round": "cents"}, "2026") == 100
+    # a name is a number only up to ten digits: Python can't turn a very long one into a number at all
+    household = {"spm_units": {"s": {"members": ["a"]}, "9" * 4301: {"members": ["a", "b"]}}}
+    assert derive_unit_input(household, {"from": {"count": "spm_unit.members"}}, "2026") == 1
+    assert derive_unit_input({"spm_units": {"12345678901": {"x": {"2026": 1}}, "7": {"x": {"2026": 2}}}}, {"from": "x"}, "2026") == 2
+
+
+def test_periods_are_read_as_axiom_api_does():
+    same_text = {"year:2026": "2026", "year:2026:1": "2026", "year:2026-01": "2026", "month:2026-03": "2026-03", "month:2026-3:1": "2026-03", "2026-3": "2026-03"}
+    for text, short in same_text.items():
+        assert short_period(text) == short, text
+    for text in ("2026", "2026-03", "2026-13", "2026-00", "2026-003", "month:2026", "year:2026-03", "year:2026:2", "day:2026-03-01", "ETERNITY", "Year:2026", "year: 2026", "year:2026\n", "\u0662026"):
+        assert short_period(text) == text, text
+
+
+MONTHLY = {"period": "monthly-from-annual"}
+
+
+def test_grammar_of_whose_amounts_count_and_of_what_is_not_enough():
+    assert grammar_errors({"from": {"sum": ["a"], "where": {"any": ["b"], "ages": {"b": {"from": 60}}, "amounts": ["b"]}}, **MONTHLY}, "x") == []
+    assert fields({"from": {"sum": ["a"], "where": {"any": ["b"]}}}) == ["a", "b"]
+    for where in ({"any": ["b"], "scope": "people"}, {"any": []}, {"any": ["b"], "ages": {"c": {"from": 60}}}):
+        assert grammar_errors({"from": {"sum": ["a"], "where": where}, **MONTHLY}, "x"), where
+    # An amount by the month alone, and no alternative of a `first`
+    assert grammar_errors({"from": {"sum": ["a"], "where": {"any": ["b"]}}}, "x") and grammar_errors({"from": {"first": ["b", {"sum": ["a"], "where": {"any": ["b"]}}]}, **MONTHLY}, "x")
+    assert grammar_errors({"from": "a", "above_0": True, **MONTHLY}, "x") == []
+    for wrong in ({"from": "a", "above_0": True}, {"from": "a", "above_0": False, **MONTHLY}, {"from": {"any": ["a"], "amounts": ["b"]}}):
+        assert grammar_errors(wrong, "x"), wrong
+    assert grammar_errors({"from": {"any": ["a"], "not_enough": {"any": ["b"], "asks": ["c"], "says": "why"}}}, "x") == []
+    assert grammar_errors({"from": {"any": ["a"], "not_enough": {"any": ["b"]}}}, "x")
+
+
+def test_grammar_of_a_cost_a_place_a_stock_and_a_stated_answer():
+    for agree in (True, [["a", "b"]], [["a", ["b"]]]):
+        assert grammar_errors({"from": {"any": ["a", "b"], "agree": agree}}, "x") == [], agree
+    for agree in (False, [], ["a"], [["c"]], [[]]):
+        assert grammar_errors({"from": {"any": ["a", "b"], "agree": agree}}, "x"), agree
+    lives = {"from": {"place": ["county"], "flag": "city"}, "map": {"KINGS": True}}
+    assert grammar_errors({**lives, "with": ["other"]}, "x") == [] and fields(lives) == ["county", "city"]
+    for wrong in ({"map": {"Kings": True}}, {"map": {"KINGS": 1}}, {"map": None}, {"period": "annual"}, {"with": []}):
+        assert grammar_errors({**lives, **wrong}, "x"), wrong
+    assert grammar_errors({"from": "a", "period": "stock"}, "x") == [] and grammar_errors({"from": {"sum": ["a"]}, "period": "stock"}, "x")
+    assert grammar_errors({"from": "a", "above_0": True, "stated_as": "x", **MONTHLY}, "x") == [] and grammar_errors({"from": "a", "stated_as": "x", **MONTHLY}, "x")
+
+
+def test_an_amount_is_read_as_javascript_has_it():
+    says = lambda value: derive_person_input({"x": {"2026": value}}, {"from": {"any": ["x"]}}, "2026")
+    assert says(79 * 10**27) is True and says(79 * 10**27 + 10**15) is None  # the first rounds to the limit, the second above it
+    assert says(10**400) is None and says(-(10**400)) is None
+    assert says(1e-29) is False and says("0." + "0" * 28 + "1") is False and says(1e-28) is True
 
 
 def test_same_follows_javascript():
@@ -88,7 +146,11 @@ def test_grammar():
     assert grammar_errors({"from": either}, "x") == []
     assert grammar_errors({"from": {"any": ["is_disabled", "ssi"]}}, "x") == []  # each person's own fields
     assert grammar_errors({"from": {"any": []}}, "x")
+    for names in ("ssi", [7], ["ssi", None], [["ssi"]]):  # a list of field names, and nothing else
+        assert grammar_errors({"from": {"any": names}}, "x") and grammar_errors({"from": {"sum": names}}, "x"), names
     assert grammar_errors({"from": either, "notes": "A telephone."}, "x") == []
+    for notes in (False, None, 7, ["A telephone."]):
+        assert grammar_errors({"from": either, "notes": notes}, "x") and grammar_errors({"from": "a", "notes": notes}, "x"), notes
     for beside in ({"map": {"true": False}}, {"map": {"true": False}, "map_default": True}, {"period": "monthly-from-annual"}, {"round": "cents"}):
         assert grammar_errors({"from": either, **beside}, "x"), beside  # nothing reads them there
     assert grammar_errors({"from": {"any": ["a"], "scope": "planet"}}, "x")
@@ -101,18 +163,10 @@ def test_grammar():
     for parts in ({"b": ["c"]}, {"a": []}, {"a": "c"}, {"a": ["a"]}, {"a": ["b", "c"], "b": ["c"]}, ["a"], {}):
         assert grammar_errors({"from": {"sum": ["a"], "parts": parts}}, "x"), parts
     assert grammar_errors({"from": "a", "unless_sent": "t"}, "x")
+    assert grammar_errors({"from": "a", "if_needed": True}, "x") == [] and grammar_errors({"from": "a", "if_needed": False}, "x")
     assert grammar_errors({"from": {"any": ["a"], "ages": {"a": {"from": 60}}}}, "x") == []
     for ages in ({"b": {"from": 60}}, {"a": {}}, {"a": {"until": 60}}, {"a": {"from": "60"}}, {}):
         assert grammar_errors({"from": {"any": ["a"], "ages": ages}}, "x"), ages
-
-
-def test_grammar_of_whose_amounts_count_and_of_what_is_not_enough():
-    assert grammar_errors({"from": {"sum": ["a"], "where": {"any": ["b"], "ages": {"b": {"from": 60}}}}}, "x") == []
-    assert fields({"from": {"sum": ["a"], "where": {"any": ["b"]}}}) == ["a", "b"]
-    for where in ({"any": ["b"], "scope": "people"}, {"any": []}, {"any": ["b"], "ages": {"c": {"from": 60}}}):
-        assert grammar_errors({"from": {"sum": ["a"], "where": where}}, "x"), where
-    assert grammar_errors({"from": {"any": ["a"], "not_enough": {"any": ["b"], "asks": ["c"], "says": "why"}}}, "x") == []
-    assert grammar_errors({"from": {"any": ["a"], "not_enough": {"any": ["b"]}}}, "x")
 
 
 def test_unclear_grammar():
@@ -122,6 +176,11 @@ def test_unclear_grammar():
                   {"beside": ["b"]}, {"unless_sent": []}, {"until": 3}):
         assert unclear_errors({**school, **wrong}, "x"), wrong
     assert unclear_errors({"any": ["a"], "ages": {"a": {"from": 5}}, "reason": "why"}, "x")  # an age stands in for `beside` alone
+    for more in ({"when": False}, {"when": {"not": "CITIZEN"}}, {"above": 3000}, {"from": 18, "under": 50}, {"unless": {"b": False}}, {"unless_stated": ["b"]},
+                 {"unless_income": ["b"]}, {"inside": ["b"]}, {"about": ["b"]}):
+        assert unclear_errors({"any": ["a"], "reason": "why", **more}, "x") == [], more
+    for wrong in ({"when": True}, {"when": {"not": 1}}, {"when": {}}, {"above": "3000"}, {"from": "18"}, {"unless": {}}, {"unless": {"b": "no"}}, {"unless_stated": "b"}, {"inside": []}):
+        assert unclear_errors({"any": ["a"], "reason": "why", **wrong}, "x"), wrong
 
 
 # What SNAP's law makes of every income field that the binding names, written from 7 CFR 273.9 and not from the binding.
@@ -153,16 +212,23 @@ OPEN = {
     "(b)(2)(v) and (c)(8)": ["capital_gains", "long_term_capital_gains", "short_term_capital_gains", "capital_gain_distributions",
                              "schedule_d_capital_gain_distributions", "non_sch_d_capital_gains", "estate_income",
                              "estate_royalty_income", "gambling_winnings", "miscellaneous_income", "financial_assistance",
-                             "gi_cash_assistance", "pfml_benefits", "illicit_income", "life_insurance_benefits"],
-    "(b)(2)(iv) and (c)(3)": ["educational_assistance"],
+                             "gi_cash_assistance", "pfml_benefits", "illicit_income", "life_insurance_benefits",
+                             "long_term_capital_gains_before_response", "qualified_reit_and_ptp_income", "qualified_bdc_income",
+                             "claim_of_right_repayment", "ca_in_home_supportive_services", "ssi_shelter_support_value",
+                             "dependent_care_employer_benefits"],
+    "(b)(2)(iv) and (c)(3)": ["educational_assistance", "us_bonds_for_higher_ed"],
     "(b)(2)(ii) and (c)(8)": ["retirement_distributions", "taxable_retirement_distributions", "tax_exempt_retirement_distributions",
                               "taxable_ira_distributions", "taxable_401k_distributions", "taxable_403b_distributions",
                               "taxable_sep_distributions", "tax_exempt_ira_distributions", "tax_exempt_401k_distributions",
                               "tax_exempt_403b_distributions", "tax_exempt_sep_distributions", "sep_distributions", "keogh_distributions"],
     # A part of a pension or of the wages, and the request may state the whole, too.
     "(b)(2)(ii)": ["public_pension_income", "private_pension_income", "taxable_federal_pension_income", "military_retirement_pay",
-                   "military_retirement_pay_survivors", "csrs_retirement_pay", "pension_survivors"],
+                   "military_retirement_pay_survivors", "csrs_retirement_pay", "pension_survivors",
+                   "retirement_benefits_from_ss_exempt_employment", "ca_state_disability_insurance", "total_disability_payments"],
     "(b)(1)(i)": ["military_service_income", "military_basic_pay", "state_or_federal_salary"],
+    # Earned and unearned income together, or a result.
+    "(b)": ["market_income", "spm_unit_market_income", "spm_unit_net_income", "spm_unit_total_income_reported", "spm_unit_net_income_reported",
+            "spm_unit_benefits", "snap_gross_income", "snap_net_income"],
 }
 
 
@@ -183,15 +249,15 @@ def test_snap_takes_every_income_as_what_the_law_calls_it(m):
     """Only earned income has the 20 percent deduction (7 CFR 273.9(d)(2)), and nothing is counted unasked."""
     doc = m.binding_set("us/snap", "facts").doc
     slots = {"snap_gross_monthly_income": listed(EARNED), "monthly_unearned_income": listed(UNEARNED)}
-    alone = {name for fact in doc["unclear"] if "beside" not in fact for name in fact["any"]}
+    alone = {name for fact in doc["unclear"] if set(fact) == {"any", "scope", "unless_sent", "reason"} for name in fact["any"]}
     assert {slot: set(fields(doc["inputs"][slot])) for slot in slots} == slots and alone == listed(OPEN)
     assert not listed(EARNED) & listed(UNEARNED) and not alone & (listed(EARNED) | listed(UNEARNED))
     for name in listed(EARNED) | listed(UNEARNED) | listed(OPEN):
         counted = {slot: derive_unit_input(one({name: 12000}), doc["inputs"][slot], "2026") for slot in slots}
         assert counted == {slot: 1000 if name in names else 0 for slot, names in slots.items()}, name
-        assert [found["fields"] for found in open_fields(one({name: 12000}), doc, "2026")] == ([[name]] if name in alone else []), name
+        assert [found["field"] for found in open_fields(one({name: 12000}), doc, "2026")] == ([name] if name in alone else []), name
         assert open_fields(one({name: 0}), doc, "2026") == [], name
-        assert [found["fields"] for found in open_fields(one({name: -12000}), doc, "2026")] == [[name]], name
+        assert [found["field"] for found in open_fields(one({name: -12000}), doc, "2026")] == [name], name
         totals = {"snap_earned_income": 0, "snap_unearned_income": 0}
         assert open_fields(one({name: -12000}, totals), doc, "2026") == [], name
 
@@ -200,7 +266,7 @@ def test_snap_gives_no_amount_where_a_fact_beside_an_income_leaves_it_open(m):
     doc = m.binding_set("us/snap", "facts").doc
 
     def left(fields_, unit=None, age=40):
-        return [name for found in open_fields(one(fields_, unit, age), doc, "2026") for name in found["fields"]]
+        return [found["field"] for found in open_fields(one(fields_, unit, age), doc, "2026")]
     assert left({"employment_income": 6000, "is_federal_work_study_participant": True}) == ["is_federal_work_study_participant"]
     assert left({"social_security": 6000, "is_federal_work_study_participant": True}) == []
     assert left({"self_employment_income": 6000}, {"snap_self_employment_income_expense": 900}) == ["snap_self_employment_income_expense"]
@@ -229,9 +295,11 @@ def test_snap_counts_costs_as_the_law_does(m):
     bill = {"spm_unit_pre_subsidy_childcare_expenses": 6000}
     for slot in ("dependent_care_deduction", "snap_allowable_monthly_dependent_care_expenses", "dependent_care_expenses_paid"):
         assert derive(slot, unit("old", childcare_expenses=1200, **bill)) == 100 and derive(slot, unit("old", **bill)) == 500
-    left = lambda **values: [found["fields"] for found in open_fields(unit("old", **values), doc, "2026")]
-    assert left(**bill, child_care_subsidies=3000) == [["child_care_subsidies"]]
+    left = lambda **values: [found["field"] for found in open_fields(unit("old", **values), doc, "2026")]
+    assert left(**bill, child_care_subsidies=3000) == ["child_care_subsidies"]
     assert left(**bill) == left(**bill, child_care_subsidies=3000, childcare_expenses=3000) == left(child_care_subsidies=3000) == []
+    paid = "household_has_out_of_pocket_dependent_care_expenses"
+    assert derive(paid, unit("old", **bill)) is True and derive(paid, unit("old", childcare_expenses=0, **bill)) is False and derive(paid, unit("old")) is None
     # (d)(5): support that a member pays
     for slot in ("snap_allowable_monthly_child_support_payments", "average_monthly_child_support_paid"):
         assert derive(slot, unit("old")) == 0 and derive(slot, unit("lodger")) == 100
@@ -243,12 +311,17 @@ def test_snap_member_is_senior_or_disabled(m):
     says = lambda **facts: derive_person_input({name: {"2026": value} for name, value in facts.items()}, spec, "2026")
     assert says(age=60) is True and says(age=59) is False and says() is None
     assert says(age=70, is_usda_elderly=False) is False and says(age=70, is_usda_disabled=False) is True
-    for fact in ("is_usda_disabled", "is_permanently_disabled_veteran"):
-        assert says(age=40, **{fact: True}) is True
-    for amount in ("ssi", "social_security_disability"):
+    assert says(age=40, is_usda_disabled=True) is True and says(age=40, receives_ssi=True) is True
+    for amount in ("ssi", "ssi_reported", "social_security_disability"):
         assert says(age=40, **{amount: 100}) is True and says(age=40, **{amount: 0}) is False
-    for not_enough in spec["from"]["not_enough"]["any"]:
-        assert says(age=40, **{not_enough: 1}) is False
+        assert says(age=40, **{amount: True}) is False  # no amount, so it's no yes, and open_fields names it
+        assert [found["field"] for found in open_fields(one({amount: True}), m.binding_set("us/snap", "facts").doc, "2026")] == [amount]
+    # A disability, or a benefit that can be for one, asks for the answer and is none.
+    more = lambda **facts: is_not_enough({name: {"2026": value} for name, value in facts.items()}, spec, "2026")
+    for name in spec["from"]["not_enough"]["any"]:
+        assert says(age=40, **{name: 1}) is False and more(age=40, **{name: 1}) is True, name
+        assert more(age=40, **{name: 1}, is_usda_disabled=False) is False is more(age=60, **{name: 1}), name
+        assert more(age=40, **{name: 1}, is_usda_disabled=0) is True, name
 
 
 def test_snap_reads_utility_costs_as_a_yes_and_new_yorks_place_by_county(m):
@@ -257,6 +330,7 @@ def test_snap_reads_utility_costs_as_a_yes_and_new_yorks_place_by_county(m):
     assert heating["from"] == inputs["household_has_heating_and_cooling_costs_separate_from_rent_or_mortgage"]["from"]
     unit = {"people": {"a": {}}, "spm_units": {"s": {"members": ["a"]}}, "households": {"h": {"members": ["a"]}}}
     assert derive_unit_input(unit, heating, "2026") is None  # a request that says nothing sets nothing
+    assert heating["if_needed"] is True
     unit["people"]["a"]["heating_expense_person"] = {"2026": 600}
     assert derive_unit_input(unit, heating, "2026") is True
     city = inputs["household_resides_in_new_york_city"]
@@ -273,11 +347,86 @@ def test_snap_reads_utility_costs_as_a_yes_and_new_yorks_place_by_county(m):
         return [derive_unit_input(unit, spec, "2026") for spec in (city, island)]
 
     assert place() == [None, None]
-    assert place(county_str="KINGS_COUNTY_NY") == place(county_fips=36047) == place(county_fips="36047") == [True, False]
+    assert place(county_str="kings_county_ny") == place(county_str="KINGS_COUNTY_NY") == place(county_fips=36047) == place(county_fips="36047") == [True, False]
     assert place(county_str="SUFFOLK_COUNTY_NY") == [False, True]
     assert place(county_str="ERIE_COUNTY_NY", in_nyc=True) == [False, False]
     assert place(in_nyc=True) == [True, None]
-    assert place(county_str="DENVER_COUNTY_CO") == [None, None]
+    assert place(county_str="DENVER_COUNTY_CO") == place(county_str="Kings", in_nyc=True) == place(county_fips="true") == [None, None]
+    # It's handed on only beside a cost that it matters for.
+    unit["households"]["h"] = {"county_str": {"2026": "KINGS_COUNTY_NY"}}
+    assert extract_facts(unit, inputs, "2026")["household_resides_in_new_york_city"] is True
+    unit["people"]["a"] = {}
+    assert "household_resides_in_new_york_city" not in extract_facts(unit, inputs, "2026")
+
+
+def test_snap_takes_no_contradiction_about_a_utility(m):
+    doc = m.binding_set("us/snap", "facts").doc
+    left = lambda **values: [found["field"] for found in open_fields(one({}, values), doc, "2026")]
+    assert left(has_phone_expense=False, phone_expense=600) == ["has_phone_expense"] and left(has_phone_expense=True, phone_expense=600) == []
+    assert left(has_heating_cooling_expense=False, heating_expense=600) == ["has_heating_cooling_expense"]
+    assert left(has_heating_expense=False, has_cooling_expense=True, has_heating_cooling_expense=True) == []
+    unit = {"people": {"a": {}}, "spm_units": {"s": {"members": ["a"], "water_expense": {"2026": 0, "2026-01": 50}, "trash_expense": {"2026": 600}}}}
+    assert [(found["field"], found["why"]) for found in open_fields(unit, doc, asked_for("2026", ["2026-01"]))] == [("water_expense", "two")]
+
+
+def test_snap_reads_what_the_unit_owns_as_it_is(m):
+    inputs = m.binding_set("us/snap", "facts").doc["inputs"]
+    unit = {"people": {"a": {}}, "spm_units": {"s": {"members": ["a"], "snap_assets": {"2026": 5000}}}}
+    for slot in ("snap_countable_financial_resources", "other_household_resource_value"):
+        assert derive_unit_input(unit, inputs[slot], "2026") == 5000
+
+
+def test_snap_facts_that_the_caller_states_under_the_rules_own_name(m):
+    inputs = m.binding_set("us/snap", "facts").doc["inputs"]
+    own = [slot for slot, spec in inputs.items() if spec["from"] == {"any": [slot], "scope": "spm_unit"} or spec.get("stated_as") == slot]
+    assert sorted(own) == ["household_has_earned_income_budgeted_for_snap", "household_has_out_of_pocket_dependent_care_expenses",
+                           "snap_categorically_eligible_for_resource_exemption", "snap_expanded_categorical_eligible"]
+    for slot in own:
+        for value in (True, False, None):
+            unit = {"people": {"a": {}}, "spm_units": {"s": {"members": ["a"], slot: {"2026": value}}}}
+            assert derive_unit_input(unit, inputs[slot], "2026") is value
+
+
+def test_a_remark_is_said_of_a_cost_that_the_unit_has(m):
+    remark, = m.binding_set("us/snap", "facts").doc["remarks"]
+    unit = lambda **values: {"people": {"a": {}}, "spm_units": {"s": {"members": ["a"], **{k: {"2026": v} for k, v in values.items()}}}}
+    months = asked_for("2026")
+    assert remark["jurisdiction"] == "us-ca"
+    for name in remark["any"]:
+        assert is_remarked(unit(**{name: 1}), remark, months) and not is_remarked(unit(**{name: 0}), remark, months), name
+    assert not is_remarked(unit(heating_cooling_expense=600), remark, months)
+
+
+def test_snap_is_closed(m):
+    """Whatever a request states of the unit is read, reviewed or in the way: a new name can't disappear."""
+    doc = m.binding_set("us/snap", "facts").doc
+    left = lambda fields_, unit=None: [(found["field"], found["why"]) for found in open_fields(one(fields_, unit), doc, "2026")]
+    assert left({"brand_new_income": 10}) == [("brand_new_income", "unknown")] == left({}, {"brand_new_income": 10})
+    assert left({"brand_new_income": 0, "brand_new_flag": True}) == []
+    for group in doc["reviewed"].values():
+        for name in group["names"]:
+            assert left({name: 12000}) == [], name
+
+
+def test_snap_leaves_the_amount_open_where_somebody_may_not_be_a_member(m):
+    doc = m.binding_set("us/snap", "facts").doc
+    left = lambda age=40, **fields_: [found["field"] for found in open_fields(one(fields_, age=age), doc, "2026")]
+    assert left(immigration_status_str="DACA") == ["immigration_status_str"] and left(immigration_status_str="CITIZEN") == []
+    assert left(is_citizen_or_legal_immigrant=False) == ["is_citizen_or_legal_immigrant"] and left(is_citizen_or_legal_immigrant=True) == []
+    student = {"is_full_time_college_student": True}
+    assert left(**student) == left(18, **student) == left(49, **student) == ["is_full_time_college_student"]
+    assert left(17, **student) == left(50, **student) == left(**student, meets_snap_work_exception=True) == left(**student, is_snap_ineligible_student=False) == []
+    assert left(is_incarcerated=True) == ["is_incarcerated"] and left(is_incarcerated=False) == []
+
+
+def test_snap_asks_for_the_amount_that_counts(m):
+    doc = m.binding_set("us/snap", "facts").doc
+    left = lambda **fields_: [found["field"] for found in open_fields(one(fields_), doc, "2026")]
+    assert left(receives_tanf=True) == ["receives_tanf"] and left(receives_tanf=True, tanf=0) == [] == left(receives_tanf=False)
+    assert left(fsla_overtime_premium=1200) == ["fsla_overtime_premium"] == left(fsla_overtime_premium=1200, employment_income=600)
+    assert left(fsla_overtime_premium=1200, employment_income=12000) == []
+    assert left(school_meal_countable_income=1200) == ["school_meal_countable_income"] and left(school_meal_countable_income=1200, ssi=1200) == []
+    assert left(pre_subsidy_rent=1200) == ["pre_subsidy_rent"] and left(pre_subsidy_rent=1200, rent=0) == []
 
 
 def test_snap_reads_housing_cost_or_its_components(m):
@@ -311,11 +460,16 @@ def test_facts_checks(tmp_path):
         doc["inputs"]["unknown"] = {"from": "no_such_field"}
         doc["unclear"] += [{"any": ["no_such_income"], "unless_sent": ["no_such_total"], "reason": "why"}, {"any": ["age"]}]
         doc["inputs"]["member_is_us_citizen"] = {"from": "age"}
+        doc["unclear"].append({"any": ["age"], "unless_income": ["member_age"], "reason": "why"})
         doc["presumptions"]["x"] = {"value": True, "presumption": "because"}
         doc["inputs"]["broken"] = {"from": {"count": "cats"}}
+        doc["inputs"]["household_size"] = {"from": "spm_unit_size"}
+        doc["inputs"]["somebody_is_disabled"] = {"from": {"any": ["is_disabled"]}}
         doc["inputs"]["first_on_tax_unit"] = {"from": {"first": ["housing_cost", {"sum": ["eitc"], "scope": "spm_unit+members"}]}}
     root = facts_root(tmp_path, edit)
-    assert {"spec-grammar", "unknown-presumption", "slot-bound-twice", "unknown-total"} <= codes(findings(load("us", root)))
+    assert {"spec-grammar", "unknown-presumption", "slot-bound-twice", "unknown-total", "uncounted-any", "unknown-input"} <= codes(findings(load("us", root)))
+    twice = facts_root(tmp_path / "twice", lambda doc: doc["reviewed"].update(again={"why": "why", "names": ["rent"]}))
+    assert codes(findings(load("us", twice))) == {"field-listed-twice"}
     pytest.importorskip("policyengine_us")
     from axiom_mappings.validate import policyengine_system
 
@@ -325,6 +479,22 @@ def test_facts_checks(tmp_path):
     assert any(f.code == "unknown-pe-variable" and "unclear" in f.where and "no_such_income" in f.message for f in found)
     # the shipped binding's components are on the SPM unit or its people, as spm_unit+members reads them
     assert not any("shelter_costs" in f.where for f in found)
+
+
+def test_checks_of_own_names_and_remarks(tmp_path):
+    care = "household_has_out_of_pocket_dependent_care_expenses"
+
+    def edit(doc):
+        assert doc["inputs"][care]["stated_as"] == care
+        doc["inputs"][care]["stated_as"] = "another_name"
+        doc["inputs"]["member_age"]["with"] = ["no_such_input"]
+        remark = doc["remarks"][0]
+        doc["remarks"] += [{**remark, "any": ["no_such_field"]}, {**remark, "about": ["no_such_input"]}, {**remark, "says": None}]
+    found = findings(load("us", facts_root(tmp_path, edit)))
+    for code, text in (("spec-grammar", "`stated_as` is the input's own name"), ("unknown-input", "`with` names no_such_input"),
+                       ("unknown-field", "`any` names ['no_such_field']"), ("unknown-input", "`about` names ['no_such_input']"),
+                       ("spec-grammar", "a remark has a `jurisdiction`")):
+        assert any(f.level == "error" and f.code == code and text in f.message for f in found), text
 
 
 def test_target_roots_must_exist_at_the_pin(tmp_path):
