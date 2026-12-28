@@ -87,6 +87,21 @@ def test_grammar():
     assert grammar_errors({"from": {"any": ["a"], "scope": "planet"}}, "x")
     assert grammar_errors({"from": {"first": ["a", {"any": ["b"]}]}}, "x")
     assert fields({"from": either}) == ["has_phone_expense", "phone_expense"]
+    parted = {"sum": ["social_security"], "parts": {"social_security": ["social_security_retirement"]}}
+    assert grammar_errors({"from": parted}, "x") == [] and grammar_errors({"from": {"first": ["a", parted]}}, "x") == []
+    assert fields({"from": parted}) == ["social_security", "social_security_retirement"]
+    for parts in ({"b": ["c"]}, {"a": []}, {"a": "c"}, {"a": ["a"]}, ["a"]):  # not a field of the sum, no parts, itself
+        assert grammar_errors({"from": {"sum": ["a"], "parts": parts}}, "x"), parts
+    nested = {"sum": ["a"], "parts": {"a": ["b", "c"], "b": ["d"]}, "losses": "none"}
+    assert grammar_errors({"from": nested}, "x") == [] and fields({"from": nested}) == ["a", "b", "c", "d"]
+    school = {"any": ["is_in_k12_school"], "ages": {"is_in_k12_school": {"from": 5, "below": 18}}, "under": 18, "says": "why"}
+    assert grammar_errors({"from": {"sum": ["a"], "unless": school}}, "x") == []
+    assert fields({"from": {"sum": ["a"], "unless": school}}) == ["a", "is_in_k12_school"]
+    for wrong in ({"losses": "all"}, {"unless": {"any": ["b"], "under": 18}}, {"unless": {**school, "ages": {"age": {"from": 5}}}}):
+        assert grammar_errors({"from": {"sum": ["a"], **wrong}}, "x"), wrong
+    assert grammar_errors({"from": {"any": ["a"], "ages": {"a": {"from": 60}}}}, "x") == []
+    for ages in ({"b": {"from": 60}}, {"a": {}}, {"a": {"until": 60}}):
+        assert grammar_errors({"from": {"any": ["a"], "ages": ages}}, "x"), ages
 
 
 def test_snap_reads_housing_cost_or_its_components(m):
@@ -99,6 +114,29 @@ def test_snap_reads_housing_cost_or_its_components(m):
     # A housing_cost for another year is not one for 2026: PolicyEngine adds up 2026's rent.
     renter["spm_units"]["s"]["housing_cost"] = {"2025": 6000}
     assert derive_unit_input(renter, spec, "2026") == 1000
+
+
+def test_snap_takes_earned_and_unearned_income_apart(m):
+    """Only earned income has the 20 percent deduction (7 CFR 273.9(d)(2)), so each kind goes into one input alone."""
+    inputs = m.binding_set("us/snap", "facts").doc["inputs"]
+    earned, unearned = "snap_gross_monthly_income", "monthly_unearned_income"
+    kinds = {slot: [n for n in fields(inputs[slot]) if n != "is_in_k12_school"] for slot in (earned, unearned)}
+    assert set(kinds[earned]) == {"employment_income", "employment_income_before_lsr", "self_employment_income",
+                                  "self_employment_income_before_lsr", "sstb_self_employment_income"}
+    assert {"ssi", "tanf", "social_security", "social_security_disability", "taxable_pension_income", "unemployment_compensation",
+            "veterans_benefits", "workers_compensation", "child_support_received", "alimony_income",
+            "taxable_interest_income"} <= set(kinds[unearned])
+    # Neither kind reads what the request can't settle: that withholds the variables.
+    unsettled = {name for fact in m.binding_set("us/snap", "facts").doc["unclear"] for name in fact["any"]}
+    assert {"rental_income", "farm_income", "capital_gains"} <= unsettled
+    assert not unsettled & {*kinds[earned], *kinds[unearned]} and not set(kinds[earned]) & set(kinds[unearned])
+    for slot, names in kinds.items():
+        for name in names:
+            # b's amount is for one month, and c isn't in the unit.
+            household = {"people": {"a": {name: {"2026": 12000}}, "b": {name: {"2026-03": 500}}, "c": {name: {"2026": 60000}}},
+                         "spm_units": {"s": {"members": ["a", "b"]}}}
+            assert {s: derive_unit_input(household, inputs[s], "2026") for s in kinds} == {
+                s: 1500 if s == slot else 0 for s in kinds}
 
 
 def facts_root(tmp_path, edit):

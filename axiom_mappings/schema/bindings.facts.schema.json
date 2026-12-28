@@ -15,6 +15,7 @@
     "targets": {"type": "array", "items": {"type": "object"}},
     "variables": {"type": "object", "additionalProperties": {"type": "object"}},
     "inputs": {"type": "object", "additionalProperties": {"type": "object"}},
+    "unclear": {"type": "array", "items": {"type": "object"}},
     "presumptions": {
       "type": "object",
       "additionalProperties": {

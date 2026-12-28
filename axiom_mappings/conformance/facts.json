@@ -2825,6 +2825,1054 @@
    "expected": {
     "disabled": null
    }
+  },
+  {
+   "name": "months-january-counts-for-the-year",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026-01": 1500,
+       "2026-02": 3000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "rent": {
+     "from": {
+      "sum": [
+       "rent"
+      ]
+     },
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": {
+    "rent": 1500
+   },
+   "note": "January is stated"
+  },
+  {
+   "name": "months-else-their-average",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026-02": 1000,
+       "2026-03": 2000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "rent": {
+     "from": {
+      "sum": [
+       "rent"
+      ]
+     },
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": {
+    "rent": 1500
+   },
+   "note": "January isn't stated"
+  },
+  {
+   "name": "months-that-are-null-are-not-stated",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026-01": null,
+       "2026-02": 1000,
+       "2026-03": 2000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "rent": {
+     "from": {
+      "sum": [
+       "rent"
+      ]
+     },
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": {
+    "rent": 1500
+   },
+   "note": "January is null"
+  },
+  {
+   "name": "months-a-stated-zero-is-an-amount",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026-01": 0,
+       "2026-02": 1200
+      }
+     }
+    }
+   },
+   "inputs": {
+    "rent": {
+     "from": {
+      "sum": [
+       "rent"
+      ]
+     },
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": {
+    "rent": 0
+   },
+   "note": "January is 0"
+  },
+  {
+   "name": "months-all-twelve-add-up",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026-01": 100,
+       "2026-02": 200,
+       "2026-03": 300,
+       "2026-04": 400,
+       "2026-05": 500,
+       "2026-06": 600,
+       "2026-07": 700,
+       "2026-08": 800,
+       "2026-09": 900,
+       "2026-10": 1000,
+       "2026-11": 1100,
+       "2026-12": 1200
+      }
+     }
+    }
+   },
+   "inputs": {
+    "rent": {
+     "from": {
+      "sum": [
+       "rent"
+      ]
+     },
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": {
+    "rent": 650
+   },
+   "note": "7800 a year"
+  },
+  {
+   "name": "months-the-year-goes-first",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026": 12000,
+       "2026-01": 3000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "rent": {
+     "from": {
+      "sum": [
+       "rent"
+      ]
+     },
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": {
+    "rent": 1000
+   },
+   "note": "the amount for the year"
+  },
+  {
+   "name": "months-of-an-input-by-the-year-are-summed",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "rent": {
+       "2026-01": 1500,
+       "2026-02": 3000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "rent": {
+     "from": {
+      "sum": [
+       "rent"
+      ]
+     },
+     "period": "annual"
+    }
+   },
+   "expected": {
+    "rent": 4500
+   },
+   "note": "as before"
+  },
+  {
+   "name": "sum-parts-count-where-the-total-is-not-sent",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security_retirement": {
+       "2026": 6000
+      },
+      "social_security_disability": {
+       "2026": 1200
+      }
+     },
+     "b": {
+      "social_security": {
+       "2026": 2400
+      },
+      "ssi": {
+       "2026-03": 100
+      }
+     }
+    }
+   },
+   "inputs": {
+    "unearned": {
+     "from": {
+      "sum": [
+       "ssi",
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      }
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "unearned": 900
+   },
+   "note": "a sends the parts and b the total: 600 + 200 + 100 a month"
+  },
+  {
+   "name": "sum-sent-total-wins-over-its-parts",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security": {
+       "2026": 2400
+      },
+      "social_security_disability": {
+       "2026": 2400
+      }
+     },
+     "b": {
+      "social_security": {
+       "2026": 0
+      },
+      "social_security_retirement": {
+       "2026": 6000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "unearned": {
+     "from": {
+      "sum": [
+       "ssi",
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      }
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "unearned": 200
+   },
+   "note": "never both, and a total of 0 is one"
+  },
+  {
+   "name": "sum-total-null-or-for-another-year-leaves-its-parts",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security": {
+       "2025": 9000
+      },
+      "social_security_retirement": {
+       "2026-03": 100
+      }
+     },
+     "b": {
+      "social_security": {
+       "2026": null
+      },
+      "social_security_disability": {
+       "2026": 600
+      }
+     }
+    }
+   },
+   "inputs": {
+    "unearned": {
+     "from": {
+      "sum": [
+       "ssi",
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      }
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "unearned": 150
+   },
+   "note": "100 + 50 a month"
+  },
+  {
+   "name": "sum-parts-of-parts",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "taxable_public_pension_income": {
+       "2026": 1200
+      },
+      "tax_exempt_pension_income": {
+       "2026": 600
+      }
+     },
+     "b": {
+      "taxable_pension_income": {
+       "2026": 2400
+      },
+      "taxable_public_pension_income": {
+       "2026": 1200
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pensions": {
+     "from": {
+      "sum": [
+       "pension_income"
+      ],
+      "parts": {
+       "pension_income": [
+        "taxable_pension_income",
+        "tax_exempt_pension_income"
+       ],
+       "taxable_pension_income": [
+        "taxable_public_pension_income"
+       ]
+      }
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "pensions": 350
+   },
+   "note": "a: 100 + 50; b: the total of the inner level, 200"
+  },
+  {
+   "name": "sum-parts-of-spm-unit-members-only",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security_disability": {
+       "2026": 1200
+      }
+     },
+     "c": {
+      "social_security_disability": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "unearned": {
+     "from": {
+      "sum": [
+       "ssi",
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "unearned": 100
+   },
+   "note": "c is outside the SPM unit"
+  },
+  {
+   "name": "first-alternative-is-sent-by-its-parts",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "social_security_retirement": {
+       "2026": 1200
+      },
+      "ssi": {
+       "2026": 600
+      }
+     }
+    }
+   },
+   "inputs": {
+    "income": {
+     "from": {
+      "first": [
+       {
+        "sum": [
+         "social_security"
+        ],
+        "parts": {
+         "social_security": [
+          "social_security_retirement",
+          "social_security_disability"
+         ]
+        }
+       },
+       {
+        "sum": [
+         "ssi"
+        ]
+       }
+      ]
+     },
+     "period": "monthly-from-annual"
+    }
+   },
+   "expected": {
+    "income": 100
+   },
+   "note": "the part makes the first alternative a sent one"
+  },
+  {
+   "name": "sum-a-loss-lowers-nothing",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "ssi": {
+       "2026": 1200
+      },
+      "social_security": {
+       "2026": -600
+      }
+     },
+     "b": {
+      "social_security_retirement": {
+       "2026": -600
+      },
+      "social_security_disability": {
+       "2026": 1800
+      }
+     }
+    }
+   },
+   "inputs": {
+    "unearned": {
+     "from": {
+      "sum": [
+       "ssi",
+       "social_security"
+      ],
+      "parts": {
+       "social_security": [
+        "social_security_retirement",
+        "social_security_disability"
+       ]
+      },
+      "losses": "none"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "unearned": 200
+   },
+   "note": "a: 100 and no loss; b: its parts add up to 100"
+  },
+  {
+   "name": "sum-leaves-out-a-child-in-school-by-age",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "employment_income": {
+       "2026": 12000
+      }
+     },
+     "k": {
+      "age": {
+       "2026": 16
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "k"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income"
+      ],
+      "scope": "spm_unit+members",
+      "unless": {
+       "any": [
+        "is_in_k12_school"
+       ],
+       "ages": {
+        "is_in_k12_school": {
+         "from": 5,
+         "below": 18
+        }
+       },
+       "under": 18,
+       "says": "left out"
+      }
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "wages": 1000
+   },
+   "note": "16 without an answer is taken as in school"
+  },
+  {
+   "name": "sum-counts-a-child-who-is-not-in-school",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "employment_income": {
+       "2026": 12000
+      }
+     },
+     "k": {
+      "age": {
+       "2026": 16
+      },
+      "employment_income": {
+       "2026": 6000
+      },
+      "is_in_k12_school": {
+       "2026": false
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "k"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income"
+      ],
+      "scope": "spm_unit+members",
+      "unless": {
+       "any": [
+        "is_in_k12_school"
+       ],
+       "ages": {
+        "is_in_k12_school": {
+         "from": 5,
+         "below": 18
+        }
+       },
+       "under": 18,
+       "says": "left out"
+      }
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "wages": 1500
+   },
+   "note": "the answer goes before the age"
+  },
+  {
+   "name": "sum-counts-somebody-of-18-in-school",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "employment_income": {
+       "2026": 12000
+      }
+     },
+     "k": {
+      "age": {
+       "2026": 18
+      },
+      "employment_income": {
+       "2026": 6000
+      },
+      "is_in_k12_school": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "k"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income"
+      ],
+      "scope": "spm_unit+members",
+      "unless": {
+       "any": [
+        "is_in_k12_school"
+       ],
+       "ages": {
+        "is_in_k12_school": {
+         "from": 5,
+         "below": 18
+        }
+       },
+       "under": 18,
+       "says": "left out"
+      }
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "wages": 1500
+   },
+   "note": "only somebody under 18 is left out"
+  },
+  {
+   "name": "sum-counts-a-child-without-an-adult",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "k": {
+      "age": {
+       "2026": 17
+      },
+      "employment_income": {
+       "2026": 6000
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 1
+      },
+      "employment_income": {
+       "2026": 0
+      }
+     },
+     "z": {
+      "age": {
+       "2026": 50
+      },
+      "employment_income": {
+       "2026": 2400
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "k",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income"
+      ],
+      "scope": "spm_unit+members",
+      "unless": {
+       "any": [
+        "is_in_k12_school"
+       ],
+       "ages": {
+        "is_in_k12_school": {
+         "from": 5,
+         "below": 18
+        }
+       },
+       "under": 18,
+       "says": "left out"
+      }
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "wages": 500
+   },
+   "note": "z isn't in the unit, so nobody of 18 or older is there"
+  },
+  {
+   "name": "sum-counts-somebody-without-an-age",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "employment_income": {
+       "2026": 12000
+      }
+     },
+     "k": {
+      "employment_income": {
+       "2026": 6000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "k"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income"
+      ],
+      "scope": "spm_unit+members",
+      "unless": {
+       "any": [
+        "is_in_k12_school"
+       ],
+       "ages": {
+        "is_in_k12_school": {
+         "from": 5,
+         "below": 18
+        }
+       },
+       "under": 18,
+       "says": "left out"
+      }
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "wages": 1500
+   },
+   "note": "no age, no guess"
+  },
+  {
+   "name": "any-by-age-from",
+   "kind": "person",
+   "year": "2026",
+   "person": {
+    "age": {
+     "2026": 60
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "expected": {
+    "senior": true
+   },
+   "note": "60 is from 60 on"
+  },
+  {
+   "name": "any-by-age-below",
+   "kind": "person",
+   "year": "2026",
+   "person": {
+    "age": {
+     "2026": 59
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "expected": {
+    "senior": false
+   },
+   "note": "59 isn't"
+  },
+  {
+   "name": "any-by-age-under-a-month",
+   "kind": "person",
+   "year": "2026",
+   "person": {
+    "age": {
+     "2026-03": 5
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "expected": {
+    "senior": false
+   },
+   "note": "an age under a month stays 5"
+  },
+  {
+   "name": "any-an-answer-before-the-age",
+   "kind": "person",
+   "year": "2026",
+   "person": {
+    "age": {
+     "2026": 70
+    },
+    "is_usda_elderly": {
+     "2026": false
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "expected": {
+    "senior": false
+   },
+   "note": "said no"
+  },
+  {
+   "name": "any-an-amount-beside-the-age",
+   "kind": "person",
+   "year": "2026",
+   "person": {
+    "age": {
+     "2026": 45
+    },
+    "ssi": {
+     "2026": 100
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "expected": {
+    "senior": true
+   },
+   "note": "an amount above 0"
+  },
+  {
+   "name": "any-without-an-age",
+   "kind": "person",
+   "year": "2026",
+   "person": {
+    "is_blind": {
+     "2026": true
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_usda_elderly",
+       "ssi"
+      ],
+      "ages": {
+       "is_usda_elderly": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "expected": {
+    "senior": null
+   },
+   "note": "nothing said"
   }
  ]
 }

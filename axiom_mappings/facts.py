@@ -7,12 +7,19 @@ period-keyed values), never a simulation. Each input slot names where its value 
                                          households, tax_units, families, marital_units), or of each person
     from: {sum: [fields], scope: S}      summed over people / tax_unit.members, or one unit record, or
                                          the first SPM unit's record and its members (spm_unit+members)
+        parts: {field: [fields]}         where a record has no value of that field for the year, its parts
+                                         count instead, and theirs in turn, as PolicyEngine adds them up
+        losses: none                     an amount below 0 counts as 0
+        unless: {any, ages, under, says} leaves out somebody under this age for whom one of these fields says
+                                         yes, where somebody who isn't under it is there too
     from: {first: [field | sum, ...]}    the first alternative the household sends a value for the year
                                          for (sent as null, or only for another year, does not count);
                                          when it sends none, the last alternative
     from: {any: [fields], scope: S}      whether one of the fields says yes: true, or an amount above 0. False
                                          where one is answered for the year and none says yes; without an
                                          answer the input is not set. Of each person for a person's input
+        ages: {field: {from, below}}     a field that PolicyEngine works out from the age: without an answer
+                                         for the year, yes from one age on and below another
     from: {count: people | spm_unit.members | tax_unit.members}
     from: {builtin: pe_filing_status | aged_or_blind_count}
     period: annual | monthly-from-annual | monthly     round: cents     map: {value: code}, map_default
@@ -47,11 +54,41 @@ CONFORMANCE = ROOT / "conformance" / "facts.json"
 # ------------------------------------------------------------------ grammar
 
 def _is_sum(src: Any) -> bool:
-    return isinstance(src, dict) and set(src) <= {"sum", "scope"} and isinstance(src.get("sum"), list) and bool(src["sum"])
+    return (isinstance(src, dict) and set(src) <= {"sum", "scope", "parts", "losses", "unless"}
+            and isinstance(src.get("sum"), list) and bool(src["sum"]))
 
 
 def _is_any(src: Any) -> bool:
-    return isinstance(src, dict) and set(src) <= {"any", "scope"} and isinstance(src.get("any"), list) and bool(src["any"])
+    return isinstance(src, dict) and set(src) <= {"any", "ages", "scope"} and isinstance(src.get("any"), list) and bool(src["any"])
+
+
+def _sum_errors(src: dict[str, Any], where: str) -> list[str]:
+    out = []
+    if src.get("scope", "people") not in SCOPES:
+        out.append(f"{where} scope must be one of {SCOPES}")
+    parts = src.get("parts", {})
+    if not isinstance(parts, dict) or not all(isinstance(p, list) and p for p in parts.values()):
+        out.append(f"{where} parts give a field the list of those that add up to it")
+    else:
+        read = [*src["sum"], *(name for p in parts.values() for name in p)]
+        if len(read) != len(set(read)) or not set(parts) <= set(read):
+            out.append(f"{where} reads each field once, and parts are of a field that it reads")
+    if src.get("losses", "none") != "none":
+        out.append(f"{where} losses can only be none")
+    unless = src.get("unless")
+    if unless is not None and not (isinstance(unless, dict) and set(unless) <= {"any", "ages", "under", "says"}
+                                   and {"any", "under", "says"} <= set(unless)):
+        out.append(f"{where} unless has any, under and says, and can have ages")
+    elif unless is not None:
+        out += _any_errors(unless, f"{where} unless")
+    return out
+
+
+def _any_errors(src: dict[str, Any], where: str) -> list[str]:
+    ages = src.get("ages", {})
+    if isinstance(ages, dict) and set(ages) <= set(src["any"]) and all(r and set(r) <= {"from", "below"} for r in ages.values()):
+        return []
+    return [f"{where} ages give one of its fields the age from which, or below which, it is a yes"]
 
 
 def grammar_errors(spec: Any, where: str) -> list[str]:
@@ -65,11 +102,11 @@ def grammar_errors(spec: Any, where: str) -> list[str]:
     if isinstance(src, str):
         pass
     elif _is_sum(src):
-        if src.get("scope", "people") not in SCOPES:
-            out.append(f"{where}: sum scope must be one of {SCOPES}")
+        out += _sum_errors(src, f"{where}: sum")
     elif _is_any(src):
         if src.get("scope", "people") not in SCOPES:
             out.append(f"{where}: any scope must be one of {SCOPES}")
+        out += _any_errors(src, f"{where}: any")
     elif isinstance(src, dict) and set(src) == {"first"}:
         alternatives = src["first"]
         if not isinstance(alternatives, list) or len(alternatives) < 2:
@@ -80,8 +117,8 @@ def grammar_errors(spec: Any, where: str) -> list[str]:
                     continue
                 if not _is_sum(alternative):
                     out.append(f"{where}: first[{i}] is a field or {{sum, scope}}, got {alternative!r}")
-                elif alternative.get("scope", "people") not in SCOPES:
-                    out.append(f"{where}: first[{i}] sum scope must be one of {SCOPES}")
+                else:
+                    out += _sum_errors(alternative, f"{where}: first[{i}] sum")
     elif isinstance(src, dict) and set(src) == {"count"}:
         if src["count"] not in COUNTS:
             out.append(f"{where}: count must be one of {COUNTS}")
@@ -106,12 +143,17 @@ def field_scopes(src: Any) -> list[tuple[str, str | None]]:
     if not isinstance(src, dict):
         return []
     if "sum" in src:
-        return [(name, src.get("scope", "people")) for name in src["sum"]]
+        return [(name, src.get("scope", "people")) for name in [*_sum_fields(src), *src.get("unless", {}).get("any", [])]]
     if "any" in src:
         return [(name, src.get("scope", "people")) for name in src["any"]]
     if "first" in src:
         return [pair for alternative in src["first"] for pair in field_scopes(alternative)]
     return []
+
+
+def _sum_fields(src: dict[str, Any]) -> list[str]:
+    """Every amount a sum can read: its own fields, and the parts of a total (fieldsOfSum)."""
+    return [*src["sum"], *(name for p in src.get("parts", {}).values() for name in p)]
 
 
 def fields(spec: dict[str, Any]) -> list[str]:
@@ -131,19 +173,27 @@ def _js_round(value: float) -> float:
     return math.floor(value + 0.5)  # Math.round: halves go up
 
 
-def annual_value(periods: Any, year: str) -> float:
+def annual_value(periods: Any, year: str, month: str | None = None) -> float:
+    """The amount for the year. Without one its months are summed, and a single month is a steady rate. An input by the
+    month gives a ``month``: for the year, a twelfth of all twelve months counts or, of fewer, that month's amount and,
+    where it isn't stated, the average of those that are (annualValue)."""
     if not isinstance(periods, dict):
         return 0
     bare = _number(periods.get(year))
     if bare is not None:
         return bare
-    monthly = [_number(v) for k, v in periods.items() if k.startswith(f"{year}-")]
-    monthly = [v for v in monthly if v is not None]
-    if not monthly:
+    months = {k: n for k, v in periods.items() if k.startswith(f"{year}-") and (n := _number(v)) is not None}
+    if not months:
         return 0
-    if len(monthly) == 1:
-        return monthly[0] * 12
-    return sum(monthly)
+    if len(months) > 1 if month is None else len(months) == 12:
+        return sum(months.values())
+    return months.get(month, sum(months.values()) / len(months)) * 12
+
+
+def _month(spec: dict[str, Any], year: str) -> str | None:
+    """The month whose amount an input by the month takes in an answer for the year: January. axiom-api also answers for
+    one month, and takes that one's (answeredPeriod). None for an input by the year."""
+    return f"{year}-01" if spec.get("period") == "monthly-from-annual" else None
 
 
 BOOLEAN_WORDS = {"true": True, "yes": True, "false": False, "no": False}
@@ -176,8 +226,19 @@ def _says_yes(periods: Any, year: str) -> bool | None:
     return any(months) if months else None
 
 
+def _yes_by_age(record: dict | None, ages: dict[str, Any] | None, year: str) -> bool | None:
+    """What the age says of a field that PolicyEngine works out from it (yesByAge)."""
+    age = _number(point_value((record or {}).get("age"), year)) if ages else None
+    return None if age is None else ages.get("from", 0) <= age < ages.get("below", math.inf)
+
+
 def _any_yes(records: list[dict | None], source: dict[str, Any], year: str) -> bool | None:
-    answers = [yes for record in records for name in source["any"] if (yes := _says_yes((record or {}).get(name), year)) is not None]
+    answers = []
+    for record in records:
+        for name in source["any"]:
+            yes = _says_yes((record or {}).get(name), year)
+            answers.append(_yes_by_age(record, source.get("ages", {}).get(name), year) if yes is None else yes)
+    answers = [yes for yes in answers if yes is not None]
     return any(answers) if answers else None
 
 
@@ -268,6 +329,29 @@ def _sum_records(household: dict, source: dict[str, Any]) -> list[dict | None]:
     return [next(iter((household.get(group) or {}).values()), None)]
 
 
+def _counted_by(household: dict, source: dict[str, Any], year: str) -> list[dict | None]:
+    """The records that a sum counts: without the people whom ``unless`` leaves out (countedBy)."""
+    records = _sum_records(household, source)
+    unless = source.get("unless")
+    if not unless:
+        return records
+    everybody = list((household.get("people") or {}).values())
+    people = [r for r in records if any(r is p for p in everybody)]
+    younger = [p for p in people if _yes_by_age(p, {"below": unless["under"]}, year) is True]
+    left_out = [p for p in younger if _any_yes([p], unless, year) is True] if len(younger) < len(people) else []
+    return [r for r in records if not any(r is p for p in left_out)]
+
+
+def _amount_of(record: dict, name: str, source: dict[str, Any], year: str, month: str | None) -> float:
+    """A field's amount for the year or, where the record has no value of it, what its parts add up to (amountOf)."""
+    parts = source.get("parts", {}).get(name)
+    if parts and not _has_value_for(record.get(name), year):
+        amount = sum(_amount_of(record, part, {"parts": source["parts"]}, year, month) for part in parts)
+    else:
+        amount = annual_value(record.get(name), year, month)
+    return max(0, amount) if source.get("losses") == "none" else amount
+
+
 def _alternative_sent(household: dict, alternative: Any, year: str) -> bool:
     """A value for the year (alternativeSent): on the record a field is read from, or on any record of a
     sum's scope. A value for another year does not count; PolicyEngine computes the year's intermediate."""
@@ -275,7 +359,7 @@ def _alternative_sent(household: dict, alternative: Any, year: str) -> bool:
         record = _first_record_with(household, UNIT_GROUPS, alternative)
         return _has_value_for((record or {}).get(alternative), year)
     return any(_has_value_for((record or {}).get(name), year)
-               for record in _sum_records(household, alternative) for name in alternative["sum"])
+               for record in _sum_records(household, alternative) for name in _sum_fields(alternative))
 
 
 def _truthy(periods: Any, year: str) -> bool:
@@ -339,7 +423,7 @@ def derive_unit_input(household: dict, spec: dict[str, Any], year: str) -> Any:
             return map_value(point_value(periods, year), spec)
         if spec.get("period") is None and _number(point_value(periods, year)) is None:
             return point_value(periods, year)
-        return apply_period(annual_value(periods, year), spec)
+        return apply_period(annual_value(periods, year, _month(spec, year)), spec)
     if "any" in source:
         return _any_yes(_sum_records(household, source), source, year)
     if "builtin" in source:
@@ -353,9 +437,9 @@ def derive_unit_input(household: dict, spec: dict[str, Any], year: str) -> Any:
         members = [m for m in unit["members"] if isinstance(m, str)] if isinstance(unit, dict) and isinstance(unit.get("members"), list) else None
         return len(members or []) or len(people) or 1
     annual = 0
-    for record in _sum_records(household, source):
+    for record in _counted_by(household, source, year):
         for name in source["sum"]:
-            annual += annual_value((record or {}).get(name), year)
+            annual += _amount_of(record or {}, name, source, year, _month(spec, year))
     return apply_period(annual, spec)
 
 
@@ -373,7 +457,7 @@ def derive_person_input(person: dict, spec: dict[str, Any], year: str) -> Any:
         if _number(point) is None:
             return point
         return point if spec.get("period") is None else apply_period(annual_value(periods, year), spec)
-    return apply_period(annual_value(periods, year), spec)
+    return apply_period(annual_value(periods, year, _month(spec, year)), spec)
 
 
 def extract_facts(household: dict, inputs: dict[str, dict[str, Any]], year: str) -> dict[str, Any]:
@@ -440,6 +524,12 @@ def checks(m, bs, *, system=None, corpus=None) -> list[tuple[str, str, str, str]
     for slot, spec in inputs.items():
         for e in grammar_errors(spec, f"{base} inputs {slot}"):
             out.append(("error", "spec-grammar", f"{base} inputs", e))
+    for i, fact in enumerate(doc.get("unclear") or []):
+        source = {k: v for k, v in fact.items() if k in ("any", "scope")}
+        if not _is_any(source) or not fact.get("reason") or not set(fact) <= {"any", "scope", "beside", "unless_sent", "reason"}:
+            out.append(("error", "spec-grammar", f"{base} unclear", f"unclear[{i}] has any and reason, and can have scope, beside and unless_sent"))
+        elif source.get("scope", "people") not in SCOPES:
+            out.append(("error", "spec-grammar", f"{base} unclear", f"unclear[{i}] scope must be one of {SCOPES}"))
     for slot, p in (doc.get("presumptions") or {}).items():
         if p.get("presumption") not in m.presumptions:
             out.append(("error", "unknown-presumption", f"{base} presumptions", f"{slot}: presumption {p.get('presumption')!r} is not defined"))
@@ -458,6 +548,10 @@ def checks(m, bs, *, system=None, corpus=None) -> list[tuple[str, str, str, str]
                     continue
                 if scope and v.entity.key not in SCOPE_ENTITIES[scope]:
                     out.append(("error", "pe-entity", at, f"sums {name} over {scope}, but it is on {v.entity.key}"))
+        for i, fact in enumerate(doc.get("unclear") or []):
+            for name in [*fact["any"], *fact.get("beside", []), *fact.get("unless_sent", [])]:
+                if name not in variables:
+                    out.append(("error", "unknown-pe-variable", f"{base} unclear[{i}]", f"no PolicyEngine variable {name}"))
         for name, entry in (doc.get("variables") or {}).items():
             v = variables.get(name)
             if v is None:

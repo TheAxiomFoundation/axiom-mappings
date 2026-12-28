@@ -18,7 +18,7 @@ from .. import Mappings, load
 from ..facts import slug
 
 CONSUMER = "axiom-api"
-ORDER = ("format", "program", "description", "targets", "variables", "inputs", "presumptions", "evidence", "overrides")
+ORDER = ("format", "program", "description", "targets", "variables", "inputs", "unclear", "presumptions", "evidence", "overrides")
 
 
 def serving_map(m: Mappings, doc: dict[str, Any]) -> dict[str, Any]:
