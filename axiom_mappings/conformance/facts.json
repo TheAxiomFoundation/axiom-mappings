@@ -3884,7 +3884,7 @@
       "age": {
        "2026": 70
       },
-      "medical_out_of_pocket_expenses": {
+      "health_insurance_premiums": {
        "2026": 1200
       }
      },
@@ -3892,7 +3892,7 @@
       "age": {
        "2026": 40
       },
-      "medical_out_of_pocket_expenses": {
+      "health_insurance_premiums": {
        "2026": 1200
       }
      },
@@ -3903,7 +3903,7 @@
       "is_usda_disabled": {
        "2026": true
       },
-      "other_medical_expenses": {
+      "health_insurance_premiums_without_medicare_part_b": {
        "2026": 600
       }
      }
@@ -3922,12 +3922,12 @@
     "medical": {
      "from": {
       "sum": [
-       "medical_out_of_pocket_expenses"
+       "health_insurance_premiums",
+       "other_medical_expenses"
       ],
       "parts": {
-       "medical_out_of_pocket_expenses": [
-        "health_insurance_premiums",
-        "other_medical_expenses"
+       "health_insurance_premiums": [
+        "health_insurance_premiums_without_medicare_part_b"
        ]
       },
       "where": {
@@ -3963,7 +3963,7 @@
       "age": {
        "2026": 72
       },
-      "medical_out_of_pocket_expenses": {
+      "health_insurance_premiums": {
        "2026": 1200
       }
      },
@@ -3971,7 +3971,7 @@
       "age": {
        "2026": 40
       },
-      "medical_out_of_pocket_expenses": {
+      "health_insurance_premiums": {
        "2026": 1200
       }
      }
@@ -3988,12 +3988,12 @@
     "medical": {
      "from": {
       "sum": [
-       "medical_out_of_pocket_expenses"
+       "health_insurance_premiums",
+       "other_medical_expenses"
       ],
       "parts": {
-       "medical_out_of_pocket_expenses": [
-        "health_insurance_premiums",
-        "other_medical_expenses"
+       "health_insurance_premiums": [
+        "health_insurance_premiums_without_medicare_part_b"
        ]
       },
       "where": {
@@ -4029,7 +4029,7 @@
       "age": {
        "2026": 59
       },
-      "medical_out_of_pocket_expenses": {
+      "health_insurance_premiums": {
        "2026": 1200
       }
      }
@@ -4046,12 +4046,12 @@
     "medical": {
      "from": {
       "sum": [
-       "medical_out_of_pocket_expenses"
+       "health_insurance_premiums",
+       "other_medical_expenses"
       ],
       "parts": {
-       "medical_out_of_pocket_expenses": [
-        "health_insurance_premiums",
-        "other_medical_expenses"
+       "health_insurance_premiums": [
+        "health_insurance_premiums_without_medicare_part_b"
        ]
       },
       "where": {
