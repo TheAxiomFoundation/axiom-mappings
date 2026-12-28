@@ -234,16 +234,14 @@
     "snap_total_medical_expenses": {
       "from": {
         "sum": [
-          "medical_out_of_pocket_expenses"
+          "health_insurance_premiums",
+          "pre_tax_health_insurance_premiums",
+          "other_medical_expenses"
         ],
         "parts": {
-          "medical_out_of_pocket_expenses": [
-            "health_insurance_premiums",
-            "other_medical_expenses"
-          ],
           "health_insurance_premiums": [
             "health_insurance_premiums_without_medicare_part_b",
-            "medicare_part_b_premiums"
+            "medicare_part_b_premiums_reported"
           ]
         },
         "where": {
@@ -269,16 +267,14 @@
     "total_medical_expenses": {
       "from": {
         "sum": [
-          "medical_out_of_pocket_expenses"
+          "health_insurance_premiums",
+          "pre_tax_health_insurance_premiums",
+          "other_medical_expenses"
         ],
         "parts": {
-          "medical_out_of_pocket_expenses": [
-            "health_insurance_premiums",
-            "other_medical_expenses"
-          ],
           "health_insurance_premiums": [
             "health_insurance_premiums_without_medicare_part_b",
-            "medicare_part_b_premiums"
+            "medicare_part_b_premiums_reported"
           ]
         },
         "where": {

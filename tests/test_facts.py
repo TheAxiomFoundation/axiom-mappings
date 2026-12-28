@@ -149,8 +149,8 @@ def test_snap_counts_costs_as_the_law_does(m):
     derive = lambda slot, household: derive_unit_input(household, inputs[slot], "2026")
     year = lambda **values: {name: {"2026": value} for name, value in values.items()}
     # 7 CFR 273.9(d)(3): the bills of a senior or disabled member, of nobody else
-    people = {"old": year(age=60, medical_out_of_pocket_expenses=1200), "young": year(age=59, medical_out_of_pocket_expenses=2400),
-              "lodger": year(age=80, medical_out_of_pocket_expenses=4800, child_support_expense=1200)}
+    people = {"old": year(age=60, other_medical_expenses=1200), "young": year(age=59, other_medical_expenses=2400),
+              "lodger": year(age=80, other_medical_expenses=4800, child_support_expense=1200)}
     unit = lambda *members, **values: {"people": people, "spm_units": {"s": {"members": list(members), **year(**values)}}}
     for slot in ("snap_total_medical_expenses", "total_medical_expenses"):
         assert derive(slot, unit("old", "young")) == 100 and derive(slot, unit("young")) == 0

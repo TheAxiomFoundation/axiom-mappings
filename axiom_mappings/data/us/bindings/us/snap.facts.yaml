@@ -114,10 +114,8 @@ inputs:
     notes: The medical deduction is for the bills of a member who is senior or disabled (7 CFR 273.9(d)(3)).
   snap_total_medical_expenses: &medical
     from:
-      sum: [medical_out_of_pocket_expenses]
-      parts:
-        medical_out_of_pocket_expenses: [health_insurance_premiums, other_medical_expenses]
-        health_insurance_premiums: [health_insurance_premiums_without_medicare_part_b, medicare_part_b_premiums]
+      sum: [health_insurance_premiums, pre_tax_health_insurance_premiums, other_medical_expenses]
+      parts: {health_insurance_premiums: [health_insurance_premiums_without_medicare_part_b, medicare_part_b_premiums_reported]}
       where: {any: *senior_or_disabled, ages: *senior_age}
       scope: spm_unit+members
     period: monthly-from-annual
