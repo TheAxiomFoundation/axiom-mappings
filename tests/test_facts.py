@@ -9,7 +9,7 @@ import yaml
 from axiom_mappings import load
 from axiom_mappings.bindings import findings
 from axiom_mappings.export.axiom_api import serving_maps, write
-from axiom_mappings.facts import conformance_cases, derive_unit_input, fields, grammar_errors, run_case, same
+from axiom_mappings.facts import conformance_cases, derive_person_input, derive_unit_input, fields, grammar_errors, run_case, same
 from axiom_mappings.readiness import readiness
 
 from test_mappings import copy_root
@@ -54,11 +54,20 @@ def test_conformance_covers_the_known_gotchas():
             "first-null-intermediate-falls-through", "sum-over-spm-unit-members-only",
             "any-an-amount-counts-against-a-no", "any-nothing-sent", "any-of-a-person-yes",
             "any-a-thirteenth-month", "any-a-number-too-large", "any-of-a-unit-without-members",
-            "any-below-zero-as-a-text", "any-a-hexadecimal-text", "any-digits-of-another-script"} <= names
+            "any-below-zero-as-a-text", "any-a-hexadecimal-text", "any-digits-of-another-script",
+            "any-a-whole-number-that-rounds-to-the-largest", "any-of-the-first-unit-by-its-number",
+            "map-an-any-and-a-size-that-is-a-number", "map-a-personal-any-for-one-fixed-person"} <= names
     # the monthly gotcha as a unit test: period monthly does not divide
     household = {"spm_units": {"s": {"x": {"2026": 1200}}}}
     assert derive_unit_input(household, {"from": "x", "period": "monthly"}, "2026") == 1200
     assert derive_unit_input(household, {"from": "x", "period": "monthly-from-annual", "round": "cents"}, "2026") == 100
+
+
+def test_an_amount_is_read_as_javascript_has_it():
+    says = lambda value: derive_person_input({"x": {"2026": value}}, {"from": {"any": ["x"]}}, "2026")
+    assert says(79 * 10**27) is True and says(79 * 10**27 + 10**15) is None  # the first rounds to the limit, the second above it
+    assert says(10**400) is None and says(-(10**400)) is None
+    assert says(1e-29) is False and says("0." + "0" * 28 + "1") is False and says(1e-28) is True
 
 
 def test_same_follows_javascript():
@@ -130,9 +139,11 @@ def test_facts_checks(tmp_path):
         doc["inputs"]["member_is_us_citizen"] = {"from": "age"}
         doc["presumptions"]["x"] = {"value": True, "presumption": "because"}
         doc["inputs"]["broken"] = {"from": {"count": "cats"}}
+        doc["inputs"]["household_size"] = {"from": "spm_unit_size"}
+        doc["inputs"]["somebody_is_disabled"] = {"from": {"any": ["is_disabled"]}}
         doc["inputs"]["first_on_tax_unit"] = {"from": {"first": ["housing_cost", {"sum": ["eitc"], "scope": "spm_unit+members"}]}}
     root = facts_root(tmp_path, edit)
-    assert {"spec-grammar", "unknown-presumption", "slot-bound-twice"} <= codes(findings(load("us", root)))
+    assert {"spec-grammar", "unknown-presumption", "slot-bound-twice", "uncounted-any"} <= codes(findings(load("us", root)))
     pytest.importorskip("policyengine_us")
     from axiom_mappings.validate import policyengine_system
 

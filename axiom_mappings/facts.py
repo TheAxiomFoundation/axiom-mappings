@@ -14,7 +14,8 @@ period-keyed values), never a simulation. Each input slot names where its value 
                                          where one is answered for the year and none says yes; without an
                                          answer the input is not set. Of each person for a person's input.
                                          As a text it takes an amount such as 240 or 12.50, true, false,
-                                         yes and no
+                                         yes and no. An amount below 1e-28 counts as 0. A personal source
+                                         with `any` needs a count that comes from the unit's members
     from: {count: people | spm_unit.members | tax_unit.members}
     from: {builtin: pe_filing_status | aged_or_blind_count}
     period: annual | monthly-from-annual | monthly     round: cents     map: {value: code}, map_default
@@ -43,6 +44,7 @@ ROUNDS = ("none", "cents", "whole-dollar")
 SCOPES = ("people", "tax_unit.members", "spm_unit", "tax_unit", "household", "spm_unit+members")
 COUNTS = ("people", "spm_unit.members", "tax_unit.members")
 BUILTINS = ("pe_filing_status", "aged_or_blind_count")
+PEOPLE_COUNTS = ("people", "household_size")  # the facts that a target counts its people by
 CONFORMANCE = ROOT / "conformance" / "facts.json"
 
 
@@ -130,7 +132,47 @@ def fields(spec: dict[str, Any]) -> list[str]:
     return [name for name, _ in field_scopes(spec["from"])]
 
 
+def uncounted_any(doc: dict[str, Any], entities: list[dict[str, Any]] | None = None) -> str | None:
+    """The input whose ``any`` could give a person somebody else's answer; None where none can (uncountedAny).
+
+    A personal source with ``any`` needs a count that comes from the unit's members: only then is it known who
+    belongs to the unit. Of a map alone it's asked for whatever it counts the people by, and with ``entities``
+    for the people of the target that the map is used for."""
+    inputs = doc.get("inputs") or {}
+    others = {entry.get("pin") for entry in (doc.get("overrides") or {}).values()} | set(doc.get("presumptions") or {})
+
+    def source(name: str | None) -> Any:
+        spec = inputs.get(name)
+        return spec.get("from") if isinstance(spec, dict) else None
+
+    def counts_members(fact: str | None) -> bool:
+        src = source(fact)
+        return isinstance(src, dict) and src.get("count") in ("spm_unit.members", "tax_unit.members") and fact not in others
+
+    if entities is None:
+        people = [(fact, list(inputs)) for fact in PEOPLE_COUNTS if fact in inputs or fact in others]
+    else:
+        people = [(one.get("count_from"), [slot["name"] for slot in one["inputs"]]) for one in entities
+                  if one["entity"] == "Person" or one.get("count_from") in PEOPLE_COUNTS]
+    for fact, names in people:
+        reads = next((name for name in names if isinstance(source(name), dict) and "any" in source(name)), None)
+        if reads is not None and not counts_members(fact):
+            return reads
+    return None
+
+
 # ------------------------------------------------------------------ reference interpreter (household-compat.ts)
+
+def _in_order(group: Any) -> dict[str, Any]:
+    """The entries in the order in which JavaScript has them: whole-number names ascending, then the others as
+    they were sent. "The first unit" and "the first value" are the same ones in both readers then."""
+    numbers = [k for k in group or {} if re.fullmatch(r"0|[1-9][0-9]*", k) and int(k) < 2**32 - 1]
+    return {k: group[k] for k in dict.fromkeys((*sorted(numbers, key=int), *(group or {})))}
+
+
+def _first(group: Any) -> Any:
+    return next(iter(_in_order(group).values()), None)
+
 
 def _number(value: Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -164,14 +206,19 @@ LARGEST = 7.9e28  # the rules engine holds decimals up to just above this (readN
 
 def _yes_or_amount(value: Any) -> bool | None:
     """An amount says yes above 0, true and false say what they are, and anything else says nothing. As a
-    text an amount is in the digits 0 to 9, with a minus and a decimal point at most (yesOrAmount)."""
+    text an amount is in the digits 0 to 9, with a minus and a decimal point at most (yesOrAmount). The limits
+    hold for the number as JavaScript has it, and one that is too large for that can't be read."""
     if isinstance(value, str):
         if value.lower() in BOOLEAN_WORDS:
             return BOOLEAN_WORDS[value.lower()]
         value = float(value) if AMOUNT_TEXT.fullmatch(value) else None
     if value is None or isinstance(value, bool):
         return value
-    return value >= 1e-28 if isinstance(value, (int, float)) and abs(value) <= LARGEST else None
+    try:
+        value = float(value) if isinstance(value, (int, float)) else math.inf
+    except OverflowError:
+        return None
+    return value >= 1e-28 if abs(value) <= LARGEST else None
 
 
 def _says_yes(periods: Any, year: str) -> bool | None:
@@ -197,7 +244,7 @@ def point_value(periods: Any, year: str) -> Any:
         return None
     if periods.get(year) is not None:
         return periods[year]
-    return next(iter(periods.values()), None)
+    return _first(periods)
 
 
 def _round2(value: float) -> float:
@@ -219,7 +266,7 @@ def _has_value_for(periods: Any, year: str) -> bool:
 def _first_record_with(household: dict, groups: tuple[str, ...], field: str) -> dict | None:
     fallback = None
     for group in groups:
-        record = next(iter((household.get(group) or {}).values()), None)
+        record = _first(household.get(group))
         if not record:
             continue
         if field in record:
@@ -248,8 +295,8 @@ def _js_string(value: Any) -> str:
 
 
 def _tax_unit_members(household: dict) -> list[dict]:
-    people = household.get("people") or {}
-    unit = next(iter((household.get("tax_units") or {}).values()), None)
+    people = _in_order(household.get("people"))
+    unit = _first(household.get("tax_units"))
     members = unit.get("members") if isinstance(unit, dict) else None
     if not isinstance(members, list):
         return list(people.values())
@@ -257,8 +304,8 @@ def _tax_unit_members(household: dict) -> list[dict]:
 
 
 def _spm_unit_members(household: dict) -> list[dict]:
-    people = household.get("people") or {}
-    unit = next(iter((household.get("spm_units") or {}).values()), None)
+    people = _in_order(household.get("people"))
+    unit = _first(household.get("spm_units"))
     members = unit.get("members") if isinstance(unit, dict) else None
     if not isinstance(members, list):
         return list(people.values())
@@ -270,20 +317,20 @@ def _sum_records(household: dict, source: dict[str, Any]) -> list[dict | None]:
     unit's record and its members, where PolicyEngine's ``adds`` finds components on either entity."""
     scope = source.get("scope", "people")
     if scope == "people":
-        return list((household.get("people") or {}).values())
+        return list(_in_order(household.get("people")).values())
     if scope == "tax_unit.members":
         return _tax_unit_members(household)
     if scope == "spm_unit+members":
-        return [next(iter((household.get("spm_units") or {}).values()), None), *_spm_unit_members(household)]
+        return [_first(household.get("spm_units")), *_spm_unit_members(household)]
     group = {"spm_unit": "spm_units", "tax_unit": "tax_units"}.get(scope, "households")
-    return [next(iter((household.get(group) or {}).values()), None)]
+    return [_first(household.get(group))]
 
 
 def _any_records(household: dict, source: dict[str, Any]) -> list[dict | None]:
     """The records an ``any`` reads. Of a unit that doesn't say who its members are it reads the unit alone:
     somebody else's yes isn't this unit's (anyRecords)."""
     group = {"spm_unit+members": "spm_units", "tax_unit.members": "tax_units"}.get(source.get("scope", "people"))
-    unit = next(iter((household.get(group) or {}).values()), None) if group else None
+    unit = _first(household.get(group)) if group else None
     if unit is not None and not isinstance(unit.get("members"), list):
         return [unit] if group == "spm_units" else []
     return _sum_records(household, source)
@@ -314,7 +361,7 @@ def _head_and_spouse(household: dict, year: str) -> list[dict]:
 
 def builtin_value(household: dict, builtin: str, year: str) -> Any:
     if builtin == "pe_filing_status":
-        unit = next(iter((household.get("tax_units") or {}).values()), None)
+        unit = _first(household.get("tax_units"))
         explicit = point_value(unit.get("filing_status"), year) if unit else None
         if isinstance(explicit, str) and explicit:
             return explicit.upper()
@@ -344,7 +391,7 @@ def builtin_value(household: dict, builtin: str, year: str) -> Any:
 
 def derive_unit_input(household: dict, spec: dict[str, Any], year: str) -> Any:
     source = spec["from"]
-    people = list((household.get("people") or {}).values())
+    people = list(_in_order(household.get("people")).values())
     if isinstance(source, dict) and "first" in source:
         alternatives = source["first"]
         chosen = next((a for a in alternatives if _alternative_sent(household, a, year)), None)
@@ -370,7 +417,7 @@ def derive_unit_input(household: dict, spec: dict[str, Any], year: str) -> Any:
         if source["count"] == "people":
             return max(1, len(people))
         group = "spm_units" if source["count"] == "spm_unit.members" else "tax_units"
-        unit = next(iter((household.get(group) or {}).values()), None)
+        unit = _first(household.get(group))
         members = [m for m in unit["members"] if isinstance(m, str)] if isinstance(unit, dict) and isinstance(unit.get("members"), list) else None
         return len(members or []) or len(people) or 1
     annual = 0
@@ -415,6 +462,8 @@ def conformance_cases(path: Path = CONFORMANCE) -> list[dict[str, Any]]:
 
 
 def run_case(case: dict[str, Any]) -> Any:
+    if case["kind"] == "map":
+        return uncounted_any(case, case.get("entities"))
     if case["kind"] == "unit":
         return extract_facts(case["household"], case["inputs"], case["year"])
     return {name: derive_person_input(case["person"], spec, case["year"]) for name, spec in case["inputs"].items()}
@@ -461,6 +510,9 @@ def checks(m, bs, *, system=None, corpus=None) -> list[tuple[str, str, str, str]
     for slot, spec in inputs.items():
         for e in grammar_errors(spec, f"{base} inputs {slot}"):
             out.append(("error", "spec-grammar", f"{base} inputs", e))
+    if (slot := uncounted_any(doc)) is not None:
+        out.append(("error", "uncounted-any", f"{base} inputs",
+                    f"{slot} reads `any`: a personal source with `any` needs a count that comes from the unit's members"))
     for slot, p in (doc.get("presumptions") or {}).items():
         if p.get("presumption") not in m.presumptions:
             out.append(("error", "unknown-presumption", f"{base} presumptions", f"{slot}: presumption {p.get('presumption')!r} is not defined"))

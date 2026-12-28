@@ -4575,6 +4575,560 @@
    "expected": {
     "pays_for_phone": false
    }
+  },
+  {
+   "name": "any-a-whole-number-that-rounds-to-the-largest",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ],
+      "has_phone_expense": {
+       "2026": false
+      },
+      "phone_expense": {
+       "2026": 79000000000000000000000000000
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "the limit holds for the number as JavaScript has it, and this one rounds to it",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "any-of-the-first-unit-by-its-number",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "2": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "2026": 0
+      }
+     },
+     "1": {
+      "members": [
+       "a"
+      ],
+      "phone_expense": {
+       "2026": 15
+      }
+     }
+    }
+   },
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    }
+   },
+   "note": "names that are whole numbers go in their order, before all others: 1 is the first unit",
+   "expected": {
+    "pays_for_phone": true
+   }
+  },
+  {
+   "name": "the-first-person-and-unit-by-their-numbers",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "ana": {
+      "age": {
+       "2026": 30
+      }
+     },
+     "10": {
+      "age": {
+       "2026": 50
+      }
+     },
+     "9": {
+      "age": {
+       "2026": 70
+      }
+     }
+    },
+    "tax_units": {
+     "t": {},
+     "3": {
+      "members": [
+       "9"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "tax_members": {
+     "from": {
+      "count": "tax_unit.members"
+     }
+    },
+    "old": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "3 is the first tax unit, and it has one member",
+   "expected": {
+    "tax_members": 1,
+    "old": 1
+   }
+  },
+  {
+   "name": "map-a-personal-any-with-a-count-of-the-members",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count_from": "household_size"
+    }
+   ],
+   "note": "whom the target counts is known",
+   "expected": null
+  },
+  {
+   "name": "map-an-any-and-a-size-that-counts-the-members",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "note": "asked of the map alone",
+   "expected": null
+  },
+  {
+   "name": "map-an-any-and-a-size-that-is-a-number",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": "spm_unit_size"
+    }
+   },
+   "note": "nobody knows who belongs to the unit, so the map isn't loaded",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-and-a-size-that-counts-everybody",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "people"
+     }
+    }
+   },
+   "note": "somebody outside the unit would be counted, too",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-and-a-size-that-an-override-sets",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "overrides": {
+    "spm_unit_size": {
+     "pin": "household_size"
+    }
+   },
+   "note": "the override is a number, and nobody knows whom it counts",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-and-a-size-that-is-presumed",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    }
+   },
+   "presumptions": {
+    "household_size": 1
+   },
+   "note": "asked of the map alone",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-no-any-and-a-size-that-is-a-number",
+   "kind": "map",
+   "inputs": {
+    "age_of": {
+     "from": "age"
+    },
+    "household_size": {
+     "from": "spm_unit_size"
+    }
+   },
+   "note": "without an `any` nothing changes",
+   "expected": null
+  },
+  {
+   "name": "map-a-personal-any-for-one-fixed-person",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count": 1
+    }
+   ],
+   "note": "the target has one person and doesn't say who that is",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-for-people-counted-by-something-else",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count_from": "people"
+    }
+   ],
+   "note": "asked of the target",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-for-people-under-another-name",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Applicant",
+     "count_from": "people",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ]
+    }
+   ],
+   "note": "whatever the target calls them, it counts people",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-without-an-entry-for-the-count",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled",
+       "ssi"
+      ]
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count_from": "household_size"
+    }
+   ],
+   "note": "asked of the target",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-a-personal-any-with-a-scope",
+   "kind": "map",
+   "inputs": {
+    "member_is_disabled": {
+     "from": {
+      "any": [
+       "is_disabled"
+      ],
+      "scope": "spm_unit+members"
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count": 1
+    }
+   ],
+   "note": "a scope doesn't make it the unit's: the target decides",
+   "expected": "member_is_disabled"
+  },
+  {
+   "name": "map-an-any-of-the-unit-for-the-unit",
+   "kind": "map",
+   "inputs": {
+    "pays_for_phone": {
+     "from": {
+      "any": [
+       "has_phone_expense",
+       "phone_expense"
+      ],
+      "scope": "spm_unit"
+     }
+    },
+    "household_size": {
+     "from": {
+      "count": "spm_unit.members"
+     }
+    }
+   },
+   "entities": [
+    {
+     "entity": "Household",
+     "count": 1,
+     "inputs": [
+      {
+       "name": "household_size"
+      },
+      {
+       "name": "pays_for_phone"
+      }
+     ]
+    },
+    {
+     "entity": "Person",
+     "inputs": [
+      {
+       "name": "member_is_disabled"
+      }
+     ],
+     "count": 1
+    }
+   ],
+   "note": "the target has one household, and the people have no input here",
+   "expected": null
   }
  ]
 }
