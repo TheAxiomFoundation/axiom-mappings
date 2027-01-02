@@ -61,7 +61,8 @@ such as the income tax's, reads the whole year's amounts, and its own values in 
 **What stays open.** A field can be stated for other months only, say one thing for the month and another for the year,
 be below 0 or unreadable, not add up with its parts, or stand on the unit and on a member, or on a group that has somebody
 outside the unit in it. Then nobody has said what it is, and a
-result that reads it has no value. The same goes for what ``unclear`` lists, a field of the unit for each of its members:
+result that reads it has no value. So do the builtins where the request doesn't settle who files the tax return. The same
+goes for what ``unclear`` lists, a field of the unit for each of its members:
 
     unclear: [{any: [fields], scope: S, reason}]     one of the fields says something other than 0 and no. The reason is a
                                          whole sentence and what to send, and where; {field} stands for the fields
@@ -1270,6 +1271,7 @@ def open_fields(household: dict, doc: dict[str, Any], asked: Asked | str, jurisd
         found.append(_open("members", "no members"))
     if doc.get("reviewed") and all(_names_apart(plain)):
         found.append(_open("members", "other names"))
+    found += _filing_fields(plain, doc)
     return [one for i, one in enumerate(found) if one not in found[:i]]
 
 
@@ -1379,34 +1381,122 @@ def _any_records(household: Plain, source: dict[str, Any]) -> list[Record | None
     return _sum_records(household, source)
 
 
-def _is_true(record: Record, name: str) -> bool:
+def _is_true(record: Record | None, name: str) -> bool:
     return (said := _at(record, name)) is not None and _plain_boolean(said.value) is True
 
 
-def _age(record: Record) -> float | None:
+def _age(record: Record | None) -> float | None:
     return _amount(said.value) if (said := _at(record, "age")) else None
 
 
-def _head_and_spouse(household: Plain) -> list[Record]:
-    members = _tax_unit_members(household)
-    if flagged := [p for p in members if _is_true(p, "is_tax_unit_head") or _is_true(p, "is_tax_unit_spouse")]:
-        return flagged
-    return [p for p in members if (age := _age(p)) is None or age >= 18][:2]
+def _stated_status(household: Plain) -> str | None:
+    """The first tax unit's own ``filing_status`` in capitals (statedStatus)."""
+    said = _at(_first(household.get("tax_units")), "filing_status")
+    return said.value.upper() if said and isinstance(said.value, str) and said.value else None
+
+
+DEDUCTION = "standard_deduction"
+
+
+class TaxUnit(NamedTuple):
+    """The first tax unit's people by their ids, and what the request says of them. Somebody whom ``people`` doesn't have is
+    one of them, without an age or a mark (taxUnit)."""
+    ids: list[str]
+    ages: dict[str, float | None]
+    grown: list[str]  # of 18 or older, or without an age
+    adds: dict[str, int]  # to the deduction (26 U.S.C. 63(f)): 1 for 65 or older and 1 for blind
+    marked: dict[str, list[str]]
+
+
+def _tax_unit(household: Plain) -> TaxUnit:
+    people, unit = household.get("people") or {}, _first(household.get("tax_units"))
+    ids = list(unit.members if unit and unit.members is not None else people)
+    ages = {m: _age(people.get(m)) for m in ids}
+    return TaxUnit(ids, ages, [m for m in ids if (18 if ages[m] is None else ages[m]) >= 18],
+                   {m: ((ages[m] or 0) >= 65) + _is_true(people.get(m), "is_blind") for m in ids},
+                   {flag: [m for m in ids if _is_true(people.get(m), flag)] for flag in ("is_tax_unit_head", "is_tax_unit_spouse", "is_tax_unit_dependent")})
+
+
+class Filers(NamedTuple):
+    """The person who files, and the spouse where the request names one, by their ids."""
+    taxpayer: str
+    spouse: str | None = None
+
+
+def _filers_of(household: Plain) -> Filers | None:
+    """Who files for the first tax unit; None where the request doesn't settle it (filersOf). It does so in three ways.
+    ``is_tax_unit_head`` marks the person who files and, on a joint return, ``is_tax_unit_spouse`` the spouse, and everybody
+    else of 18 or older, or without an age, is marked ``is_tax_unit_dependent``. On a separate return the spouse is in another
+    tax unit. Or there's one person, or one of 18 or older and nobody without an age. Or it's a joint return, or a marital unit
+    of two without a filing status or a mark on who files, with just two people of 18 or older, neither of them marked as a
+    dependent, and nobody without an age."""
+    unit, status = _tax_unit(household), _stated_status(household)
+    heads, spouses, dependents = unit.marked.values()
+    marital = [record.members or [] for record in (household.get("marital_units") or {}).values()]
+
+    def without(taxpayer: str) -> Filers | None:
+        # Without a status, somebody who is married to an adult that doesn't file here has to say how they file.
+        married = any(taxpayer in names and any(m != taxpayer and (m in unit.grown or m not in unit.ids) for m in names) for names in marital)
+        return None if taxpayer not in (household.get("people") or {}) or (status is None and married) else Filers(taxpayer)
+
+    head, spouse = heads[0] if heads else None, spouses[0] if spouses else None
+    if head is not None and len(heads) == 1 and len(spouses) < 2 and head != spouse and all(m in (head, spouse) or m in dependents for m in unit.grown):
+        if spouse is None and status != "JOINT":
+            return without(head)
+        if spouse is not None and status in (None, "JOINT"):
+            return Filers(head, spouse)
+    if len(unit.ids) == 1:
+        return without(unit.ids[0])
+    if None in unit.ages.values() or not all(m in unit.grown for m in heads + spouses):
+        return None
+    if len(unit.grown) == 1 and not spouses:
+        return without(unit.grown[0])
+    couple = status == "JOINT" or (status is None and not heads + spouses and any(len(names) == 2 and all(m in names for m in unit.grown) for names in marital))
+    return Filers(*unit.grown) if len(unit.grown) == 2 and couple and not any(m in dependents for m in unit.grown) else None
+
+
+def _is_same_for_all(household: Plain) -> bool:
+    """Whether the deduction is the same whoever files: the status is stated, it isn't a separate return, and nobody who can
+    file is 64 or older, without an age, or blind. Somebody under 18 can where the request marks them, or where nobody is
+    older (isSameForAll)."""
+    unit, status = _tax_unit(household), _stated_status(household)
+    can_file = (unit.grown or unit.ids) + unit.marked["is_tax_unit_head"] + unit.marked["is_tax_unit_spouse"]
+    return status not in (None, "SEPARATE") and all((64 if unit.ages[m] is None else unit.ages[m]) < 64 and not unit.adds[m] for m in can_file)
+
+
+def _has_both_spouses(household: Plain) -> bool:
+    """Whether the first tax unit has somebody beside the one who files that can be the spouse of a separate return
+    (hasBothSpouses)."""
+    unit = _tax_unit(household)
+    others = [m for m in unit.grown if m not in unit.marked["is_tax_unit_dependent"]]
+    return _stated_status(household) == "SEPARATE" and (bool(unit.marked["is_tax_unit_spouse"]) or len(others) > 1)
+
+
+def _filing_fields(household: Plain, doc: dict[str, Any]) -> list[dict[str, Any]]:
+    """What the request leaves open of the return, for a binding that goes by it. Names that don't agree come first: nobody
+    can be marked under a name that ``people`` doesn't have (filingFields)."""
+    if not any(isinstance(spec["from"], dict) and "builtin" in spec["from"] for spec in (doc.get("inputs") or {}).values()):
+        return []
+    results = [one["symbol"] for one in (doc.get("variables") or {}).values() if one.get("symbol")]
+    if _filers_of(household) is not None or not any(name != DEDUCTION or not _is_same_for_all(household) for name in results):
+        return []
+    if any(m not in (household.get("people") or {}) for m in _tax_unit(household).ids):
+        return [_open("members", "tax unit names")]
+    return [_open("is_tax_unit_spouse", "separate return") if _has_both_spouses(household) else _open("is_tax_unit_head", "who files")]
 
 
 def _builtin_value(household: Plain, builtin: str) -> Any:
-    hs = _head_and_spouse(household)
+    """None where the request leaves open who files. On a separate return the count is the person's own (builtinValue)."""
+    filers, unit, status = _filers_of(household), _tax_unit(household), _stated_status(household)
     if builtin == "pe_filing_status":
-        explicit = _at(_first(household.get("tax_units")), "filing_status")
-        if explicit and isinstance(explicit.value, str) and explicit.value:
-            return explicit.value.upper()
-        members = _tax_unit_members(household)
-        if any(_is_true(p, "is_tax_unit_spouse") for p in members) or (
-                len(hs) == 2 and any(len(mu.members or []) == 2 for mu in (household.get("marital_units") or {}).values())):
-            return "JOINT"
-        return "HEAD_OF_HOUSEHOLD" if any(not any(p is h for h in hs) and (_is_true(p, "is_tax_unit_dependent") or (99 if (age := _age(p)) is None else age) < 19)
-                                          for p in members) else "SINGLE"
-    return sum(((_age(p) or 0) >= 65) + _is_true(p, "is_blind") for p in hs) if builtin == "aged_or_blind_count" else None
+        if status is not None or filers is None:
+            return status
+        return "JOINT" if filers.spouse is not None else "HEAD_OF_HOUSEHOLD" if len(unit.ids) > 1 else "SINGLE"
+    if builtin != "aged_or_blind_count":
+        return None
+    if filers is None:
+        return 0 if _is_same_for_all(household) else None
+    return unit.adds[filers.taxpayer] + (0 if filers.spouse is None else unit.adds[filers.spouse])
 
 
 def _of_month(cents: float, spec: dict[str, Any]) -> float:
@@ -1464,7 +1554,8 @@ def _of_unit(household: Plain, spec: dict[str, Any]) -> Any:
         return _place_of(household, spec)
     if "builtin" in source:
         value = _builtin_value(household, source["builtin"])
-        return map_value(value, spec) if "map" in spec else value
+        # What the request leaves open is left unset.
+        return map_value(value, spec) if "map" in spec and value is not None else value
     if "count" in source:
         if source["count"] == "people":
             return max(1, len(people))

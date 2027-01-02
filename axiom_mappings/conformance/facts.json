@@ -1259,6 +1259,2415 @@
    }
   },
   {
+   "name": "who-files-not-settled-with-two-adults",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "neither of them is marked, and nothing says that they are a couple",
+   "expected": {}
+  },
+  {
+   "name": "who-files-open-with-two-adults",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction",
+     "entity": "tax_unit"
+    },
+    "additional_medicare_tax": {
+     "symbol": "additional_medicare_tax",
+     "entity": "tax_unit"
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": [
+    {
+     "field": "is_tax_unit_head",
+     "why": "who files"
+    }
+   ]
+  },
+  {
+   "name": "who-files-not-settled-for-a-head-of-household",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "HEAD_OF_HOUSEHOLD"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "either of them can be it",
+   "expected": {
+    "fs": "HEAD_OF_HOUSEHOLD"
+   }
+  },
+  {
+   "name": "who-files-by-the-marks",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "is_tax_unit_dependent": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {
+    "fs": "HEAD_OF_HOUSEHOLD",
+    "n": 1
+   }
+  },
+  {
+   "name": "who-files-not-where-one-adult-is-not-marked",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "HEAD_OF_HOUSEHOLD"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "`a` can be the spouse, a dependent or neither",
+   "expected": {
+    "fs": "HEAD_OF_HOUSEHOLD"
+   }
+  },
+  {
+   "name": "who-files-not-where-only-the-dependent-is-marked",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "c": {
+      "age": {
+       "2026": 41
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_dependent": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "c",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "c",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "c",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {}
+  },
+  {
+   "name": "who-files-by-the-marks-of-a-couple",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_spouse": {
+       "2026": true
+      }
+     },
+     "c": {
+      "age": {
+       "2026": 80
+      },
+      "is_tax_unit_dependent": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b",
+       "c"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b",
+       "c"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b",
+       "c"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "the count is only of who files",
+   "expected": {
+    "fs": "JOINT",
+    "n": 1
+   }
+  },
+  {
+   "name": "who-files-not-with-a-marked-spouse-on-a-return-without-one",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_spouse": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {
+    "fs": "SINGLE"
+   }
+  },
+  {
+   "name": "who-files-not-with-two-heads",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {}
+  },
+  {
+   "name": "who-files-one-adult-with-a-child",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 10
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {
+    "fs": "HEAD_OF_HOUSEHOLD",
+    "n": 1
+   }
+  },
+  {
+   "name": "who-files-not-with-somebody-without-an-age",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      }
+     },
+     "b": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {}
+  },
+  {
+   "name": "who-files-a-child-alone",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 17
+      },
+      "is_blind": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "and is no dependent of their own",
+   "expected": {
+    "fs": "SINGLE",
+    "n": 1
+   }
+  },
+  {
+   "name": "who-files-not-for-somebody-unknown",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "A"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "`A` can be `a`",
+   "expected": {}
+  },
+  {
+   "name": "who-files-asks-for-one-spelling-first",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "A"
+      ],
+      "filing_status": {
+       "2026": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction",
+     "entity": "tax_unit"
+    },
+    "additional_medicare_tax": {
+     "symbol": "additional_medicare_tax",
+     "entity": "tax_unit"
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "a mark changes nothing before the names agree",
+   "expected": [
+    {
+     "field": "members",
+     "why": "tax unit names"
+    }
+   ]
+  },
+  {
+   "name": "who-files-asks-for-a-member-whom-nobody-describes",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction",
+     "entity": "tax_unit"
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": [
+    {
+     "field": "members",
+     "why": "tax unit names"
+    }
+   ]
+  },
+  {
+   "name": "who-files-a-joint-return-of-two",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 66
+      },
+      "is_blind": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "joint"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {
+    "fs": "JOINT",
+    "n": 3
+   }
+  },
+  {
+   "name": "who-files-not-a-joint-return-of-three",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "c": {
+      "age": {
+       "2026": 70
+      }
+     },
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 38
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "c",
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "c",
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "JOINT"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "c",
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {
+    "fs": "JOINT"
+   }
+  },
+  {
+   "name": "who-files-a-marital-unit-of-two",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "1": {
+      "age": {
+       "2026": 70
+      }
+     },
+     "2": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "3": {
+      "age": {
+       "2026": 4
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "1",
+       "2",
+       "3"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "1",
+       "2",
+       "3"
+      ]
+     }
+    },
+    "marital_units": {
+     "m": {
+      "members": [
+       2,
+       1
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "a client may send a name such as 1 as a number",
+   "expected": {
+    "fs": "JOINT",
+    "n": 1
+   }
+  },
+  {
+   "name": "who-files-not-a-marital-unit-beside-another-adult",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "c": {
+      "age": {
+       "2026": 70
+      }
+     },
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 38
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "c",
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "c",
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "c",
+       "a",
+       "b"
+      ]
+     }
+    },
+    "marital_units": {
+     "m": {
+      "members": [
+       "a",
+       "b"
+      ]
+     },
+     "m1": {
+      "members": [
+       "c"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {}
+  },
+  {
+   "name": "who-files-not-a-marital-unit-with-the-head-alone-marked",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "marital_units": {
+     "m": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "they can file separately",
+   "expected": {}
+  },
+  {
+   "name": "who-files-not-with-marital-units-of-their-own",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 38
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "marital_units": {
+     "m": {
+      "members": [
+       "a"
+      ]
+     },
+     "m1": {
+      "members": [
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "one of them files alone or claims the other",
+   "expected": {}
+  },
+  {
+   "name": "who-files-not-with-a-spouse-elsewhere",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "marital_units": {
+     "m": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "the filing status depends on them",
+   "expected": {}
+  },
+  {
+   "name": "who-files-with-a-spouse-elsewhere-and-a-status",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "filing_status": {
+       "2026": "SEPARATE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "marital_units": {
+     "m": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {
+    "fs": "SEPARATE",
+    "n": 1
+   }
+  },
+  {
+   "name": "who-files-in-a-tax-unit-without-a-list",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "filing_status": {
+       "2026": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "everybody is in it",
+   "expected": {
+    "fs": "SINGLE"
+   }
+  },
+  {
+   "name": "who-files-no-matter-for-the-deduction-under-64",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 38
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "the status is stated, and nobody adds anything",
+   "expected": {
+    "fs": "SINGLE",
+    "n": 0
+   }
+  },
+  {
+   "name": "who-files-not-asked-for-the-deduction-under-64",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 38
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction",
+     "entity": "tax_unit"
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "who-files-asked-for-another-tax-under-64",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 38
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction",
+     "entity": "tax_unit"
+    },
+    "additional_medicare_tax": {
+     "symbol": "additional_medicare_tax",
+     "entity": "tax_unit"
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "it goes by the income of the person who files",
+   "expected": [
+    {
+     "field": "is_tax_unit_head",
+     "why": "who files"
+    }
+   ]
+  },
+  {
+   "name": "who-files-asked-for-the-deduction-from-64-on",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 64
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction",
+     "entity": "tax_unit"
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": [
+    {
+     "field": "is_tax_unit_head",
+     "why": "who files"
+    }
+   ]
+  },
+  {
+   "name": "who-files-asked-for-the-deduction-with-a-blind-head-of-17",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 17
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      },
+      "is_blind": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 19
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction",
+     "entity": "tax_unit"
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "the one who is marked can file, too",
+   "expected": [
+    {
+     "field": "is_tax_unit_head",
+     "why": "who files"
+    }
+   ]
+  },
+  {
+   "name": "who-files-not-settled-with-a-blind-head-of-17",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 17
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      },
+      "is_blind": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 19
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {
+    "fs": "SINGLE"
+   }
+  },
+  {
+   "name": "separate-return-counts-the-own-age",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 20
+      },
+      "is_tax_unit_dependent": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SEPARATE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {
+    "fs": "SEPARATE",
+    "n": 1
+   }
+  },
+  {
+   "name": "separate-return-not-with-the-spouse-in-the-tax-unit",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 40
+      },
+      "is_tax_unit_spouse": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SEPARATE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "their incomes would be added up",
+   "expected": {
+    "fs": "SEPARATE"
+   }
+  },
+  {
+   "name": "separate-return-asks-for-a-tax-unit-each",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 40
+      },
+      "is_tax_unit_spouse": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SEPARATE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction",
+     "entity": "tax_unit"
+    },
+    "additional_medicare_tax": {
+     "symbol": "additional_medicare_tax",
+     "entity": "tax_unit"
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": [
+    {
+     "field": "is_tax_unit_spouse",
+     "why": "separate return"
+    }
+   ]
+  },
+  {
+   "name": "separate-return-asks-for-a-tax-unit-each-for-another-tax",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 38
+      },
+      "is_tax_unit_spouse": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SEPARATE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "variables": {
+    "additional_medicare_tax": {
+     "symbol": "additional_medicare_tax",
+     "entity": "tax_unit"
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": [
+    {
+     "field": "is_tax_unit_spouse",
+     "why": "separate return"
+    }
+   ]
+  },
+  {
+   "name": "separate-return-asks-with-two-who-can-be-the-couple",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 38
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SEPARATE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction",
+     "entity": "tax_unit"
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": [
+    {
+     "field": "is_tax_unit_spouse",
+     "why": "separate return"
+    }
+   ]
+  },
+  {
+   "name": "separate-return-asks-who-files-with-one-adult-and-a-child-as-the-head",
+   "kind": "open",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 10
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SEPARATE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction",
+     "entity": "tax_unit"
+    },
+    "additional_medicare_tax": {
+     "symbol": "additional_medicare_tax",
+     "entity": "tax_unit"
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "nobody else can be the spouse",
+   "expected": [
+    {
+     "field": "is_tax_unit_head",
+     "why": "who files"
+    }
+   ]
+  },
+  {
    "name": "person-only-fields-are-not-unit-facts",
    "kind": "unit",
    "year": "2026",
