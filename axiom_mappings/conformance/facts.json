@@ -31475,6 +31475,386 @@
     }
    },
    "expected": []
+  },
+  {
+   "name": "age-the-other-name-in-the-wrong-place",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "monthly_age": {
+       "2026-03": 61
+      }
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "monthly_age",
+     "why": "place: person"
+    }
+   ]
+  },
+  {
+   "name": "age-the-other-name-in-the-wrong-place-beside-the-persons",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "monthly_age": {
+       "2026-03": 61
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "monthly_age": {
+       "2026-03": 61
+      }
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "note": "a person has one age in the table, under either name",
+   "expected": []
+  },
+  {
+   "name": "age-the-other-name-in-the-wrong-place-beside-an-age",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 61
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "monthly_age": {
+       "2026-03": 61
+      }
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": []
+  },
+  {
+   "name": "age-a-year-of-birth-in-the-wrong-place",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "birth_year": {
+       "2026-03": 1965
+      }
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "birth_year",
+     "why": "place: person"
+    }
+   ]
+  },
+  {
+   "name": "age-a-year-of-birth-in-the-wrong-place-beside-the-persons",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "birth_year": {
+       "2026-03": 1965
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "birth_year": {
+       "2026-03": 1965
+      }
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": [
+    {
+     "field": "age",
+     "why": "birth year"
+    }
+   ]
+  },
+  {
+   "name": "age-a-year-of-birth-in-the-wrong-place-beside-an-age",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026-03": 61
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "birth_year": {
+       "2026-03": 1965
+      }
+     }
+    }
+   },
+   "inputs": {
+    "senior": {
+     "from": {
+      "any": [
+       "is_senior",
+       "ssi"
+      ],
+      "scope": "spm_unit+members",
+      "amounts": [
+       "ssi"
+      ],
+      "ages": {
+       "is_senior": {
+        "from": 60
+       }
+      }
+     }
+    }
+   },
+   "reviewed": {
+    "rest": {
+     "why": "r",
+     "names": [
+      "old"
+     ]
+    }
+   },
+   "expected": []
   }
  ]
 }
