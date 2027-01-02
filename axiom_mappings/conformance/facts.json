@@ -495,6 +495,55 @@
    }
   },
   {
+   "name": "annual-sum-or-per-tax-unit-member",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "pension_income": {
+       "2026": 30000
+      },
+      "taxable_pension_income": {
+       "2026": 0
+      }
+     },
+     "b": {
+      "pension_income": {
+       "2026": 12000
+      }
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "adjusted_gross_income": {
+     "from": {
+      "sum": [
+       "taxable_pension_income"
+      ],
+      "or": {
+       "taxable_pension_income": "pension_income"
+      },
+      "scope": "tax_unit.members"
+     },
+     "period": "annual",
+     "round": "cents"
+    }
+   },
+   "note": "The annual sum takes a's stated zero and falls back to b's own pension.",
+   "expected": {
+    "adjusted_gross_income": 12000
+   }
+  },
+  {
    "name": "sum-over-a-unit-record",
    "kind": "unit",
    "year": "2026",

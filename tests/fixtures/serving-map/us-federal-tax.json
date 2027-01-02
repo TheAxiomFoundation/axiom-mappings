@@ -95,11 +95,13 @@
           "rental_income",
           "long_term_capital_gains",
           "short_term_capital_gains",
-          "pension_income",
           "taxable_pension_income",
           "unemployment_compensation",
           "taxable_social_security"
         ],
+        "or": {
+          "taxable_pension_income": "pension_income"
+        },
         "scope": "tax_unit.members"
       },
       "period": "annual",

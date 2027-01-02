@@ -9,7 +9,9 @@ period-keyed values), never a simulation. Each input slot names where its value 
                                          the first SPM unit's record and its members (spm_unit+members)
           parts: {field: [fields]}       what adds up to a field, and to its parts in turn. They count where a
                                          record doesn't state the field, and never beside it
-          or: {field: field}             what counts for a member who doesn't state the first where another member does
+          or: {field: field}             in an annual sum, a fallback on the same record when the first field has no
+                                         amount for the year (zero counts). For monthly amounts another member must
+                                         state the first field and the unit must leave it unstated
           where: {any, ages, amounts}    only the amounts of the people for whom one of these fields says yes, by the
                                          month alone, and with a scope that has people
     from: {first: [field | sum, ...]}    the first alternative the household sends a value for the year
@@ -1401,6 +1403,20 @@ def _number_of(said: Said | None) -> float:
     return said.annual if said and said.annual is not None else 0
 
 
+def _annual_terms(household: Plain, source: dict[str, Any]) -> list[float]:
+    """Stated amounts in sum order. Keep zeros so `first` can distinguish them from an empty sum."""
+    other = source.get("or", {})
+    terms = []
+    for record in _sum_records(household, source):
+        for name in source["sum"]:
+            said = _at(record, name)
+            if name in other and (said is None or said.annual is None):
+                said = _at(record, other[name])
+            if said is not None and said.annual is not None:
+                terms.append(said.annual)
+    return terms
+
+
 def derive_unit_input(household: dict, spec: dict[str, Any], asked: Asked | str) -> Any:
     """One input of the unit for a month, or for a year's January."""
     return _of_unit(at_door(household, {}, _month(asked)), spec)
@@ -1416,9 +1432,10 @@ def _of_unit(household: Plain, spec: dict[str, Any]) -> Any:
     if isinstance(source, dict) and "first" in source:
         # In a map by the year: the first alternative that has a value for it.
         def is_sent(alternative: Any) -> bool:
-            read = [(_first_record_with(household, alternative), alternative)] if isinstance(alternative, str) else [
-                (record, name) for record in _sum_records(household, alternative) for name in alternative["sum"]]
-            return any((said := _at(record, name)) is not None and said.annual is not None for record, name in read)
+            if isinstance(alternative, str):
+                said = _at(_first_record_with(household, alternative), alternative)
+                return said is not None and said.annual is not None
+            return bool(_annual_terms(household, alternative))
         return _of_unit(household, {**spec, "from": next((a for a in source["first"] if is_sent(a)), source["first"][-1])}) if source["first"] else None
     if isinstance(source, str):
         said = _at(_first_record_with(household, source), source)
@@ -1438,7 +1455,7 @@ def _of_unit(household: Plain, spec: dict[str, Any]) -> Any:
         # A member of whom the request has nothing else is counted, too.
         unit = _first(household.get("spm_units" if source["count"] == "spm_unit.members" else "tax_units"))
         return len(unit.members or [] if unit else []) or len(people) or 1
-    return apply_period(_added([_number_of(_at(record, name)) for record in _sum_records(household, source) for name in source["sum"]]), spec)
+    return apply_period(_added(_annual_terms(household, source)), spec)
 
 
 def _month(asked: Asked | str) -> Asked:

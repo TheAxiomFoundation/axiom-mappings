@@ -32,6 +32,38 @@ def test_the_export_is_axiom_apis_serving_maps_byte_for_byte(m, tmp_path):
         assert (tmp_path / path.name).read_bytes() == path.read_bytes(), path.name
 
 
+@pytest.mark.parametrize("pension, agi", [
+    ({"pension_income": 120000, "taxable_pension_income": 120000}, 140000),
+    ({"pension_income": 120000, "taxable_pension_income": 75000}, 95000),
+    ({"pension_income": 120000, "taxable_pension_income": 0}, 20000),
+    ({"pension_income": 120000}, 140000),
+    ({"taxable_pension_income": 75000}, 95000),
+    ({}, 20000),
+])
+def test_niit_counts_one_pension(m, pension, agi):
+    doc = serving_maps(m)["us-federal-tax.json"]
+    person = {name: {"2026": value} for name, value in pension.items()}
+    person["qualified_dividend_income"] = {"2026": 20000}
+    facts = extract_facts({"people": {"a": person}}, doc["inputs"], asked_for("2026", doc=doc)[0])
+    assert facts["adjusted_gross_income"] == agi
+    assert facts["dividend_income"] == 20000
+
+
+def test_niit_chooses_each_tax_unit_members_pension_for_the_year(m):
+    doc = serving_maps(m)["us-federal-tax.json"]
+    household = {
+        "people": {
+            "a": {"pension_income": {"2026": 30000}, "taxable_pension_income": {"2025": 9000, "2026": None}},
+            "b": {"taxable_pension_income": {"2026": 18000}, "employment_income": {"2026": 10000}},
+            "outside": {"pension_income": {"2026": 50000}},
+        },
+        "tax_units": {"t": {"members": ["a", "b"]}},
+    }
+    facts = extract_facts(household, doc["inputs"], asked_for("2026", doc=doc)[0])
+    assert facts["adjusted_gross_income"] == 58000
+    assert facts["wages"] == facts["earned_income"] == 10000
+
+
 def test_presumptions_keep_axiom_apis_order_and_carry_a_reason(m):
     snap = m.binding_set("us/snap", "facts")
     order = list(json.loads((FIXTURES / "us-snap.json").read_text())["presumptions"])
@@ -47,6 +79,13 @@ def test_python_and_typescript_agree_on_every_conformance_case():
     assert len(cases) >= 25 and all("expected" in c for c in cases)
     for case in cases:
         assert same(run_case(case), case["expected"]), case["name"]
+
+
+def test_annual_first_recognizes_a_sum_with_only_its_fallback_stated():
+    spec = {"from": {"first": [{"sum": ["net"], "or": {"net": "gross"}}, "other"]}, "period": "annual"}
+    household = {"people": {"a": {"gross": {"2026": 0}}}, "tax_units": {"t": {"other": {"2026": 500}}}}
+    assert derive_unit_input(household, spec, "2026") == 0
+    assert derive_unit_input({"tax_units": household["tax_units"]}, spec, "2026") == 500
 
 
 def test_conformance_covers_the_known_gotchas():
