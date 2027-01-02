@@ -47,8 +47,9 @@ inputs:
   wages: {from: {sum: [employment_income], scope: tax_unit.members}, period: annual, round: cents, notes: 'Additional
       Medicare tax base: wages received in the taxable year (26 USC 3101(b)(2)).'}
   adjusted_gross_income: {from: {sum: [employment_income, self_employment_income, taxable_interest_income, qualified_dividend_income,
-        non_qualified_dividend_income, rental_income, long_term_capital_gains, short_term_capital_gains, pension_income,
-        taxable_pension_income, unemployment_compensation, taxable_social_security], scope: tax_unit.members}, period: annual,
+        non_qualified_dividend_income, rental_income, long_term_capital_gains, short_term_capital_gains,
+        taxable_pension_income, unemployment_compensation, taxable_social_security],
+      or: {taxable_pension_income: pension_income}, scope: tax_unit.members}, period: annual,
     round: cents, notes: 'NIIT modified AGI, approximated as the sum of the PE income inputs partners send (no above-the-line
       adjustments, no §911 add-back). Exact for the contract goldens; a known-difference class (agi-approximation)
       for households with adjustments.'}
