@@ -495,6 +495,408 @@
    }
   },
   {
+   "name": "tax-unit-sum-of-a-couple-without-the-dependent",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 46
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      },
+      "employment_income": {
+       "2026": 150000
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 44
+      },
+      "is_tax_unit_spouse": {
+       "2026": true
+      },
+      "employment_income": {
+       "2026": 120000
+      }
+     },
+     "c": {
+      "age": {
+       "2026": 17
+      },
+      "is_tax_unit_dependent": {
+       "2026": true
+      },
+      "employment_income": {
+       "2026": 9000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b",
+       "c"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b",
+       "c"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b",
+       "c"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income"
+      ],
+      "scope": "tax_unit.members"
+     },
+     "period": "annual",
+     "round": "cents"
+    }
+   },
+   "note": "a child's pay is the child's",
+   "expected": {
+    "wages": 270000
+   }
+  },
+  {
+   "name": "tax-unit-sum-of-the-one-who-files",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 20
+      },
+      "is_tax_unit_dependent": {
+       "2026": true
+      },
+      "employment_income": {
+       "2026": 11000
+      },
+      "taxable_interest_income": {
+       "2026": 100
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 45
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      },
+      "employment_income": {
+       "2026": 196000
+      },
+      "pension_income": {
+       "2026": 500
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "HEAD_OF_HOUSEHOLD"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income"
+      ],
+      "scope": "tax_unit.members"
+     },
+     "period": "annual",
+     "round": "cents"
+    },
+    "gross": {
+     "from": {
+      "sum": [
+       "taxable_interest_income",
+       "taxable_pension_income"
+      ],
+      "or": {
+       "taxable_pension_income": "pension_income"
+      },
+      "scope": "tax_unit.members"
+     },
+     "period": "annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "wages": 196000,
+    "gross": 500
+   }
+  },
+  {
+   "name": "tax-unit-sum-of-a-couple-by-their-marital-unit",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "c": {
+      "age": {
+       "2026": 17
+      },
+      "employment_income": {
+       "2026": 9000
+      }
+     },
+     "a": {
+      "age": {
+       "2026": 46
+      },
+      "employment_income": {
+       "2026": 150000
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 44
+      },
+      "employment_income": {
+       "2026": 120000
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "c",
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "c",
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "c",
+       "a",
+       "b"
+      ]
+     }
+    },
+    "marital_units": {
+     "m": {
+      "members": [
+       "a",
+       "b"
+      ]
+     },
+     "m1": {
+      "members": [
+       "c"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income"
+      ],
+      "scope": "tax_unit.members"
+     },
+     "period": "annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "wages": 270000
+   }
+  },
+  {
+   "name": "tax-unit-sum-of-a-separate-return",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 50
+      },
+      "employment_income": {
+       "2026": 100000
+      }
+     },
+     "c": {
+      "age": {
+       "2026": 12
+      },
+      "employment_income": {
+       "2026": 500
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "c"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "c"
+      ],
+      "filing_status": {
+       "2026": "SEPARATE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "c"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income"
+      ],
+      "scope": "tax_unit.members"
+     },
+     "period": "annual",
+     "round": "cents"
+    }
+   },
+   "expected": {
+    "wages": 100000
+   }
+  },
+  {
+   "name": "tax-unit-sum-of-everybody-while-it-is-open-who-files",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      },
+      "employment_income": {
+       "2026": 230000
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 38
+      },
+      "employment_income": {
+       "2026": 1
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "wages": {
+     "from": {
+      "sum": [
+       "employment_income"
+      ],
+      "scope": "tax_unit.members"
+     },
+     "period": "annual",
+     "round": "cents"
+    }
+   },
+   "note": "no result that goes by it is given",
+   "expected": {
+    "wages": 230001
+   }
+  },
+  {
    "name": "annual-sum-or-per-tax-unit-member",
    "kind": "unit",
    "year": "2026",
@@ -3225,6 +3627,302 @@
    },
    "expected": {
     "fs": "SINGLE"
+   }
+  },
+  {
+   "name": "who-files-not-a-dependent-alone",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 16
+      },
+      "is_tax_unit_dependent": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "they belong in the tax unit of the person who claims them",
+   "expected": {}
+  },
+  {
+   "name": "who-files-not-a-couple-with-a-dependent-head",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      },
+      "is_tax_unit_dependent": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_spouse": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {}
+  },
+  {
+   "name": "who-files-not-a-joint-return-with-a-dependent-spouse",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_head": {
+       "2026": true
+      }
+     },
+     "b": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_spouse": {
+       "2026": true
+      },
+      "is_tax_unit_dependent": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a",
+       "b"
+      ],
+      "filing_status": {
+       "2026": "JOINT"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {
+    "fs": "JOINT"
+   }
+  },
+  {
+   "name": "who-files-not-a-spouse-alone-without-a-status",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_spouse": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "note": "the filing status depends on the other one",
+   "expected": {}
+  },
+  {
+   "name": "who-files-a-spouse-alone-with-a-status",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 70
+      },
+      "is_tax_unit_spouse": {
+       "2026": true
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "filing_status": {
+       "2026": "SEPARATE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    },
+    "n": {
+     "from": {
+      "builtin": "aged_or_blind_count"
+     }
+    }
+   },
+   "expected": {
+    "fs": "SEPARATE",
+    "n": 1
    }
   },
   {

@@ -5,7 +5,8 @@ period-keyed values), never a simulation. Each input slot names where its value 
 
     from: <field>                        a field of the first unit record carrying it (spm_units,
                                          households, tax_units, families, marital_units), or of each person
-    from: {sum: [fields], scope: S}      summed over people / tax_unit.members, or one unit record, or
+    from: {sum: [fields], scope: S}      summed over people / tax_unit.members (by the year only those of them who
+                                         file, once the request settles who does), or one unit record, or
                                          the first SPM unit's record and its members (spm_unit+members)
           parts: {field: [fields]}       what adds up to a field, and to its parts in turn. They count where a
                                          record doesn't state the field, and never beside it
@@ -1427,20 +1428,23 @@ def _filers_of(household: Plain) -> Filers | None:
     """Who files for the first tax unit; None where the request doesn't settle it (filersOf). It does so in three ways.
     ``is_tax_unit_head`` marks the person who files and, on a joint return, ``is_tax_unit_spouse`` the spouse, and everybody
     else of 18 or older, or without an age, is marked ``is_tax_unit_dependent``. On a separate return the spouse is in another
-    tax unit. Or there's one person, or one of 18 or older and nobody without an age. Or it's a joint return, or a marital unit
-    of two without a filing status or a mark on who files, with just two people of 18 or older, neither of them marked as a
-    dependent, and nobody without an age."""
+    tax unit. Nobody who files is marked as a dependent, too. Or there's one person, or one of 18 or older and nobody without
+    an age. Or it's a joint return, or a marital unit of two without a filing status or a mark on who files, with just two
+    people of 18 or older, neither of them marked as a dependent, and nobody without an age."""
     unit, status = _tax_unit(household), _stated_status(household)
     heads, spouses, dependents = unit.marked.values()
     marital = [record.members or [] for record in (household.get("marital_units") or {}).values()]
 
     def without(taxpayer: str) -> Filers | None:
-        # Without a status, somebody who is married to an adult that doesn't file here has to say how they file.
+        # Somebody's dependent doesn't file here. Without a status, somebody who is married to an adult that doesn't file here
+        # has to say how they file.
         married = any(taxpayer in names and any(m != taxpayer and (m in unit.grown or m not in unit.ids) for m in names) for names in marital)
-        return None if taxpayer not in (household.get("people") or {}) or (status is None and married) else Filers(taxpayer)
+        unknown = taxpayer not in (household.get("people") or {}) or taxpayer in dependents
+        return None if unknown or (status is None and (taxpayer in spouses or married)) else Filers(taxpayer)
 
     head, spouse = heads[0] if heads else None, spouses[0] if spouses else None
-    if head is not None and len(heads) == 1 and len(spouses) < 2 and head != spouse and all(m in (head, spouse) or m in dependents for m in unit.grown):
+    if (head is not None and len(heads) == 1 and len(spouses) < 2 and head != spouse and not any(m in (head, spouse) for m in dependents)
+            and all(m in (head, spouse) or m in dependents for m in unit.grown)):
         if spouse is None and status != "JOINT":
             return without(head)
         if spouse is not None and status in (None, "JOINT"):
@@ -1509,11 +1513,20 @@ def _number_of(said: Said | None) -> float:
     return said.annual if said and said.annual is not None else 0
 
 
+def _taxpayers_of(household: Plain) -> list[Record]:
+    """Of the first tax unit's people those who file, where the request settles who does, else all: then no result that goes
+    by an income is given (taxpayersOf)."""
+    filers = _filers_of(household)
+    return _tax_unit_members(household) if filers is None else [household["people"][m] for m in _tax_unit(household).ids if m in filers]
+
+
 def _annual_terms(household: Plain, source: dict[str, Any]) -> list[float]:
-    """Stated amounts in sum order. Keep zeros so `first` can distinguish them from an empty sum."""
+    """Stated amounts in sum order. Keep zeros so `first` can distinguish them from an empty sum. Of a tax unit's members only
+    those who file count: a tax falls on a taxpayer's own income, and a joint return puts that of two people together
+    (26 U.S.C. 1411(a)(1) and 3101(b)(2); annualTerms)."""
     other = source.get("or", {})
     terms = []
-    for record in _sum_records(household, source):
+    for record in _taxpayers_of(household) if source.get("scope") == "tax_unit.members" else _sum_records(household, source):
         for name in source["sum"]:
             said = _at(record, name)
             if name in other and (said is None or said.annual is None):
