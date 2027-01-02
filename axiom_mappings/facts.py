@@ -1025,6 +1025,14 @@ def _is_stated_at(places: dict[str, Place], name: str) -> bool:
     return name in places and any(_is_said(_at(one, name)) for one in places[name].records)
 
 
+def _is_answered_at(places: dict[str, Place], name: str) -> bool:
+    """The same of an age under each of its names: a person has one in the table. A year of birth says nothing beside it
+    (isAnsweredAt)."""
+    if name == "birth_year":
+        return any(_at(one, "age") is not None for one in places[name].records)
+    return _is_stated_at(places, "age" if name == "monthly_age" else name)
+
+
 def _are_told(kinds: list[list[float | None]]) -> bool:
     """Whether the caller's own totals say what a question on incomes is about. One amount above 0 says what counts, and
     so does a 0 of each kind (areTold)."""
@@ -1079,7 +1087,7 @@ def _misplaced(household: Plain, doc: dict[str, Any], places: dict[str, Place]) 
     for record in records:
         for name, said in (record.says if record else {}).items():
             place = places.get(name)
-            if place is None or name in other or any(record is one for one in place.records) or _is_stated_at(places, name) or _is_covered(household, doc, name):
+            if place is None or name in other or any(record is one for one in place.records) or _is_answered_at(places, name) or _is_covered(household, doc, name):
                 continue
             limit = next((fact["above"] for fact in doc.get("unclear") or [] if "above" in fact and name in fact.get("unless_stated", [])), None)
             if limit is not None and _amount(said.sent) is not None:
