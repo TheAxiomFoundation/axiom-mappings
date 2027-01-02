@@ -737,6 +737,296 @@
    }
   },
   {
+   "name": "filing-status-of-this-year-before-another-year",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "filing_status": {
+       "2026": null,
+       "2025-12": "JOINT",
+       "2026-03": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    }
+   },
+   "asked": [
+    "2026-04"
+   ],
+   "expected": {
+    "fs": "SINGLE"
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction"
+    }
+   }
+  },
+  {
+   "name": "filing-status-of-the-asked-month-before-another-month",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "filing_status": {
+       "2026-01": "JOINT",
+       "2026-03": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    }
+   },
+   "asked": [
+    "2026-03"
+   ],
+   "expected": {
+    "fs": "SINGLE"
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction"
+    }
+   }
+  },
+  {
+   "name": "filing-status-of-the-year-before-the-asked-month",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "filing_status": {
+       "2026": "JOINT",
+       "2026-03": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    }
+   },
+   "asked": [
+    "2026-03"
+   ],
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction"
+    }
+   },
+   "note": "a yearly result goes by the year's own value",
+   "expected": {
+    "fs": "JOINT"
+   }
+  },
+  {
+   "name": "a-status-of-the-asked-month-before-the-year-in-a-monthly-map",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "filing_status": {
+       "2026": "JOINT",
+       "2026-03": "SINGLE"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    }
+   },
+   "asked": [
+    "2026-03"
+   ],
+   "variables": {
+    "snap": {
+     "symbol": "snap",
+     "period": "annualize-monthly"
+    }
+   },
+   "note": "a monthly result goes by the month's own value",
+   "expected": {
+    "fs": "SINGLE"
+   }
+  },
+  {
+   "name": "filing-status-of-another-year-alone",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {
+      "age": {
+       "2026": 40
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       "a"
+      ],
+      "filing_status": {
+       "2026": null,
+       "2025-12": "JOINT"
+      }
+     }
+    },
+    "households": {
+     "h": {
+      "members": [
+       "a"
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "fs": {
+     "from": {
+      "builtin": "pe_filing_status"
+     }
+    }
+   },
+   "asked": [
+    "2026-03"
+   ],
+   "note": "it stands in where this year has none",
+   "expected": {
+    "fs": "JOINT"
+   },
+   "variables": {
+    "standard_deduction": {
+     "symbol": "standard_deduction"
+    }
+   }
+  },
+  {
    "name": "filing-status-joint-by-marital-unit",
    "kind": "unit",
    "year": "2026",
@@ -15865,7 +16155,7 @@
    "expected": {}
   },
   {
-   "name": "place-not-where-nobody-says-whose-of-two-it-is",
+   "name": "place-of-two-households-without-a-list-that-agree",
    "kind": "unit",
    "year": "2026",
    "household": {
@@ -15883,6 +16173,55 @@
      "g": {
       "county_str": {
        "2026": "KINGS_COUNTY_NY"
+      }
+     },
+     "h": {
+      "county_str": {
+       "2026": "KINGS_COUNTY_NY"
+      }
+     }
+    }
+   },
+   "inputs": {
+    "in_the_city": {
+     "from": {
+      "place": [
+       "county_str",
+       "county_fips"
+      ],
+      "flag": "in_nyc"
+     },
+     "map": {
+      "KINGS_COUNTY_NY": true,
+      "ERIE_COUNTY_NY": false,
+      "36047": true,
+      "36029": false
+     }
+    }
+   },
+   "expected": {
+    "in_the_city": true
+   }
+  },
+  {
+   "name": "place-not-of-two-households-without-a-list-that-differ",
+   "kind": "unit",
+   "year": "2026",
+   "household": {
+    "people": {
+     "a": {}
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "households": {
+     "g": {
+      "county_str": {
+       "2026": "ERIE_COUNTY_NY"
       }
      },
      "h": {
@@ -20099,7 +20438,100 @@
      "round": "cents"
     }
    },
+   "note": "a client may send a name such as 1 as a number",
+   "expected": {
+    "income": 900.0
+   }
+  },
+  {
+   "name": "door-not-a-fraction-as-a-members-name",
+   "kind": "unit",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "0.00001": {
+      "wages": {
+       "2026-03": 900
+      }
+     },
+     "1e-05": {
+      "wages": {
+       "2026-03": 0
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       1e-05
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "income": {
+     "from": {
+      "sum": [
+       "wages",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "languages write such a number in different ways",
    "expected": "`spm_units.s.members` has a name that isn't a text. Write each as the request names the person, such as \"1\"."
+  },
+  {
+   "name": "door-not-a-no-as-a-members-name",
+   "kind": "unit",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-03": 900
+      }
+     }
+    },
+    "spm_units": {
+     "s": {
+      "members": [
+       "a"
+      ]
+     }
+    },
+    "tax_units": {
+     "t": {
+      "members": [
+       false
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "income": {
+     "from": {
+      "sum": [
+       "wages",
+       "ssi"
+      ],
+      "scope": "spm_unit+members"
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "a list that loses an entry would say something else",
+   "expected": "`tax_units.t.members` has a name that isn't a text. Write each as the request names the person, such as \"1\"."
   },
   {
    "name": "door-another-members-income",
@@ -22639,6 +23071,60 @@
     }
    },
    "note": "nobody says that it is a stranger's",
+   "expected": [
+    {
+     "field": "housing_cost",
+     "why": "of others"
+    }
+   ]
+  },
+  {
+   "name": "door-a-group-that-names-the-member-under-another-spelling-beside-a-unit-without-a-list",
+   "kind": "open",
+   "year": "2026",
+   "asked": [
+    "2026-03"
+   ],
+   "household": {
+    "people": {
+     "a": {
+      "wages": {
+       "2026-03": 900
+      }
+     }
+    },
+    "spm_units": {
+     "s": {}
+    },
+    "tax_units": {
+     "x": {
+      "members": [
+       "A"
+      ],
+      "housing_cost": {
+       "2026-03": 900
+      }
+     }
+    }
+   },
+   "inputs": {
+    "costs": {
+     "from": {
+      "first": [
+       "housing_cost",
+       {
+        "sum": [
+         "rent"
+        ],
+        "scope": "spm_unit+members"
+       }
+      ]
+     },
+     "period": "monthly-from-annual",
+     "round": "cents"
+    }
+   },
+   "note": "the unit is everybody in `people`, and `A` is none of them",
    "expected": [
     {
      "field": "housing_cost",

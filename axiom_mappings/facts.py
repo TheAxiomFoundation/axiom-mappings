@@ -406,12 +406,23 @@ def short_texts(record: Any) -> Any:
     return out
 
 
+def member_name(one: Any) -> Any:
+    """A client may send a name such as 2 as a number. Any other number is no name: languages write 0.00001 in different
+    ways, and a reader of JSON may have changed a very large one."""
+    return str(int(one)) if type(one) in (int, float) and abs(one) < 2 ** 53 and one == int(one) else one
+
+
 def short_household(household: dict) -> dict:
+    out = {}
     for group, records in household.items():
+        out[group] = {}
         for i, record in _in_order(records).items():
-            if isinstance(record, dict) and isinstance(record.get("members"), list) and any(not isinstance(one, str) for one in record["members"]):
-                raise ValueError(f"`{group}.{i}.members` has a name that isn't a text. Write each as the request names the person, such as \"1\".")
-    return {group: {i: short_texts(record) for i, record in _in_order(records).items()} for group, records in household.items()}
+            if isinstance(record, dict) and isinstance(record.get("members"), list):
+                record = {**record, "members": [member_name(one) for one in record["members"]]}
+                if any(not isinstance(one, str) for one in record["members"]):
+                    raise ValueError(f"`{group}.{i}.members` has a name that isn't a text. Write each as the request names the person, such as \"1\".")
+            out[group][i] = short_texts(record)
+    return out
 
 
 def _first(group: Any) -> Any:
@@ -486,10 +497,11 @@ class Asked(NamedTuple):
 
 def asked_for(year: str, periods: list[str] | None = None, doc: dict[str, Any] | None = None) -> list[Asked]:
     """Every month that is asked for, each once (askedFor). A question for the year is one for January: axiom-api answers
-    it with January's amount times twelve. A map by the year has one answer for all of them."""
+    it with January's amount times twelve. A map by the year takes the year's amounts for each of them, and the month's own
+    facts where none is stated for the year."""
     variables = (doc or {}).get("variables")
     yearly = variables is not None and not any(v.get("period") == "annualize-monthly" for v in variables.values())
-    months = [p if not yearly and PERIOD.fullmatch(p) and len(p) > 4 else f"{year}-01" for p in periods or [year]]
+    months = [p if PERIOD.fullmatch(p) and len(p) > 4 else f"{year}-01" for p in periods or [year]]
     return [Asked(year, month, yearly) for month in dict.fromkeys(months)]
 
 
@@ -503,7 +515,7 @@ class Said(NamedTuple):
     amount: float | str | None  # what the month's comes to in a year, in whole cents; "two" where the year's differs, "elsewhere" for other months only
     annual: float | None  # the dollars of the whole year, for what goes by the year: its own, else what its months add up to
     others: list[Any]  # without a value for the month: those for the other months of the year, or of no period
-    value: Any  # the first, also one for another period, for what is taken as it stands
+    value: Any  # for what is taken as it stands: also one for another month or, where this year has none, for another year
     ages: tuple[float, float] | None = None  # of an age: the youngest and the oldest that somebody can be in the month
     open: str | None = None  # why it stays open where the two differ, if not for another month
 
@@ -570,7 +582,7 @@ def _say(periods: Any, asked: Asked, money: bool = False, flag: bool = False) ->
     else:
         amount = "two" if not isinstance(mine, str) and isinstance(of_year, float) and not _is_near(mine, of_year) else mine
     annual = whole if whole is not None else _added(numbers) * (12 if len(numbers) == 1 else 1) if numbers else None
-    value = next((v for v in (own, year, *stated.values()) if v is not None), None)
+    value = next((v for v in (own, year, stated.get(asked.month), *months, *stated.values()) if v is not None), None)
     return Said(sent, amount, annual, others, value)
 
 
@@ -791,7 +803,7 @@ def _total_of(household: Plain, name: str) -> Amount:
     if len(stated) > 1 and any(one.says[name].amount != 0 for one in stated):
         return None, [_open(name, "of several groups")]
     record = stated[0] if stated else None
-    if record and unit and unit.members is not None and any(one not in unit.members for one in record.members or []):
+    if record and any(one not in _names_of_unit(household) for one in record.members or []):
         return None, [_open(name, "of others")]
     return _amount_of(record, name)
 
@@ -1330,12 +1342,16 @@ def _spm_unit_members(household: Plain) -> list[Record]:
     return _unit_members(household, "spm_units")
 
 
+def _names_of_unit(household: Plain) -> Any:
+    """The names of the calculated SPM unit's members: everybody where it has no list (namesOfUnit)."""
+    unit = _first(household.get("spm_units"))
+    return (unit.members if unit else None) or household.get("people") or {}
+
+
 def _homes_of(household: Plain) -> list[Record]:
-    """The households that somebody of the calculated SPM unit lives in: the only one of the request where it or the unit
-    has no list of members (homesOf)."""
-    homes, unit = list((household.get("households") or {}).values()), _first(household.get("spm_units"))
-    members = unit.members if unit else None
-    return [home for home in homes if (any(m in members for m in home.members) if members is not None and home.members is not None else len(homes) == 1)]
+    """The households that somebody of the calculated SPM unit lives in, else those without a list of members (homesOf)."""
+    homes, ours = list((household.get("households") or {}).values()), _names_of_unit(household)
+    return [home for home in homes if any(m in ours for m in home.members or [])] or [home for home in homes if not home.members]
 
 
 def _sum_records(household: Plain, source: dict[str, Any]) -> list[Record | None]:
@@ -1501,7 +1517,7 @@ def conformance_cases(path: Path = CONFORMANCE) -> list[dict[str, Any]]:
 def run_case(case: dict[str, Any]) -> Any:
     if case["kind"] == "map":
         return uncounted_any(case, case.get("entities"))
-    months = asked_for(case["year"], case.get("asked"))
+    months = asked_for(case["year"], case.get("asked"), case)
     try:
         each = {asked.month: _run_for(case, asked) for asked in months}
     except ValueError as refusal:
